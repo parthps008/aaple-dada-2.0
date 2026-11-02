@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>आपला दादा महापोर्टल - विधानसभा निवडणूक विजय संकल्प प्रेझेंटेशन</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .slide {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease-in-out;
+    }
+    .slide.active {
+      display: flex;
+      opacity: 1;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+    }
+    .dark-card {
+      background: rgba(19, 32, 60, 0.95);
+      border: 1px solid rgba(234, 88, 12, 0.3);
+    }
+    @media print {
+      body { background: white !important; }
+      .no-print { display: none !important; }
+      .slide { display: flex !important; opacity: 1 !important; page-break-after: always; height: 100vh; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between select-none overflow-x-hidden">
+
+  <!-- TOP HEADER / CONTROLS -->
+  <header class="no-print bg-slate-900/90 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between sticky top-0 z-50 backdrop-blur-md">
+    <div class="flex items-center gap-3">
+      <img src="assets/screenshots/logo.png" alt="Logo" class="w-8 h-8 object-contain rounded-full bg-white p-0.5">
+      <div>
+        <h1 class="text-xs sm:text-sm font-black text-amber-400 tracking-wide">आपला दादा • निवडणूक विजय संकल्प व सुशासन महापोर्टल</h1>
+        <p class="text-[10px] text-slate-400 hidden sm:block">लोकनेते मा. श्री. वैभव (दादा) पाटील जनसंपर्क कार्यालय, विटा-खानापूर</p>
+      </div>
+    </div>
+
+    <!-- Slide Indicators & Controls -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <span class="text-xs font-mono font-bold text-slate-300 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
+        स्लाइड <span id="currentSlideNum" class="text-amber-400">१</span> / १०
+      </span>
+      <button onclick="prevSlide()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded-lg text-xs font-bold border border-slate-700 transition">
+        ◀ मागे
+      </button>
+      <button onclick="nextSlide()" class="bg-orange-600 hover:bg-orange-500 text-white px-3.5 py-1 rounded-lg text-xs font-bold shadow-md transition">
+        पुढे ▶
+      </button>
+      <button onclick="toggleFullScreen()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 p-1.5 rounded-lg border border-slate-700 text-xs hidden md:block" title="पूर्ण स्क्रीन (Fullscreen)">
+        ⛶
+      </button>
+    </div>
+  </header>
+
+  <!-- PROGRESS BAR -->
+  <div class="no-print w-full bg-slate-800 h-1">
+    <div id="progressBar" class="bg-orange-500 h-1 transition-all duration-300" style="width: 10%;"></div>
+  </div>
+
+  <!-- SLIDES WRAPPER -->
+  <main class="flex-1 flex items-center justify-center p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+    <!-- ========================================== -->
+    <!-- SLIDE 1: मुखपृष्ठ (Title Slide) -->
+    <!-- ========================================== -->
+    <section class="slide active flex-col justify-center items-center text-center w-full py-8">
+      <div class="inline-flex items-center gap-2 bg-orange-500/10 border border-orange-500/30 text-amber-400 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-6">
+        <span>🏆 विटा-खानापूर विधानसभा मतदारसंघ • विजय संकल्प २०२६</span>
+      </div>
+
+      <div class="w-32 h-32 sm:w-40 sm:h-40 rounded-3xl bg-white p-3 shadow-2xl shadow-orange-500/20 mb-6 flex items-center justify-center border-4 border-orange-500/30">
+        <img src="assets/screenshots/logo.png" alt="Aapla Dada Logo" class="max-h-full max-w-full object-contain">
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight mb-3">
+        आपला दादा <span class="text-orange-500">महापोर्टल</span>
+      </h1>
+      <p class="text-lg sm:text-2xl font-bold text-slate-300 max-w-3xl mb-8 leading-relaxed">
+        नागरी तक्रार निवारण कक्ष, थेट विकासकामे डेटाबेस आणि आधुनिक एआय-सक्षम सुशासन
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl w-full text-left">
+        <div class="dark-card rounded-2xl p-5 hover:border-orange-500 transition">
+          <span class="text-amber-400 font-bold text-sm block mb-1">१. प्रत्यक्ष कामाचा ठोस पुरावा</span>
+          <p class="text-xs text-slate-300 leading-relaxed">हजारो तक्रारी जागेवर सोडवून विरोधी पक्षांचे बिनबुडाचे आरोप पूर्णपणे निष्प्रभ करणे.</p>
+        </div>
+        <div class="dark-card rounded-2xl p-5 hover:border-orange-500 transition">
+          <span class="text-amber-400 font-bold text-sm block mb-1">२. अबालवृद्धांशी थेट नाळ</span>
+          <p class="text-xs text-slate-300 leading-relaxed">अस्सल मराठी भाषेतील सुलभ पोर्टल, इन्स्टंट ईमेल व व्हॉट्सॲप अलर्ट्सद्वारे २४x७ जनसंपर्क.</p>
+        </div>
+        <div class="dark-card rounded-2xl p-5 hover:border-orange-500 transition">
+          <span class="text-amber-400 font-bold text-sm block mb-1">३. भविष्यातील AI वॉर रूम</span>
+          <p class="text-xs text-slate-300 leading-relaxed">मराठी व्हॉईस असिस्टंट, वॉर्डनिहाय असंतोष मॅपिंग व विजयाचा अचूक स्ट्रॅटेजिक डाटा.</p>
+        </div>
+      </div>
+
+      <p class="mt-8 text-xs text-slate-400 font-medium">
+        लोकनेते मा. श्री. वैभव (दादा) पाटील जनसंपर्क कार्यालय • शिवाजी चौक, विटा-खानापूर
+      </p>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 2: राजकीय उद्दिष्ट (Election Strategy) -->
+    <!-- ========================================== -->
+    <section class="slide flex-col w-full py-4">
+      <div class="mb-5">
+        <span class="bg-orange-500/10 text-orange-400 border border-orange-500/30 text-[11px] font-bold px-3 py-1 rounded-full uppercase">
+          धोरणात्मक राजकीय उद्दिष्ट (POLITICAL STRATEGY)
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mt-2">
+          केवळ तोंडी आश्वासने नाही, तर प्रत्यक्ष कामाचा डिजिटल पुरावा!
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+          विरोधकांच्या आरोपांना चोख उत्तर आणि सामान्य मतदारांचा अभेद्य विश्वास जिंकण्याचे डिजिटल हत्यार.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch flex-1">
+        <!-- Left: Why Opposition Fails -->
+        <div class="dark-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-amber-400 flex items-center gap-2 mb-3">
+              <span>⚠️ पारंपारिक राजकारण विरूद्ध 'आपला दादा' सुशासन</span>
+            </h3>
+            <ul class="space-y-3 text-xs text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="text-orange-500 font-bold">✖</span>
+                <span><strong>तोंडी आश्वासनांना पूर्णविराम:</strong> इतर पक्ष भाषणांत विकास दाखवतात; दादांनी प्रत्येक गल्लीबोळातील कामाचा डिजिटल रेकॉर्ड जनतेसमोर ठेवला आहे.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-orange-500 font-bold">✖</span>
+                <span><strong>एंटी-इन्कम्बन्सीचा खात्मा:</strong> गावोगावी प्रचारात जाताना 'माझे काम झाले नाही' म्हणणाऱ्या मतदाराला जागेवर त्याचा तक्रार टोकन आयडी व स्टेटस दाखवता येतो.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-orange-500 font-bold">✖</span>
+                <span><strong>महिला व कुटुंबियांचा विश्वास:</strong> पाणी गळती, गटार, रस्ता आणि पथदिव्यांच्या समस्या तातडीने सुटल्याने महिला वर्ग दादांच्या पाठीशी खंबीर उभा राहतो.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="bg-orange-950/40 border border-orange-500/30 rounded-xl p-3 mt-4 text-xs text-orange-200">
+            <strong>मूलमंत्र:</strong> ज्या नेत्याकडे सोडवलेल्या कामांचा डिजिटल पुरावा असतो, त्याचा विजय विरोधक रोखू शकत नाहीत!
+          </div>
+        </div>
+
+        <!-- Right: 4 Strategic Pillars -->
+        <div class="dark-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-emerald-400 flex items-center gap-2 mb-3">
+              <span>🎯 निवडणूक विजयाचे ४ डिजिटल आधारस्तंभ</span>
+            </h3>
+            <div class="space-y-2.5 text-xs text-slate-300">
+              <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+                <strong class="text-emerald-400 block mb-0.5">१. वॉर्डनिहाय अचूक रिपोर्ट कार्ड</strong>
+                विटा शहर व खानापूरमधील प्रत्येक प्रभागात दादांनी किती कामे केली याचा थेट छापील व डिजिटल अहवाल तयार होतो.
+              </div>
+              <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+                <strong class="text-emerald-400 block mb-0.5">२. मतदारांचे कायदेशीर डाटा मॅपिंग</strong>
+                हजारो नागरिकांचे मोबाईल नंबर्स, गावे आणि प्रभाग संकलित होऊन प्रचार काळात अचूक संदेश पोहोचवता येतात.
+              </div>
+              <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+                <strong class="text-emerald-400 block mb-0.5">३. २४ ते ७२ तासांत समस्या निवारण</strong>
+                तक्रार येताच कार्यकर्त्याला तत्काळ सूचना देऊन जलद कारवाई; जनतेच्या मनात 'दादा कामाचा माणूस' ही भावना निर्माण.
+              </div>
+              <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+                <strong class="text-emerald-400 block mb-0.5">४. भावनिक व विश्वासाचे नाते</strong>
+                संकटात धावून येणारा, खिशातील मोबाईलवर उपलब्ध असणारा हक्काचा लोकनेता अशी दादांची प्रतिमा प्रत्येक घरात पोहोचते.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 3: दादांची विकासकामे (Ground Proof) -->
+    <!-- ========================================== -->
+    <section class="slide flex-col w-full py-4">
+      <div class="mb-4">
+        <span class="bg-orange-500/10 text-orange-400 border border-orange-500/30 text-[11px] font-bold px-3 py-1 rounded-full uppercase">
+          थेट जमिनीवरील कामगिरीचा पुरावा (GROUND EVIDENCE)
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1.5">
+          जनतेच्या सेवेतील अविरत कर्तृत्व: प्रत्यक्ष विकासकामे व ऐतिहासिक सन्मान
+        </h2>
+        <p class="text-xs text-slate-400">पोर्टलवर समाविष्ट केलेली दादांच्या राजकीय व सामाजिक वाटचालीतील ४ प्रमुख छायाचित्रे व निरीक्षणे.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1">
+        <!-- Work 1 -->
+        <div class="dark-card rounded-2xl p-3 flex flex-col justify-between overflow-hidden">
+          <div class="h-40 rounded-xl overflow-hidden mb-2.5 bg-slate-900">
+            <img src="assets/screenshots/dada_cleanliness.jpg" alt="Cleanliness" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+          </div>
+          <span class="text-[10px] font-bold text-amber-400 uppercase">स्वच्छता व नागरी सुविधा</span>
+          <h4 class="text-xs sm:text-sm font-bold text-white mt-0.5">स्वच्छ व सुंदर विटा अभियान</h4>
+          <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">रस्त्यांची प्रत्यक्ष जागेवर पाहणी, कचराकुंडी मुक्त परिसर मोहीम व कर्मचाऱ्यांना आधुनिक साधने.</p>
+        </div>
+
+        <!-- Work 2 -->
+        <div class="dark-card rounded-2xl p-3 flex flex-col justify-between overflow-hidden">
+          <div class="h-40 rounded-xl overflow-hidden mb-2.5 bg-slate-900">
+            <img src="assets/screenshots/dada_youth_aitrc.jpg" alt="Youth" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+          </div>
+          <span class="text-[10px] font-bold text-amber-400 uppercase">युवक सक्षमीकरण व शिक्षण</span>
+          <h4 class="text-xs sm:text-sm font-bold text-white mt-0.5">NSS संवाद शिबीर (AITRC)</h4>
+          <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">आदर्श इन्स्टिट्यूट (विटा) येथे राष्ट्रनिर्माणात तरुणांचा वाटा व तांत्रिक शिक्षणासाठी निरंतर पाठबळ.</p>
+        </div>
+
+        <!-- Work 3 -->
+        <div class="dark-card rounded-2xl p-3 flex flex-col justify-between overflow-hidden">
+          <div class="h-40 rounded-xl overflow-hidden mb-2.5 bg-slate-900">
+            <img src="assets/screenshots/dada_plantation.jpg" alt="Plantation" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+          </div>
+          <span class="text-[10px] font-bold text-amber-400 uppercase">पर्यावरण व सामाजिक बांधिलकी</span>
+          <h4 class="text-xs sm:text-sm font-bold text-white mt-0.5">५००+ वृक्षारोपण व श्रमदान</h4>
+          <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">शेकडो महाविद्यालयीन स्वयंसेवकांसह स्वच्छता मोहीम, वृक्षारोपण व विटा-खानापूर हरित पट्टा निर्मिती.</p>
+        </div>
+
+        <!-- Work 4 -->
+        <div class="dark-card rounded-2xl p-3 flex flex-col justify-between overflow-hidden">
+          <div class="h-40 rounded-xl overflow-hidden mb-2.5 bg-slate-900">
+            <img src="assets/screenshots/dada_president_award.jpg" alt="President Award" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+          </div>
+          <span class="text-[10px] font-bold text-amber-400 uppercase">सर्वोच्च राष्ट्रीय गौरव</span>
+          <h4 class="text-xs sm:text-sm font-bold text-white mt-0.5">मा. राष्ट्रपतींच्या हस्ते सन्मान</h4>
+          <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">नवी दिल्ली येथे भारताचे तत्कालीन राष्ट्रपती मा. रामनाथ कोविंद यांच्या हस्ते विशेष राष्ट्रीय पुरस्कार स्वीकारताना दादा.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 4: कार्यप्रवाह व स्क्रीनशॉट्स (Flow & UI) -->
+    <!-- ========================================== -->
+    <section class="slide flex-col w-full py-4">
+      <div class="mb-4">
+        <span class="bg-orange-500/10 text-orange-400 border border-orange-500/30 text-[11px] font-bold px-3 py-1 rounded-full uppercase">
+          पोर्टल कार्यप्रवाह (APPLICATION FLOW)
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1.5">
+          नागरिकांच्या तक्रारीपासून थेट निकालापर्यंत: ५ टप्प्यांची अखंड प्रणाली
+        </h2>
+      </div>
+
+      <!-- 5-Step Process Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-5">
+        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-center">
+          <span class="text-orange-500 font-black text-xs block">१. नोंदणी / लॉगिन</span>
+          <span class="text-[10px] text-slate-400">मोबाईल क्र. किंवा नावाने</span>
+        </div>
+        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-center">
+          <span class="text-orange-500 font-black text-xs block">२. तक्रार व फोटो</span>
+          <span class="text-[10px] text-slate-400">वर्गवारी व समस्या वर्णन</span>
+        </div>
+        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-center">
+          <span class="text-orange-500 font-black text-xs block">३. युनिक टोकन ID</span>
+          <span class="text-[10px] text-slate-400">AD-2026-XXXX जनरेट</span>
+        </div>
+        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-center">
+          <span class="text-orange-500 font-black text-xs block">४. इन्स्टंट ईमेल अलर्ट</span>
+          <span class="text-[10px] text-slate-400">दादांच्या वॉर रूमला थेट मेल</span>
+        </div>
+        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-center">
+          <span class="text-emerald-400 font-black text-xs block">५. निकाली (Done)</span>
+          <span class="text-[10px] text-slate-400">नागरिकाला थेट स्टेटस</span>
+        </div>
+      </div>
+
+      <!-- Live Screenshots Gallery -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
+        <div class="dark-card rounded-2xl p-2.5 text-center flex flex-col justify-between">
+          <div class="rounded-xl overflow-hidden bg-white p-1 h-48 flex items-center justify-center">
+            <img src="assets/screenshots/citizen_login_ui.png" alt="Citizen Login UI" class="max-h-full max-w-full object-contain">
+          </div>
+          <span class="text-xs font-bold text-slate-300 mt-2 block">नागरिक लॉगिन व नोंदणी इंटरफेस</span>
+        </div>
+
+        <div class="dark-card rounded-2xl p-2.5 text-center flex flex-col justify-between">
+          <div class="rounded-xl overflow-hidden bg-white p-1 h-48 flex items-center justify-center">
+            <img src="assets/screenshots/admin_login_ui.png" alt="Admin Login UI" class="max-h-full max-w-full object-contain">
+          </div>
+          <span class="text-xs font-bold text-slate-300 mt-2 block">प्रशासकीय कक्ष (Admin) सुरक्षित लॉगिन</span>
+        </div>
+
+        <div class="dark-card rounded-2xl p-2.5 text-center flex flex-col justify-between">
+          <div class="rounded-xl overflow-hidden bg-white p-1 h-48 flex items-center justify-center">
+            <img src="assets/screenshots/email_logs_outbox.png" alt="Email Outbox UI" class="max-h-full max-w-full object-contain">
+          </div>
+          <span class="text-xs font-bold text-slate-300 mt-2 block">थेट ईमेल आउटबॉक्स व तक्रार ट्रॅकर</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 5: सध्याची क्लाऊड रचना (Tech Stack) -->
+    <!-- ========================================== -->
+    <section class="slide flex-col w-full py-4">
+      <div class="mb-4">
+        <span class="bg-orange-500/10 text-orange-400 border border-orange-500/30 text-[11px] font-bold px-3 py-1 rounded-full uppercase">
+          सद्यस्थितीतील तंत्रज्ञान (CURRENT TECH STACK)
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1.5">
+          आधुनिक व सुरक्षित तांत्रिक पाया: शून्य खर्च व १००% क्लाऊड सुरक्षा
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 items-stretch">
+        <div class="lg:col-span-7 space-y-3 flex flex-col justify-between">
+          <div class="dark-card rounded-xl p-3.5 border-l-4 border-orange-500">
+            <strong class="text-amber-400 text-xs block mb-1">🔥 Google Firebase Cloud Firestore (NoSQL Cloud)</strong>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Render सर्व्हर १५ मिनिटांनी स्लीप मोडमध्ये गेला तरी नागरिकांची खाती, तक्रारी व ईमेल लॉग्स क्लाऊडवर कायमस्वरूपी सुरक्षित राहतात. Spark मोफत प्लॅनवर दररोज ५०,००० वाचन व २०,००० लेखन पूर्ण मोफत!
+            </p>
+          </div>
+
+          <div class="dark-card rounded-xl p-3.5 border-l-4 border-blue-500">
+            <strong class="text-blue-400 text-xs block mb-1">⚡ Python FastAPI & Uvicorn ASGI Server</strong>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              उच्च गतीचे ॲसिंक्रोनस बॅकएंड. Pydantic डेटा व्हॅलिडेशन, स्वयंचलित युनिक टोकन जनरेशन आणि दुहेरी डेटा सिंक (Firebase + स्थानिक SQLite).
+            </p>
+          </div>
+
+          <div class="dark-card rounded-xl p-3.5 border-l-4 border-emerald-500">
+            <strong class="text-emerald-400 text-xs block mb-1">📱 Advanced React, Vite & Tailwind CSS</strong>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              मोबाईलवर 'नो-झूम' ॲप-लेव्हल अनुभव, तर लॅपटॉपवर १७०० पिक्सेलचा विस्तीर्ण डॅशबोर्ड. कसलेही अनपेक्षित इमोजी नसलेले अधिकृत Lucide SVG आयकॉन्स.
+            </p>
+          </div>
+
+          <div class="dark-card rounded-xl p-3.5 border-l-4 border-purple-500">
+            <strong class="text-purple-400 text-xs block mb-1">✉️ Resend HTTPS Email Engine (Port 443)</strong>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Render मोफत सर्व्हरवरील पोर्ट ५८७ ब्लॉकवर मात करून थेट सुरक्षित HTTPS द्वारे १ सेकंदात अधिकृत मराठी तक्रार पत्र इनबॉक्समध्ये पोहोचवणे.
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 dark-card rounded-2xl p-4 flex flex-col justify-between items-center text-center">
+          <h4 class="text-xs font-bold text-amber-400 mb-2">Google Cloud Firestore थेट सक्रिय पुरावा</h4>
+          <div class="w-full h-56 rounded-xl overflow-hidden bg-white p-1 flex items-center justify-center">
+            <img src="assets/screenshots/firebase_firestore.png" alt="Firestore Console" class="max-h-full max-w-full object-contain">
+          </div>
+          <p class="text-[11px] text-slate-300 mt-3">
+            प्रकल्पाचा अधिकृत Firestore डेटाबेस (aaple-dada) सक्रिय असून सर्व्हर स्लीप अथवा रीस्टार्ट झाल्यानंतरही एकही डेटा गमावला जात नाही.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 6: स्केलेबिलिटी आराखडा (Enterprise Scaling) -->
+    <!-- ========================================== -->
+    <section class="slide flex-col w-full py-4">
+      <div class="mb-4">
+        <span class="bg-orange-500/10 text-orange-400 border border-orange-500/30 text-[11px] font-bold px-3 py-1 rounded-full uppercase">
+          आयटी मानकांनुसार महा-विस्तार (ENTERPRISE SCALING)
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1.5">
+          निवडणूक काळात १,००,०००+ नागरिकांचा ताण हाताळण्यासाठी स्केलेबिलिटी आराखडा
+        </h2>
+        <p class="text-xs text-slate-400">मतदानाच्या काळात सर्वर क्रॅश होणार नाही आणि प्रत्येक तक्रार जागेवर नोंदवली जाईल याची खात्री.</p>
+      </div>
+
+      <div class="space-y-2.5 flex-1 flex flex-col justify-around">
+        <div class="dark-card rounded-xl p-3.5 flex items-start gap-4">
+          <span class="w-8 h-8 rounded-lg bg-orange-500/20 text-orange-400 font-bold flex items-center justify-center flex-shrink-0 text-sm">1</span>
+          <div>
+            <h4 class="text-xs sm:text-sm font-bold text-amber-400">Cloudflare Edge CDN (कमी लॅटन्सी & DDoS सुरक्षा)</h4>
+            <p class="text-[11px] text-slate-300 mt-0.5">विटा-खानापूरमधील मतदारांच्या जवळच्या भारतीय सर्व्हरवरून पोर्टल ५० मिलीसेकंदात उघडणे. कोणत्याही सायबर अथवा DDoS हल्ल्यापासून पोर्टल सुरक्षित.</p>
+          </div>
+        </div>
+
+        <div class="dark-card rounded-xl p-3.5 flex items-start gap-4">
+          <span class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 font-bold flex items-center justify-center flex-shrink-0 text-sm">2</span>
+          <div>
+            <h4 class="text-xs sm:text-sm font-bold text-blue-400">Docker & Kubernetes Auto-Scaling (स्वयंचलित सर्व्हर वाढ)</h4>
+            <p class="text-[11px] text-slate-300 mt-0.5">निवडणुकीच्या दिवशी एकाच वेळी १०,००० मतदार पोर्टलवर आल्यास ट्रॅफिकनुसार आपोआप कंटेनर्सची संख्या वाढवणे (Zero Downtime Architecture).</p>
+          </div>
+        </div>
+
+        <div class="dark-card rounded-xl p-3.5 flex items-start gap-4">
+          <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center flex-shrink-0 text-sm">3</span>
+          <div>
+            <h4 class="text-xs sm:text-sm font-bold text-emerald-400">Redis In-Memory Caching (अतिजलद डेटा वाचन)</h4>
+            <p class="text-[11px] text-slate-300 mt-0.5">दादांची विकासकामे, आकडेवारी आणि वारंवार लागणारी माहिती रॅम (RAM) मध्ये कॅश करून मुख्य डेटाबेसवरील ९०% लोड कमी करणे.</p>
+          </div>
+        </div>
+
+        <div class="dark-card rounded-xl p-3.5 flex items-start gap-4">
+          <span class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 font-bold flex items-center justify-center flex-shrink-0 text-sm">4</span>
+          <div>
+            <h4 class="text-xs sm:text-sm font-bold text-purple-400">Celery & RabbitMQ Asynchronous Queues (बॅकग्राउंड मेसेजिंग)</h4>
+            <p class="text-[11px] text-slate-300 mt-0.5">एकाच मिनिटात हजारो ईमेल्स आणि एसएमएस पाठवायचे असल्यास ते बॅकग्राउंड रांगेत ठेवून पोर्टलचा वेग कमी न होऊ देता पाठवणे.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 7: भविष्यातील AI क्रांती (Future AI) -->
+    <!-- ========================================== -->
+    <section class="slide flex-col w-full py-4">
+      <div class="mb-4">
+        <span class="bg-orange-500/10 text-orange-400 border border-orange-500/30 text-[11px] font-bold px-3 py-1 rounded-full uppercase">
+          कृत्रिम बुद्धिमत्ता क्रांती (FUTURE AI INTEGRATION)
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1.5">
+          भविष्यातील तंत्रज्ञान: 'दादा AI' व्हॉईस असिस्टंट व प्रेडिक्टिव्ह वॉर रूम
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+        <!-- AI Feature 1 -->
+        <div class="dark-card rounded-2xl p-4 flex flex-col justify-between border-l-4 border-amber-500">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xl">🎙️</span>
+              <h4 class="text-sm font-bold text-amber-400">दादा AI मराठी व्हॉईस असिस्टंट (Voice-to-Text)</h4>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              ग्रामीण भागातील अशिक्षित किंवा वयोवृद्ध नागरिकांना टाईप करता येत नाही. ते फक्त मोबाईलमधील माईकवर बोलतील: <em>"दादा, आमच्या सोनार गल्लीतील पथदिवा बंद आहे..."</em> AI त्यांचा आवाज ऐकून शुद्ध मराठीत टाईप करून आपोआप तक्रार नोंदवेल!
+            </p>
+          </div>
+          <span class="text-[10px] text-amber-500 font-bold mt-2">परिणाम: अगदी लहान मुलांपासून ते ८० वर्षांच्या आजींपर्यंत सर्वांना सुलभ.</span>
+        </div>
+
+        <!-- AI Feature 2 -->
+        <div class="dark-card rounded-2xl p-4 flex flex-col justify-between border-l-4 border-blue-500">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xl">🧠</span>
+              <h4 class="text-sm font-bold text-blue-400">AI Auto-Categorization & Severity Engine</h4>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              नागरिकाने लिहिलेली किंवा बोललेली समस्या वाचून AI आपोआप समजेल की हा रस्ता, पाणीपुरवठा, महावितरण की शासकीय योजनेचा प्रश्न आहे आणि त्यानुसार 'अतितातडीची' किंवा 'सर्वसाधारण' वर्गवारी करून संबंधित कर्मचाऱ्याकडे सोपवेल.
+            </p>
+          </div>
+          <span class="text-[10px] text-blue-400 font-bold mt-2">परिणाम: मानवी त्रुटी शून्य आणि तक्रार वर्गीकरणाचा वेळ ९०% वाचेल.</span>
+        </div>
+
+        <!-- AI Feature 3 -->
+        <div class="dark-card rounded-2xl p-4 flex flex-col justify-between border-l-4 border-emerald-500">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xl">📲</span>
+              <h4 class="text-sm font-bold text-emerald-400">WhatsApp AI चॅटबॉट एकत्रीकरण</h4>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              नागरिक कोणत्याही ॲप डाऊनलोडशिवाय थेट दादांच्या अधिकृत व्हॉट्सॲप नंबरवर फोटो किंवा व्हॉईस नोट पाठवतील. AI बॉट त्वरित उत्तर देऊन टोकन क्रमांक AD-2026-XXXX देईल आणि काम पूर्ण झाल्यावर फोटोसह निकाल कळवेल.
+            </p>
+          </div>
+          <span class="text-[10px] text-emerald-400 font-bold mt-2">परिणाम: विटा-खानापूरमधील प्रत्येक स्मार्टफोनधारक थेट दादांशी जोडला जाईल.</span>
+        </div>
+
+        <!-- AI Feature 4 -->
+        <div class="dark-card rounded-2xl p-4 flex flex-col justify-between border-l-4 border-purple-500">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xl">📊</span>
+              <h4 class="text-sm font-bold text-purple-400">AI व्होटर सेंटिमेंट व वॉर्ड हिटमॅप (War Room)</h4>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              मतदानाच्या आधी कोणत्या गावात कोणत्या समस्येमुळे नागरिकांमध्ये नाराजी आहे, हे AI नकाशावर लाल रंगाने (Heatmap) दाखवेल. दादांची टीम मतदानाच्या १५ दिवस आधी तिथे जाऊन काम पूर्ण करेल आणि मते सुरक्षित करेल!
+            </p>
+          </div>
+          <span class="text-[10px] text-purple-400 font-bold mt-2">परिणाम: निवडणुकीतील संभाव्य मतांचे नुकसान वेळीच रोखण्याची क्षमता.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 8: सर्वसमावेशक लोकसंवाद (User-Friendly) -->
+    <!-- ========================================== -->
+    <section class="slide flex-col w-full py-4">
+      <div class="mb-4">
+        <span class="bg-orange-500/10 text-orange-400 border border-orange-500/30 text-[11px] font-bold px-3 py-1 rounded-full uppercase">
+          सर्वसमावेशक जनसंवाद (USER-FRIENDLY ACCESSIBILITY)
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1.5">
+          लहान मुलांपासून ज्येष्ठ नागरिकांपर्यंत: प्रत्येकासाठी अत्यंत सोपा संवाद
+        </h2>
+        <p class="text-xs text-slate-400">कोणतीही तांत्रिक क्लिष्टता नसलेला आणि प्रत्येक मतदाराला जोडणारा इंटरफेस.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1">
+        <div class="dark-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="text-3xl mb-2">👦</div>
+          <h4 class="text-sm font-bold text-amber-400">शाळकरी मुले व विद्यार्थी</h4>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">शाळा-महाविद्यालयांच्या परिसरातील रस्ते, खेळाची मैदाने, वाचनालये व तांत्रिक शिक्षणासाठी हक्काचे व्यासपीठ.</p>
+          <span class="text-[10px] text-slate-400 border-t border-slate-800 pt-2 mt-2">दादांचे शिक्षणावर विशेष लक्ष</span>
+        </div>
+
+        <div class="dark-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="text-3xl mb-2">👨‍🎓</div>
+          <h4 class="text-sm font-bold text-amber-400">तरुण मतदार व सुशिक्षित वर्ग</h4>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">रोजगार मार्गदर्शन, शासकीय योजना, स्पर्धा परीक्षा सहकार्य व आधुनिक डिजिटल कारभारावर ठाम विश्वास.</p>
+          <span class="text-[10px] text-slate-400 border-t border-slate-800 pt-2 mt-2">युवा शक्ती, दादांची ताकद</span>
+        </div>
+
+        <div class="dark-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="text-3xl mb-2">👩</div>
+          <h4 class="text-sm font-bold text-amber-400">माता-भगिनी व महिला मंडळे</h4>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">पिण्याचे पाणी, परिसरातील पथदिवे, सुरक्षित रस्ते व महिला बचत गट योजनांचे त्वरित निराकरण.</p>
+          <span class="text-[10px] text-slate-400 border-t border-slate-800 pt-2 mt-2">सुरक्षित व सक्षम विटा</span>
+        </div>
+
+        <div class="dark-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="text-3xl mb-2">👴</div>
+          <h4 class="text-sm font-bold text-amber-400">आजी-आजोबा व ज्येष्ठ नागरिक</h4>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">कोणताही किचकट पासवर्ड नाही; फक्त नाव किंवा मोबाईल नंबरने तक्रार. पेन्शन व आरोग्य समस्यांवर तातडीने दादांचा मदतीचा हात.</p>
+          <span class="text-[10px] text-slate-400 border-t border-slate-800 pt-2 mt-2">ज्येष्ठांचा आशीर्वाद, दादांसोबत</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 9: वॉर रूम व प्रचार फायदा (War Room) -->
+    <!-- ========================================== -->
+    <section class="slide flex-col w-full py-4">
+      <div class="mb-4">
+        <span class="bg-orange-500/10 text-orange-400 border border-orange-500/30 text-[11px] font-bold px-3 py-1 rounded-full uppercase">
+          इलेक्शन वॉर रूम ताकद (WAR ROOM ADVANTAGE)
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1.5">
+          निवडणूक प्रचारातील अमोघ शस्त्र: प्रत्यक्ष आकडेवारी व मतदारांचा विश्वास
+        </h2>
+      </div>
+
+      <div class="space-y-3 flex-1 flex flex-col justify-around">
+        <div class="dark-card rounded-xl p-4 flex items-center justify-between gap-4">
+          <div>
+            <h4 class="text-sm font-bold text-amber-400">१. जाहीर सभांमध्ये डिजिटल स्क्रीनवर थेट पुरावे</h4>
+            <p class="text-xs text-slate-300 mt-1">दादांच्या प्रत्येक जाहीर सभेत विरोधकांच्या खोट्या आरोपांना उत्तर देण्यासाठी मोठ्या एलईडी स्क्रीनवर थेट वॉर्डनिहाय कामांचा डॅशबोर्ड दाखवता येईल.</p>
+          </div>
+          <span class="text-2xl">📺</span>
+        </div>
+
+        <div class="dark-card rounded-xl p-4 flex items-center justify-between gap-4">
+          <div>
+            <h4 class="text-sm font-bold text-amber-400">२. वॉर्डनिहाय मुद्रित रिपोर्ट कार्ड वाटप</h4>
+            <p class="text-xs text-slate-300 mt-1">प्रचार कार्यकर्ते मतदारांच्या घरी जाताना छापील अहवाल घेऊन जातील: <em>"दादांनी तुमच्या सोनार गल्लीत ८६ तक्रारी २४ तासांत सोडवल्या, हे पाहा टोकन नंबर्स!"</em></p>
+          </div>
+          <span class="text-2xl">📄</span>
+        </div>
+
+        <div class="dark-card rounded-xl p-4 flex items-center justify-between gap-4">
+          <div>
+            <h4 class="text-sm font-bold text-amber-400">३. मतदानाच्या आदल्या दिवशी वैयक्तिक संपर्क</h4>
+            <p class="text-xs text-slate-300 mt-1">ज्या हजारो नागरिकांची कामे झाली आहेत, त्यांना वैयक्तिक कृतज्ञता मेसेज: <em>"आपली समस्या सोडवण्याचे भाग्य लाभले, आता आपला आशीर्वाद दादांना द्या."</em></p>
+          </div>
+          <span class="text-2xl">🤝</span>
+        </div>
+
+        <div class="dark-card rounded-xl p-4 flex items-center justify-between gap-4">
+          <div>
+            <h4 class="text-sm font-bold text-amber-400">४. 'कामाचा माणूस' ही अढळ राजकीय प्रतिमा</h4>
+            <p class="text-xs text-slate-300 mt-1">महाराष्ट्रातील एकाही आमदाराकडे किंवा नेत्याकडे एवढी पारदर्शक तक्रार निवारण सिस्टिम नाही. दादांचा हा उपक्रम संपूर्ण राज्यात आदर्श ठरेल.</p>
+          </div>
+          <span class="text-2xl">⭐</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 10: निष्कर्ष व कृती आराखडा (Conclusion) -->
+    <!-- ========================================== -->
+    <section class="slide flex-col justify-center items-center text-center w-full py-8">
+      <div class="dark-card rounded-3xl p-8 max-w-4xl w-full border-2 border-orange-500 shadow-2xl shadow-orange-500/20">
+        <span class="text-xs font-bold text-amber-400 tracking-wider uppercase bg-orange-500/10 px-3 py-1 rounded-full border border-orange-500/30">
+          विटा-खानापूरचा शाश्वत विकास • लोकनेते वैभव दादांचा विजय निश्चित!
+        </span>
+
+        <h2 class="text-4xl sm:text-5xl font-black text-white mt-4 mb-2">
+          आपला दादा, आपली ताकद!
+        </h2>
+        <p class="text-sm text-slate-300 mb-6">
+          तंत्रज्ञानाची जोड, जनसेवेची ओढ — विटा-खानापूरच्या सुवर्णकाळाची नवी पहाट.
+        </p>
+
+        <div class="bg-slate-900/80 rounded-2xl p-5 text-left mb-6 border border-slate-800">
+          <h4 class="text-xs font-bold text-orange-400 uppercase tracking-wider mb-3">पुढील १० दिवसांचा तांत्रिक कृती आराखडा:</h4>
+          <ul class="space-y-2 text-xs text-slate-300">
+            <li class="flex items-center gap-2">
+              <span class="text-emerald-400 font-bold">✔</span>
+              <span>वॉर्डनिहाय ५० प्रमुख कार्यकर्त्यांना ॲडमिन पोर्टलचे थेट प्रशिक्षण देणे.</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="text-emerald-400 font-bold">✔</span>
+              <span>विटा शहर व खानापूरमधील सर्व प्रमुख चौकांत 'आपला दादा' क्यूआर कोड व लिंकचे फलक लावणे.</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="text-emerald-400 font-bold">✔</span>
+              <span>WhatsApp AI बॉट आणि मराठी व्हॉईस असिस्टंटची पहिली चाचणी पूर्ण करणे.</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="text-emerald-400 font-bold">✔</span>
+              <span>दररोज संध्याकाळी प्रचार वॉर रूममार्फत 'दैनिक तक्रार निकाल अहवाल' सोशल मीडियावर प्रसिद्ध करणे.</span>
+            </li>
+          </ul>
+        </div>
+
+        <p class="text-xs text-amber-400 font-bold">
+          लोकनेते मा. श्री. वैभव (दादा) पाटील जनसंपर्क कार्यालय • विटा, जि. सांगली
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM STATUS & NAVIGATION HELPER -->
+  <footer class="no-print bg-slate-900/80 border-t border-slate-800 px-4 py-2 flex items-center justify-between text-[11px] text-slate-400">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span>कंट्रोल: कीबोर्डची डावी/उजवी बाण की (← / →) किंवा स्पेसबार वापरा.</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="Aapla_Dada_Election_Master_Presentation.pptx" download class="text-amber-400 hover:underline font-bold flex items-center gap-1">
+        <span>📥 डाऊनलोड PowerPoint (.pptx)</span>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let currentSlide = 0;
+    const totalSlides = slides.length;
+
+    function showSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= totalSlides) index = totalSlides - 1;
+      currentSlide = index;
+
+      slides.forEach((s, idx) => {
+        if (idx === currentSlide) {
+          s.classList.add('active');
+        } else {
+          s.classList.remove('active');
+        }
+      });
+
+      document.getElementById('currentSlideNum').innerText = currentSlide + 1;
+      document.getElementById('progressBar').style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        showSlide(currentSlide + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        showSlide(currentSlide - 1);
+      }
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+        prevSlide();
+      } else if (e.key === 'Home') {
+        showSlide(0);
+      } else if (e.key === 'End') {
+        showSlide(totalSlides - 1);
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullScreen();
+      }
+    });
+  </script>
+</body>
+</html>
