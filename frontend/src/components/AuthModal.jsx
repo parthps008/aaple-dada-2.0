@@ -82,40 +82,29 @@ export default function AuthModal({ initialMode = "client", onClose, onLoginSucc
           <X className="w-4 h-4" />
         </button>
 
-        {/* Tab selection */}
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl mb-4">
-          <button
-            type="button"
-            onClick={() => { setMode("client"); setErrorMsg(""); }}
-            className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
-              mode === "client" ? "bg-white text-orange-700 shadow-xs" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            नागरिक लॉगिन
-          </button>
-          <button
-            type="button"
-            onClick={() => { setMode("register"); setErrorMsg(""); }}
-            className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
-              mode === "register" ? "bg-white text-orange-700 shadow-xs" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            नवीन नोंदणी
-          </button>
-          <button
-            type="button"
-            onClick={() => { 
-              setMode("admin"); 
-              setErrorMsg(""); 
-              setFormData((prev) => ({ ...prev, username_or_mobile: prev.username_or_mobile || "admin" }));
-            }}
-            className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
-              mode === "admin" ? "bg-slate-900 text-amber-400 shadow-xs" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            प्रशासक
-          </button>
-        </div>
+        {/* Strict separation: Admin login opens standalone without Citizen login/register tabs */}
+        {mode !== "admin" && (
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl mb-4">
+            <button
+              type="button"
+              onClick={() => { setMode("client"); setErrorMsg(""); }}
+              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                mode === "client" ? "bg-white text-orange-700 shadow-xs" : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              नागरिक लॉगिन
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMode("register"); setErrorMsg(""); }}
+              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                mode === "register" ? "bg-white text-orange-700 shadow-xs" : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              नवीन नोंदणी
+            </button>
+          </div>
+        )}
 
         {/* Modal Header */}
         <div className="text-center mb-4">

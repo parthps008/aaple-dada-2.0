@@ -1,0 +1,59 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /portal_config/{docId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.app_name is string;
+      allow delete: if false;
+    }
+    match /categories/{docId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.name is string;
+      allow delete: if true;
+    }
+    match /wards/{docId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.name is string;
+      allow delete: if true;
+    }
+    match /works/{docId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.title is string;
+      allow delete: if true;
+    }
+    match /remark_templates/{docId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.text is string;
+      allow delete: if true;
+    }
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.username is string
+                            && request.resource.data.password_hash is string;
+      allow delete: if false;
+    }
+    match /complaints/{complaintId} {
+      allow read: if true;
+      allow create: if request.resource.data.title is string
+                    && request.resource.data.citizen_phone is string
+                    && request.resource.data.status is string;
+      allow update: if request.resource.data.status is string;
+      allow delete: if true;
+    }
+    match /admin_tasks/{taskId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.title is string
+                            && request.resource.data.status is string;
+      allow delete: if true;
+    }
+    match /smtp_logs/{logId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.complaint_id is string;
+      allow delete: if true;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

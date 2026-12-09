@@ -104,58 +104,71 @@ export default function App() {
         )}
       </main>
 
-      {/* Mobile App Bottom Tab Bar (App-Level Interface & No Zoom) */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-1.5 px-3 flex items-center justify-around shadow-lg">
-        <button
-          onClick={() => setActiveTab("form")}
-          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
-            activeTab === "form" ? "text-orange-600 font-bold" : "text-slate-500 font-medium"
-          }`}
-        >
-          <FileText className="w-4 h-4" />
-          <span className="text-[10px] mt-0.5">तक्रार नोंदवा</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("works")}
-          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
-            activeTab === "works" ? "text-orange-600 font-bold" : "text-slate-500 font-medium"
-          }`}
-        >
-          <Award className="w-4 h-4" />
-          <span className="text-[10px] mt-0.5">विकासकामे</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("my-complaints")}
-          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
-            activeTab === "my-complaints" ? "text-orange-600 font-bold" : "text-slate-500 font-medium"
-          }`}
-        >
-          <Clock className="w-4 h-4" />
-          <span className="text-[10px] mt-0.5">माझ्या तक्रारी</span>
-        </button>
-
-        {currentUser?.role === "admin" ? (
+      {/* Mobile App Bottom Tab Bar - Strictly Separated Citizen vs Admin */}
+      {currentUser?.role === "admin" && activeTab === "admin" ? (
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-900 border-t border-slate-800 py-2 px-4 flex items-center justify-between shadow-lg">
+          <div className="flex items-center gap-2 text-amber-400 text-xs font-bold">
+            <Shield className="w-4 h-4" />
+            <span>प्रशासकीय नियंत्रण कक्ष</span>
+          </div>
           <button
-            onClick={() => setActiveTab("admin")}
+            onClick={() => setActiveTab("form")}
+            className="bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-700"
+          >
+            नागरिक कक्ष पहा
+          </button>
+        </nav>
+      ) : (
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-1.5 px-3 flex items-center justify-around shadow-lg">
+          <button
+            onClick={() => setActiveTab("form")}
             className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
-              activeTab === "admin" ? "text-amber-600 font-bold" : "text-slate-600 font-medium"
+              activeTab === "form" ? "text-orange-600 font-bold" : "text-slate-500 font-medium"
             }`}
           >
-            <Shield className="w-4 h-4 text-amber-500" />
-            <span className="text-[10px] mt-0.5">प्रशासक</span>
+            <FileText className="w-4 h-4" />
+            <span className="text-[10px] mt-0.5">तक्रार नोंदवा</span>
           </button>
-        ) : (
+
           <button
-            onClick={() => handleOpenAuth("admin")}
-            className="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-slate-400 font-medium"
+            onClick={() => setActiveTab("works")}
+            className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
+              activeTab === "works" ? "text-orange-600 font-bold" : "text-slate-500 font-medium"
+            }`}
           >
-            <Shield className="w-4 h-4" />
-            <span className="text-[10px] mt-0.5">कार्यालय कक्ष</span>
+            <Award className="w-4 h-4" />
+            <span className="text-[10px] mt-0.5">विकासकामे</span>
           </button>
-        )}
-      </nav>
+
+          <button
+            onClick={() => setActiveTab("my-complaints")}
+            className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
+              activeTab === "my-complaints" ? "text-orange-600 font-bold" : "text-slate-500 font-medium"
+            }`}
+          >
+            <Clock className="w-4 h-4" />
+            <span className="text-[10px] mt-0.5">माझ्या तक्रारी</span>
+          </button>
+
+          {currentUser?.role === "admin" ? (
+            <button
+              onClick={() => setActiveTab("admin")}
+              className="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-slate-600 font-medium"
+            >
+              <Shield className="w-4 h-4 text-amber-500" />
+              <span className="text-[10px] mt-0.5">प्रशासक</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => handleOpenAuth("admin")}
+              className="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-slate-400 font-medium"
+            >
+              <Shield className="w-4 h-4" />
+              <span className="text-[10px] mt-0.5">कार्यालय कक्ष</span>
+            </button>
+          )}
+        </nav>
+      )}
 
       {/* Global Modals */}
       {authModalOpen && (

@@ -4,7 +4,11 @@ import {
   updateComplaintStatusApi, 
   fetchStatsApi,
   fetchSmtpLogsApi,
-  resendComplaintEmailApi
+  resendComplaintEmailApi,
+  fetchBootstrapApi,
+  fetchAdminTasksApi,
+  saveAdminTaskApi,
+  deleteAdminTaskApi
 } from "../api";
 import { 
   Shield, 
@@ -28,7 +32,12 @@ export default function AdminDashboard({ onOpenEmailPreview }) {
   const [stats, setStats] = useState({ total: 0, pending: 0, in_progress: 0, resolved: 0, provider: "" });
   const [smtpLogs, setSmtpLogs] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [activeSubTab, setActiveSubTab] = useState("complaints");
+  const [activeSubTab, setActiveSubTab] = useState("tasks");
+  const [adminTasks, setAdminTasks] = useState([]);
+  const [categoriesList, setCategoriesList] = useState([]);
+  const [quickRemarkTemplates, setQuickRemarkTemplates] = useState([]);
+  const [newTaskTitle, setNewTaskTitle] = useState("");
+  const [newTaskWorker, setNewTaskWorker] = useState("प्रभाग प्रमुख (विटा टीम)");
   
   const [statusFilter, setStatusFilter] = useState("सर्व");
   const [categoryFilter, setCategoryFilter] = useState("सर्व");
@@ -46,7 +55,7 @@ export default function AdminDashboard({ onOpenEmailPreview }) {
   const loadData = async (isBackground = false) => {
     if (!isBackground) setLoading(true);
     try {
-      const [compRes, statsRes, logsRes] = await Promise.all([
+      const [compRes, statsRes, logsRes, bootRes, tasksRes] = await Promise.all([
         fetchComplaintsApi({
           allRecords: true,
           status: statusFilter,
@@ -54,11 +63,16 @@ export default function AdminDashboard({ onOpenEmailPreview }) {
           search: searchQuery
         }),
         fetchStatsApi(),
-        fetchSmtpLogsApi()
+        fetchSmtpLogsApi(),
+        fetchBootstrapApi(),
+        fetchAdminTasksApi()
       ]);
       setComplaints(compRes.complaints || []);
       setStats(statsRes);
       setSmtpLogs(logsRes.logs || []);
+      setCategoriesList(bootRes.categories || []);
+      setQuickRemarkTemplates((bootRes.remark_templates || []).map((t) => t.text));
+      setAdminTasks(tasksRes.tasks || []);
       setLastRefreshed(new Date());
     } catch (err) {
       console.error("Dynamic admin data fetch error:", err);
@@ -121,13 +135,19 @@ export default function AdminDashboard({ onOpenEmailPreview }) {
     }
   };
 
-  const quickRemarkTemplates = [
-    "मा. वैभव दादांच्या सूचनेनुसार प्रत्यक्ष डांबरीकरण काम पूर्ण झाले असून रस्ता दुरुस्त करण्यात आला आहे.",
-    "जलवाहिनी गळती दुरुस्त करण्यात आली असून पिण्याच्या पाण्याचा पुरवठा सुरळीत सुरू झाला आहे.",
-    "नवीन एलईडी पथदिवे बसवून प्रकाश व्यवस्था पूर्ववत करण्यात आली आहे.",
-    "परिसरातील कचराकुंडी व गटारांची संपूर्ण स्वच्छता पूर्ण करण्यात आली आहे.",
-    "संबंधित शासकीय योजनेच्या लाभासाठी अर्ज मंजूर करून पुढील कार्यवाही पूर्ण केली आहे."
-  ];
+  const handleAddAdminTask = async (e) => {
+    e.preventDefault();
+    if (!newTaskTitle.trim()) return;
+    await saveAdminTaskApi("", {
+      title: newTaskTitle.trim(),
+      assigned_worker: newTaskWorker.trim(),
+      status: "प्रलंबित",
+      priority: "सर्वसाधारण",
+      ward_village: "विटा-खानापूर",
+    });
+    setNewTaskTitle("");
+    loadData(false);
+  };
 
   return (
     <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-8 py-5 pb-20">
@@ -194,10 +214,22 @@ export default function AdminDashboard({ onOpenEmailPreview }) {
       </div>
 
       {/* Admin Tab Switcher */}
-      <div className="flex items-center gap-2 mb-5 border-b border-slate-200 pb-2">
+      <div className="flex items-center gap-2 mb-5 border-b border-slate-200 pb-2 overflow-x-auto">
+        <button
+          onClick={() => setActiveSubTab("tasks")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all whitespace-nowrap ${
+            activeSubTab === "tasks"
+              ? "bg-slate-900 text-amber-400 shadow-xs"
+              : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+          }`}
+        >
+          <Activity className="w-4 h-4" />
+          <span>प्रशासकीय कार्ये ({adminTasks.length})</span>
+        </button>
+
         <button
           onClick={() => setActiveSubTab("complaints")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all whitespace-nowrap ${
             activeSubTab === "complaints"
               ? "bg-orange-600 text-white shadow-xs"
               : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
@@ -209,7 +241,7 @@ export default function AdminDashboard({ onOpenEmailPreview }) {
 
         <button
           onClick={() => setActiveSubTab("emails")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all whitespace-nowrap ${
             activeSubTab === "emails"
               ? "bg-orange-600 text-white shadow-xs"
               : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
@@ -220,7 +252,74 @@ export default function AdminDashboard({ onOpenEmailPreview }) {
         </button>
       </div>
 
-      {activeSubTab === "complaints" ? (
+      {activeSubTab === "tasks" ? (
+        <div className="space-y-4">
+          <form onSubmit={handleAddAdminTask} className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs grid grid-cols-1 md:grid-cols-4 gap-3">
+            <input
+              type="text"
+              placeholder="नवीन प्रशासकीय कार्य शीर्षक..."
+              value={newTaskTitle}
+              onChange={(e) => setNewTaskTitle(e.target.value)}
+              className="md:col-span-2 px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-orange-500 outline-none"
+            />
+            <input
+              type="text"
+              placeholder="जबाबदार अधिकारी / कार्यकर्ता"
+              value={newTaskWorker}
+              onChange={(e) => setNewTaskWorker(e.target.value)}
+              className="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-orange-500 outline-none"
+            />
+            <button type="submit" className="btn-press bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded-xl text-xs">
+              + नवीन कार्य जोडा
+            </button>
+          </form>
+
+          <div className="space-y-3">
+            {adminTasks.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-xs text-slate-500">
+                कोणतेही कार्य नोंदवलेले नाही.
+              </div>
+            ) : (
+              adminTasks.map((t) => (
+                <div key={t.id} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="font-mono text-xs font-bold bg-slate-100 px-2 py-0.5 rounded">{t.id}</span>
+                      <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${t.status === "पूर्ण" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>
+                        {t.status}
+                      </span>
+                      {t.linked_complaint_id && <span className="text-[11px] font-bold text-orange-600">#{t.linked_complaint_id}</span>}
+                    </div>
+                    <h4 className="text-sm font-bold text-slate-900">{t.title}</h4>
+                    <p className="text-xs text-slate-500 mt-0.5">{t.assigned_worker} • {t.ward_village}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={async () => {
+                        const next = t.status === "पूर्ण" ? "प्रलंबित" : "पूर्ण";
+                        await saveAdminTaskApi(t.id, { ...t, status: next });
+                        loadData(false);
+                      }}
+                      className="btn-press bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold"
+                    >
+                      {t.status === "पूर्ण" ? "पुन्हा सुरू" : "पूर्ण करा"}
+                    </button>
+                    <button
+                      onClick={async () => {
+                        await deleteAdminTaskApi(t.id);
+                        loadData(false);
+                      }}
+                      className="btn-press bg-red-50 hover:bg-red-100 text-red-700 px-3 py-1.5 rounded-xl text-xs font-bold"
+                    >
+                      हटवा
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      ) : activeSubTab === "complaints" ? (
         <>
           {/* Full Widescreen Filter Bar */}
           <div className="bg-white border border-slate-200 rounded-xl p-4 mb-5 shadow-xs">
@@ -258,13 +357,9 @@ export default function AdminDashboard({ onOpenEmailPreview }) {
                   className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-orange-500 outline-none bg-white font-medium"
                 >
                   <option value="सर्व">सर्व प्रवर्ग</option>
-                  <option value="रस्ते दुरुस्ती व खड्डे">रस्ते दुरुस्ती व खड्डे</option>
-                  <option value="पाणी पुरवठा व गळती">पाणी पुरवठा व गळती</option>
-                  <option value="नगरपालिका/ग्रामपंचायत">नगरपालिका / ग्रामपंचायत</option>
-                  <option value="वीज पुरवठा व पथदिवे">वीज पुरवठा व पथदिवे</option>
-                  <option value="शासकीय योजना">शासकीय योजना लाभ</option>
-                  <option value="कचरा व स्वच्छता">कचरा व स्वच्छता</option>
-                  <option value="इतर सार्वजनिक समस्या">इतर समस्या</option>
+                  {categoriesList.map((c) => (
+                    <option key={c.id || c.name} value={c.name}>{c.name}</option>
+                  ))}
                 </select>
               </div>
             </div>

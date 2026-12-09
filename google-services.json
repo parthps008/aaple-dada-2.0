@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "383991026826",
+    "project_id": "aaple-dada",
+    "storage_bucket": "aaple-dada.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:383991026826:android:f1315f906c24ba41a58973",
+        "android_client_info": {
+          "package_name": "com.aapladada.portal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA_fjThF42Y37QixUQ-cVwGnUWpKDiVSRw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

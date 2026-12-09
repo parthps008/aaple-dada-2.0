@@ -60,16 +60,20 @@ if res.status_code == 200:
     has_4_works = len(works) >= 4
     has_leader_info = leader.get("name") and leader.get("logo")
     
-    # Check if images actually exist on disk
+    # Check if images/base64 assets actually exist
     missing_assets = []
-    if leader.get("logo"):
-        logo_file = os.path.join("frontend", "dist", leader["logo"].lstrip("/"))
+    logo_val = leader.get("logo", "")
+    is_b64_logo = len(logo_val) > 120 and (logo_val.startswith("/9j/") or logo_val.startswith("iVBOR") or logo_val.startswith("data:image"))
+    if logo_val and not is_b64_logo:
+        logo_file = os.path.join("frontend", "dist", logo_val.lstrip("/"))
         if not os.path.exists(logo_file):
-            logo_file = os.path.join(leader["logo"].lstrip("/"))
+            logo_file = os.path.join(logo_val.lstrip("/"))
         if not os.path.exists(logo_file):
-            missing_assets.append(f"Leader logo: {leader.get('logo')}")
-            
+            missing_assets.append(f"Leader logo: {logo_val}")
+
     for w in works:
+        if w.get("image_base64"):
+            continue
         img_path = w.get("image", "")
         if img_path:
             chk_file = os.path.join("frontend", "dist", img_path.lstrip("/"))
@@ -275,6 +279,52 @@ log_test(f"Static Asset CSS (/assets/{css_file}) loads with 200", res.status_cod
 res = client.get("/api/non_existent_endpoint")
 log_test("Non-existent API Route (/api/...) returns 404", res.status_code == 404, f"Status: {res.status_code}")
 
+# TEST 10: Dynamic Firestore Bootstrap & Admin Endpoints
+print("\n--- TEST GROUP 10: Dynamic Firestore Bootstrap & Admin APIs ---")
+res = client.get("/api/bootstrap")
+boot = res.json() if res.status_code == 200 else {}
+log_test(
+    "Dynamic Bootstrap (/api/bootstrap) loads live categories, wards, works, config",
+    res.status_code == 200 and len(boot.get("categories", [])) >= 5 and len(boot.get("wards", [])) >= 5 and len(boot.get("works", [])) >= 4,
+    f"cats={len(boot.get('categories', []))}, wards={len(boot.get('wards', []))}, works={len(boot.get('works', []))}"
+)
+
+res = client.get("/api/admin/tasks")
+log_test("Admin Tasks API (/api/admin/tasks) returns tasks list", res.status_code == 200 and isinstance(res.json().get("tasks"), list), res.text)
+
+res = client.get("/api/admin/users")
+log_test("Admin Users API (/api/admin/users) returns citizens without password_hash", res.status_code == 200 and all("password_hash" not in u for u in res.json().get("users", [])), res.text)
+
+# Cleanup synthetic test records created by this test run
+print("\n--- CLEANUP: Removing synthetic QA test rows ---")
+try:
+    for cid in [created_id, created_photo_id]:
+        if cid:
+            if is_firebase_active and firestore_db:
+                firestore_db.collection("complaints").document(cid).delete()
+                firestore_db.collection("admin_tasks").document(f"TASK-{cid}").delete()
+                for sl in firestore_db.collection("smtp_logs").where("complaint_id", "==", cid).stream():
+                    sl.reference.delete()
+            conn = get_sqlite_conn()
+            conn.cursor().execute("DELETE FROM complaints WHERE id = ?", (cid,))
+            conn.cursor().execute("DELETE FROM smtp_logs WHERE complaint_id = ?", (cid,))
+            conn.commit()
+            conn.close()
+    if is_firebase_active and firestore_db:
+        firestore_db.collection("users").document(test_phone).delete()
+    conn = get_sqlite_conn()
+    conn.cursor().execute("DELETE FROM users WHERE mobile = ?", (test_phone,))
+    conn.commit()
+    conn.close()
+    if created_photo_comp.get("photo_url"):
+        fpath = created_photo_comp["photo_url"].lstrip("/")
+        if os.path.exists(fpath):
+            os.remove(fpath)
+    print(f"  [CLEAN] Removed synthetic QA user {test_phone} & complaints")
+except Exception as ce:
+    print(f"  [WARN] Cleanup notice: {ce}")
+
 print("\n" + "=" * 60)
 print(f"AUDIT SUMMARY: {results['passed']} PASSED, {results['failed']} FAILED, {results['warnings']} WARNINGS")
 print("=" * 60)
+os._exit(0 if results["failed"] == 0 else 1)

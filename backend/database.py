@@ -573,3 +573,61 @@ def fetch_recent_smtp_logs(limit: int = 50) -> List[Dict[str, Any]]:
     rows = cursor.fetchall()
     conn.close()
     return [dict(r) for r in rows]
+
+# ----------------- Dynamic Master Data & Admin Tasks (Firebase First) -----------------
+
+def get_portal_config() -> Dict[str, Any]:
+    if is_firebase_active and firestore_db:
+        try:
+            doc = firestore_db.collection("portal_config").document("main").get()
+            if doc.exists:
+                return doc.to_dict()
+        except Exception as e:
+            print(f"[Firestore portal_config notice]: {e}")
+    return {}
+
+def save_portal_config(cfg: Dict[str, Any]) -> Dict[str, Any]:
+    cfg["updated_at"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    if is_firebase_active and firestore_db:
+        firestore_db.collection("portal_config").document("main").set(cfg, merge=True)
+    return cfg
+
+def list_dynamic_collection(collection_name: str, sort_field: str = "sort_order", descending: bool = False) -> List[Dict[str, Any]]:
+    if is_firebase_active and firestore_db:
+        try:
+            docs = firestore_db.collection(collection_name).stream()
+            items = [d.to_dict() for d in docs]
+            items.sort(key=lambda x: x.get(sort_field, 999) if not isinstance(x.get(sort_field), str) else x.get(sort_field, ""), reverse=descending)
+            return items
+        except Exception as e:
+            print(f"[Firestore {collection_name} list error]: {e}")
+    return []
+
+def upsert_dynamic_doc(collection_name: str, doc_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    data["id"] = doc_id
+    if is_firebase_active and firestore_db:
+        firestore_db.collection(collection_name).document(doc_id).set(data, merge=True)
+    return data
+
+def delete_dynamic_doc(collection_name: str, doc_id: str) -> bool:
+    if is_firebase_active and firestore_db:
+        firestore_db.collection(collection_name).document(doc_id).delete()
+        return True
+    return False
+
+def list_all_users() -> List[Dict[str, Any]]:
+    if is_firebase_active and firestore_db:
+        try:
+            docs = firestore_db.collection("users").stream()
+            res = []
+            for d in docs:
+                u = d.to_dict()
+                u.pop("password_hash", None)
+                res.append(u)
+            return res
+        except Exception:
+            pass
+    conn = get_sqlite_conn()
+    rows = conn.cursor().execute("SELECT id, username, full_name, mobile, email, ward_village, role, created_at FROM users").fetchall()
+    conn.close()
+    return [dict(r) for r in rows]

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { submitComplaintApi } from "../api";
+import { submitComplaintApi, fetchBootstrapApi } from "../api";
 import { 
   Send, 
   Upload, 
@@ -23,45 +23,48 @@ import {
   FileText
 } from "lucide-react";
 
-const CATEGORIES = [
-  { id: "रस्ते दुरुस्ती व खड्डे", label: "रस्ते दुरुस्ती व खड्डे", Icon: Route, iconColor: "text-orange-600 bg-orange-50", desc: "रस्त्यांवरील खड्डे, डांबरीकरण, गतिरोधक" },
-  { id: "पाणी पुरवठा व गळती", label: "पाणी पुरवठा व गळती", Icon: Droplets, iconColor: "text-sky-600 bg-sky-50", desc: "पिण्याचे पाणी, पाईपलाईन गळती, टंचाई" },
-  { id: "नगरपालिका/ग्रामपंचायत", label: "नगरपालिका / ग्रामपंचायत", Icon: Building2, iconColor: "text-slate-700 bg-slate-100", desc: "नागरी सुविधा, दाखले, ड्रेनेज, विकासकामे" },
-  { id: "वीज पुरवठा व पथदिवे", label: "वीज पुरवठा व पथदिवे", Icon: Zap, iconColor: "text-amber-600 bg-amber-50", desc: "पथदिवे बंद, ट्रान्सफॉर्मर, वीज खंडित" },
-  { id: "शासकीय योजना", label: "शासकीय योजना लाभ", Icon: FileCheck2, iconColor: "text-indigo-600 bg-indigo-50", desc: "लाडकी बहीण, शेतकरी सन्मान, घरकुल, इ." },
-  { id: "कचरा व स्वच्छता", label: "कचरा व स्वच्छता", Icon: Trash2, iconColor: "text-emerald-600 bg-emerald-50", desc: "कचराकुंडी सफाई, नियमित घंटागाडी" },
-  { id: "इतर सार्वजनिक समस्या", label: "इतर सार्वजनिक समस्या", Icon: HelpCircle, iconColor: "text-purple-600 bg-purple-50", desc: "इतर कोणत्याही स्थानिक अडचणी" },
-];
-
-const WARDS = [
-  "प्रभाग क्र. १ - विटा शहर (शिवाजी चौक / बाजारपेठ)",
-  "प्रभाग क्र. २ - विटा शहर (बस स्टँड परिसर / नेहरूनगर)",
-  "प्रभाग क्र. ३ - विटा शहर (सोनार गल्ली / जुना विटा)",
-  "प्रभाग क्र. ४ - विटा शहर (शांतीनगर / कॉलेज परिसर)",
-  "प्रभाग क्र. ५ - विटा शहर (आदर्श नगर / उद्योग वसाहत)",
-  "खानापूर शहर व परिसर",
-  "भाळवणी गाव परिसर",
-  "भिवघाट परिसर",
-  "लेंगरे गाव परिसर",
-  "करंजे परिसर",
-  "बांबवडे गाव परिसर",
-  "घोगाव परिसर",
-  "तांबवे परिसर",
-  "इतर ग्रामीण भाग (विटा-खानापूर)"
-];
+const ICON_MAP = {
+  roads: { Icon: Route, iconColor: "text-orange-600 bg-orange-50" },
+  water: { Icon: Droplets, iconColor: "text-sky-600 bg-sky-50" },
+  municipality: { Icon: Building2, iconColor: "text-slate-700 bg-slate-100" },
+  electricity: { Icon: Zap, iconColor: "text-amber-600 bg-amber-50" },
+  schemes: { Icon: FileCheck2, iconColor: "text-indigo-600 bg-indigo-50" },
+  sanitation: { Icon: Trash2, iconColor: "text-emerald-600 bg-emerald-50" },
+  other: { Icon: HelpCircle, iconColor: "text-purple-600 bg-purple-50" },
+};
 
 export default function ComplaintForm({ currentUser, onComplaintCreated, onNavigateToTrack }) {
+  const [categoriesList, setCategoriesList] = useState([]);
+  const [wardsList, setWardsList] = useState([]);
+  const [portalConfig, setPortalConfig] = useState({});
   const [formData, setFormData] = useState({
     citizen_name: "",
     citizen_phone: "",
     citizen_email: "",
-    category: "रस्ते दुरुस्ती व खड्डे",
-    ward_village: WARDS[0],
+    category: "",
+    ward_village: "",
     address: "",
     title: "",
     description: "",
     priority: "सर्वसाधारण",
   });
+
+  useEffect(() => {
+    fetchBootstrapApi()
+      .then((res) => {
+        const cats = res.categories || [];
+        const wrds = res.wards || [];
+        setCategoriesList(cats);
+        setWardsList(wrds);
+        setPortalConfig(res.config || {});
+        setFormData((prev) => ({
+          ...prev,
+          category: prev.category || cats[0]?.name || "",
+          ward_village: prev.ward_village || wrds[0]?.name || "",
+        }));
+      })
+      .catch((err) => console.error("Dynamic config fetch error:", err));
+  }, []);
 
   const [photoFile, setPhotoFile] = useState(null);
   const [photoPreview, setPhotoPreview] = useState(null);
@@ -146,8 +149,8 @@ export default function ComplaintForm({ currentUser, onComplaintCreated, onNavig
       citizen_name: currentUser?.full_name || "",
       citizen_phone: currentUser?.mobile || "",
       citizen_email: currentUser?.email || "",
-      category: "रस्ते दुरुस्ती व खड्डे",
-      ward_village: WARDS[0],
+      category: categoriesList[0]?.name || "",
+      ward_village: wardsList[0]?.name || "",
       address: "",
       title: "",
       description: "",
@@ -220,28 +223,28 @@ export default function ComplaintForm({ currentUser, onComplaintCreated, onNavig
               />
               <div>
                 <span className="bg-orange-100 text-orange-800 text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mb-1">
-                  लोकनेते • विटा-खानापूर
+                  {portalConfig.leader_title || "लोकनेते • विटा-खानापूर"}
                 </span>
                 <h3 className="text-base font-black text-slate-900 leading-tight">
-                  मा. श्री. वैभव (दादा) पाटील
+                  {portalConfig.leader_name || "मा. श्री. वैभव (दादा) पाटील"}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  जनसंपर्क कार्यालय, शिवाजी चौक, विटा
+                  {portalConfig.leader_office || "जनसंपर्क कार्यालय, शिवाजी चौक, विटा"}
                 </p>
               </div>
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
-              "विटा-खानापूर मतदारसंघातील प्रत्येक नागरिकाच्या अडचणी सोडवणे, मूलभूत नागरी सुविधा उपलब्ध करून देणे आणि पारदर्शक कारभार हेच आमचे ध्येय आहे."
+              "{portalConfig.leader_quote || "विटा-खानापूर मतदारसंघातील प्रत्येक नागरिकाच्या अडचणी सोडवणे व पारदर्शक कारभार हेच आमचे ध्येय आहे."}"
             </p>
 
             <div className="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-center text-xs">
               <div className="bg-orange-50/70 p-2 rounded-xl">
-                <span className="block font-black text-orange-700 text-sm">२४ तास</span>
+                <span className="block font-black text-orange-700 text-sm">{portalConfig.response_sla_label || "२४ तास"}</span>
                 <span className="text-[11px] text-slate-500">जनसंपर्क तत्परता</span>
               </div>
               <div className="bg-slate-50 p-2 rounded-xl">
-                <span className="block font-black text-slate-800 text-sm">१००%</span>
+                <span className="block font-black text-slate-800 text-sm">{portalConfig.transparency_label || "१००%"}</span>
                 <span className="text-[11px] text-slate-500">पारदर्शक निवारण</span>
               </div>
             </div>
@@ -280,7 +283,7 @@ export default function ComplaintForm({ currentUser, onComplaintCreated, onNavig
               कोणतीही तातडीची नागरी समस्या असल्यास थेट संपर्क साधा:
             </p>
             <div className="font-mono text-sm font-bold text-white bg-white/10 p-2 rounded-xl text-center border border-white/10">
-              ०२३४७ २७०००० / +९१ ९८२२० ०००००
+              {portalConfig.helpline_display || "०२३४७ २७०००० / +९१ ९८२२० ०००००"}
             </div>
           </div>
         </div>
@@ -315,29 +318,30 @@ export default function ComplaintForm({ currentUser, onComplaintCreated, onNavig
                 १. तक्रारीचा प्रवर्ग निवडा <span className="text-red-500">*</span>
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
-                {CATEGORIES.map((cat) => {
-                  const isSelected = formData.category === cat.id;
-                  const IconComponent = cat.Icon;
+                {categoriesList.map((cat) => {
+                  const isSelected = formData.category === cat.name;
+                  const meta = ICON_MAP[cat.icon_key] || ICON_MAP.other;
+                  const IconComponent = meta.Icon;
                   return (
                     <button
                       type="button"
-                      key={cat.id}
-                      onClick={() => setFormData({ ...formData, category: cat.id })}
+                      key={cat.id || cat.name}
+                      onClick={() => setFormData({ ...formData, category: cat.name })}
                       className={`btn-press p-3 rounded-xl border text-left transition-all flex flex-col justify-between ${
                         isSelected
                           ? "border-orange-500 bg-orange-50/70 shadow-xs ring-1 ring-orange-500"
                           : "border-slate-200 hover:border-slate-300 hover:bg-slate-50/60"
                       }`}
                     >
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center mb-2 ${cat.iconColor} border border-black/5`}>
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center mb-2 ${meta.iconColor} border border-black/5`}>
                         <IconComponent className="w-4 h-4" />
                       </div>
                       <div>
                         <div className={`text-xs font-bold leading-tight ${isSelected ? "text-orange-900" : "text-slate-800"}`}>
-                          {cat.label}
+                          {cat.name}
                         </div>
                         <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-1">
-                          {cat.desc}
+                          {cat.description}
                         </div>
                       </div>
                     </button>
@@ -439,8 +443,8 @@ export default function ComplaintForm({ currentUser, onComplaintCreated, onNavig
                     onChange={(e) => setFormData({ ...formData, ward_village: e.target.value })}
                     className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-orange-500 outline-none bg-white font-medium"
                   >
-                    {WARDS.map((w, idx) => (
-                      <option key={idx} value={w}>{w}</option>
+                    {wardsList.map((w, idx) => (
+                      <option key={w.id || idx} value={w.name}>{w.name}</option>
                     ))}
                   </select>
                 </div>

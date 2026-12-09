@@ -20,9 +20,18 @@ from database import (
     list_complaints_filtered,
     update_complaint_record,
     get_stats_summary,
-    fetch_recent_smtp_logs
+    fetch_recent_smtp_logs,
+    get_portal_config,
+    save_portal_config,
+    list_dynamic_collection,
+    upsert_dynamic_doc,
+    delete_dynamic_doc,
+    list_all_users,
 )
 from email_service import send_complaint_email, generate_complaint_email_html
+import io
+import base64
+from PIL import Image
 
 # Initialize Database / Firebase
 init_db()
@@ -76,66 +85,29 @@ class RegisterRequest(BaseModel):
 class StatusUpdateRequest(BaseModel):
     status: str
     admin_remarks: str
+    assigned_to: Optional[str] = "जनसंपर्क कार्यालय टीम (विटा)"
 
-# ----------------- Dada's Development Works Data -----------------
-DADA_WORKS = [
-    {
-        "id": 1,
-        "title": "स्वच्छ व सुंदर विटा-खानापूर अभियान व नागरी पाहणी दौरा",
-        "category": "स्वच्छता व नागरी सुविधा",
-        "image": "/assets/media_1791609658536.jpg",
-        "date": "ऑक्टोबर २०२५",
-        "location": "विटा शहर मुख्य रस्ते व प्रभाग परिसर",
-        "observation": "प्रभागातील रस्त्यांची प्रत्यक्ष पाहणी करताना मा. लोकनेते वैभव दादा. रस्त्यांची स्वच्छता, कचरा व्यवस्थापन आणि नागरी सुविधांची थेट जागेवर जाऊन पाहणी केली. नागरिकांशी थेट संवाद साधून त्यांच्या अडीअडचणी समजून घेतल्या व स्वच्छता कर्मचाऱ्यांना आधुनिक साधने आणि प्रोत्साहन दिले.",
-        "highlights": [
-            "नियमित रस्ते सफाई व गटार व्यवस्थापन",
-            "कचराकुंडी मुक्त परिसर मोहीम",
-            "प्रत्यक्ष जागेवर जाऊन नागरिकांच्या समस्यांचे तातडीने निराकरण"
-        ]
-    },
-    {
-        "id": 2,
-        "title": "युवा सक्षमीकरण व राष्ट्रीय सेवा योजना (NSS) संवाद शिबीर",
-        "category": "युवक सक्षमीकरण व शिक्षण",
-        "image": "/assets/media_1791609658546.jpg",
-        "date": "डिसेंबर २०२५",
-        "location": "आदर्श इन्स्टिट्यूट ऑफ टेक्नॉलॉजी अँड रिसर्च सेंटर (AITRC), विटा",
-        "observation": "आदर्श इन्स्टिट्यूट ऑफ टेक्नॉलॉजी (AITRC) विटा येथे राष्ट्रीय सेवा योजना शिबिरात युवक-विद्यार्थ्यांशी आत्मीय संवाद साधताना दादा. 'श्रमदान व राष्ट्रनिर्माणात तरुणांचा वाटा' या विषयावर मोलाचे मार्गदर्शन केले. विटा-खानापूरच्या युवा पिढीला स्वावलंबी आणि जागरूक बनवण्यासाठी निरंतर सहकार्य.",
-        "highlights": [
-            "तांत्रिक व उच्च शिक्षणासाठी विटा शहरात अद्ययावत सुविधा",
-            "राष्ट्रीय सेवा योजना (NSS) उपक्रमांना सक्रीय पाठबळ",
-            "ग्रामीण भागातील होतकरू विद्यार्थ्यांसाठी शिष्यवृत्ती व मार्गदर्शन"
-        ]
-    },
-    {
-        "id": 3,
-        "title": "भव्य महाविद्यालयीन श्रमदान व पर्यावरण संवर्धन मोहीम",
-        "category": "पर्यावरण व सामाजिक बांधिलकी",
-        "image": "/assets/media_1791609658578.jpg",
-        "date": "जानेवारी २०२६",
-        "location": "विटा ग्रामीण परिसर व महाविद्यालय संकुल",
-        "observation": "शेकडो महाविद्यालयीन तरुण-तरुणींच्या उपस्थितीत स्वच्छता मोहीम, वृक्षारोपण व श्रमदान अभियान. दादांच्या उपस्थितीत स्वयंसेवकांनी परिसरात स्वच्छता करून पर्यावरण रक्षणाची शपथ घेतली. समाजातील प्रत्येक घटकाला विकासाच्या प्रवाहात आणण्याचा दादांचा संकल्प.",
-        "highlights": [
-            "५००+ वृक्षारोपण व संवर्धन मोहीम",
-            "स्वच्छता स्वयंसेवकांचा दादांच्या हस्ते गौरव",
-            "ग्रामीण व शहरी भागात हरित पट्टा निर्मिती"
-        ]
-    },
-    {
-        "id": 4,
-        "title": "राष्ट्रीय पातळीवर ऐतिहासिक गौरव - मा. राष्ट्रपती महोदयांच्या हस्ते विशेष सन्मान",
-        "category": "राष्ट्रीय गौरव व सन्मान",
-        "image": "/assets/media_1791609675057.jpg",
-        "date": "विशेष राष्ट्रीय सन्मान सोहळा",
-        "location": "नवी दिल्ली (राष्ट्रीय सोहळा)",
-        "observation": "विटा-खानापूरच्या विकासातील भरीव योगदान आणि अविरत जनसेवेची राष्ट्रीय पातळीवर दखल! भारताचे तत्कालीन महामहीम राष्ट्रपती मा. रामनाथ कोविंद यांच्या शुभहस्ते नवी दिल्ली येथे विशेष राष्ट्रीय पुरस्कार व सन्मानपत्र स्वीकारताना मा. वैभव (दादा) पाटील आणि सहकारी.",
-        "highlights": [
-            "ग्रामीण विकास आणि लोककल्याणातील आदर्श नेतृत्व",
-            "विटा-खानापूर मतदारसंघाचे नाव देशाच्या पटलावर सुवर्णाक्षरांनी",
-            "जनतेच्या विश्वासाला आणि सेवेला मिळालेली सर्वोच्च पोचपावती"
-        ]
+class DynamicItemRequest(BaseModel):
+    id: Optional[str] = ""
+    data: dict
+
+# ----------------- Dynamic Bootstrap Route -----------------
+@app.get("/api/bootstrap")
+def get_portal_bootstrap():
+    config = get_portal_config()
+    categories = [c for c in list_dynamic_collection("categories", "sort_order") if c.get("is_active", True)]
+    wards = [w for w in list_dynamic_collection("wards", "sort_order") if w.get("is_active", True)]
+    works = [w for w in list_dynamic_collection("works", "sort_order") if w.get("is_active", True)]
+    remark_templates = list_dynamic_collection("remark_templates", "sort_order")
+    stats = get_stats_summary()
+    return {
+        "config": config,
+        "categories": categories,
+        "wards": wards,
+        "works": works,
+        "remark_templates": remark_templates,
+        "stats": stats,
     }
-]
 
 # ----------------- Authentication Routes -----------------
 @app.post("/api/auth/login")
@@ -240,14 +212,25 @@ async def create_complaint(
     user_id: Optional[str] = Form(None),
     photo: Optional[UploadFile] = File(None)
 ):
-    # Save photo if uploaded
+    # Save photo if uploaded + compress photo_base64 for mobile APK compatibility
     photo_url = ""
+    photo_base64 = ""
     if photo and photo.filename:
         filename = f"{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}_{photo.filename.replace(' ', '_')}"
         file_path = os.path.join(settings.UPLOADS_DIR, filename)
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(photo.file, buffer)
         photo_url = f"/uploads/{filename}"
+        try:
+            with Image.open(file_path) as img:
+                img = img.convert("RGB")
+                if img.width > 900:
+                    img = img.resize((900, int(img.height * (900 / float(img.width)))), Image.Resampling.LANCZOS)
+                buf = io.BytesIO()
+                img.save(buf, format="JPEG", quality=75, optimize=True)
+                photo_base64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        except Exception:
+            pass
         
     # Generate unique complaint ID: AD-YYYY-RANDOM
     random_digits = random.randint(1000, 9999)
@@ -269,16 +252,37 @@ async def create_complaint(
         "description": description.strip(),
         "priority": priority,
         "photo_url": photo_url,
+        "photo_base64": photo_base64,
         "status": "प्रलंबित",
         "admin_remarks": "",
+        "assigned_to": "जनसंपर्क कार्यालय टीम (विटा)",
         "email_status": "pending",
         "created_at": now_str,
         "updated_at": now_str,
-        "resolved_at": None
+        "resolved_at": None,
+        "source_platform": "web"
     }
     
     # Save complaint
     save_complaint(complaint_dict)
+
+    # Create linked admin task in Firestore
+    try:
+        upsert_dynamic_doc("admin_tasks", f"TASK-{complaint_id}", {
+            "id": f"TASK-{complaint_id}",
+            "title": f"तक्रार निवारण: {title.strip()}",
+            "description": f"{ward_village.strip()} ({address.strip()}) — {description.strip()}",
+            "linked_complaint_id": complaint_id,
+            "ward_village": ward_village.strip(),
+            "assigned_worker": "प्रभाग प्रमुख (विटा कार्यालय टीम)",
+            "due_date": datetime.date.today().strftime("%Y-%m-%d"),
+            "priority": priority,
+            "status": "प्रलंबित",
+            "created_at": now_str,
+            "updated_at": now_str,
+        })
+    except Exception:
+        pass
     
     # Trigger SMTP notification email to Vaibhav Dada's Office
     email_result = send_complaint_email(complaint_dict)
@@ -334,21 +338,82 @@ def update_complaint_status(complaint_id: str, req: StatusUpdateRequest):
 def get_stats():
     return get_stats_summary()
 
-# ----------------- Dada's Works & Career Showcase -----------------
+# ----------------- Dada's Works & Dynamic Master Data Routes -----------------
 @app.get("/api/dada-works")
-def get_dada_works():
+def get_dada_works(include_inactive: bool = Query(False)):
+    works = list_dynamic_collection("works", "sort_order")
+    if not include_inactive:
+        works = [w for w in works if w.get("is_active", True)]
+    cfg = get_portal_config()
     return {
-        "works": DADA_WORKS,
+        "works": works,
         "leader": {
-            "name": "मा. श्री. वैभव (दादा) पाटील",
-            "title": "लोकनेते, विटा-खानापूर विधानसभा मतदारसंघ",
-            "party": "भारतीय जनता पार्टी (BJP)",
-            "logo": "/assets/media_1791609554510.png",
-            "tagline": "जनसेवेसाठी सदैव तत्पर - आपला दादा, आपली ताकद!",
-            "office_address": "मा. वैभव दादा पाटील जनसंपर्क कार्यालय, शिवाजी चौक, विटा - ४१५३११",
-            "helpline": "०२३४७ २७०००० / +९१ ९८२२० ०००००"
+            "name": cfg.get("leader_name", "मा. श्री. वैभव (दादा) पाटील"),
+            "title": cfg.get("leader_title", ""),
+            "party": cfg.get("leader_party", ""),
+            "logo": cfg.get("leader_logo_base64", ""),
+            "tagline": cfg.get("leader_quote", ""),
+            "office_address": cfg.get("leader_office", ""),
+            "helpline": cfg.get("helpline_display", ""),
         }
     }
+
+@app.get("/api/admin/tasks")
+def get_admin_tasks():
+    return {"tasks": list_dynamic_collection("admin_tasks", "created_at", descending=True)}
+
+@app.post("/api/admin/tasks")
+def save_admin_task(req: DynamicItemRequest):
+    now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    tid = req.id.strip() if req.id else f"TASK-{int(datetime.datetime.now().timestamp()) % 100000}"
+    payload = dict(req.data)
+    payload["id"] = tid
+    payload.setdefault("created_at", now_str)
+    payload["updated_at"] = now_str
+    saved = upsert_dynamic_doc("admin_tasks", tid, payload)
+    return {"success": True, "task": saved}
+
+@app.delete("/api/admin/tasks/{task_id}")
+def remove_admin_task(task_id: str):
+    return {"success": delete_dynamic_doc("admin_tasks", task_id)}
+
+@app.get("/api/admin/users")
+def get_admin_users():
+    return {"users": list_all_users()}
+
+@app.post("/api/admin/works")
+def save_admin_work(req: DynamicItemRequest):
+    wid = req.id.strip() if req.id else f"work_{int(datetime.datetime.now().timestamp())}"
+    payload = dict(req.data)
+    payload["id"] = wid
+    payload.setdefault("created_at", datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+    return {"success": True, "work": upsert_dynamic_doc("works", wid, payload)}
+
+@app.delete("/api/admin/works/{work_id}")
+def remove_admin_work(work_id: str):
+    return {"success": delete_dynamic_doc("works", work_id)}
+
+@app.post("/api/admin/categories")
+def save_admin_category(req: DynamicItemRequest):
+    cid = req.id.strip() if req.id else f"cat_{int(datetime.datetime.now().timestamp())}"
+    return {"success": True, "category": upsert_dynamic_doc("categories", cid, req.data)}
+
+@app.delete("/api/admin/categories/{cat_id}")
+def remove_admin_category(cat_id: str):
+    return {"success": delete_dynamic_doc("categories", cat_id)}
+
+@app.post("/api/admin/wards")
+def save_admin_ward(req: DynamicItemRequest):
+    wid = req.id.strip() if req.id else f"ward_{int(datetime.datetime.now().timestamp())}"
+    return {"success": True, "ward": upsert_dynamic_doc("wards", wid, req.data)}
+
+@app.delete("/api/admin/wards/{ward_id}")
+def remove_admin_ward(ward_id: str):
+    return {"success": delete_dynamic_doc("wards", ward_id)}
+
+@app.post("/api/admin/config")
+def update_admin_config(req: DynamicItemRequest):
+    return {"success": True, "config": save_portal_config(req.data)}
 
 # ----------------- SMTP Logs & Outbox -----------------
 @app.get("/api/smtp-logs")

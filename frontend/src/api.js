@@ -88,3 +88,33 @@ export async function resendComplaintEmailApi(complaintId) {
   if (!res.ok) throw new Error(data.detail || "ईमेल पाठवण्यात अडचण आली");
   return data;
 }
+
+export async function fetchBootstrapApi() {
+  const res = await fetch(`${API_BASE}/bootstrap`);
+  const data = await res.json();
+  if (!res.ok) throw new Error("डायनॅमिक पोर्टल डेटा लोड होऊ शकला नाही");
+  return data;
+}
+
+export async function fetchAdminTasksApi() {
+  const res = await fetch(`${API_BASE}/admin/tasks`);
+  const data = await res.json();
+  if (!res.ok) throw new Error("कार्ये लोड होऊ शकली नाहीत");
+  return data;
+}
+
+export async function saveAdminTaskApi(id, dataPayload) {
+  const res = await fetch(`${API_BASE}/admin/tasks`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: id || "", data: dataPayload })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || "कार्य जतन करता आले नाही");
+  return data;
+}
+
+export async function deleteAdminTaskApi(taskId) {
+  const res = await fetch(`${API_BASE}/admin/tasks/${taskId}`, { method: "DELETE" });
+  return res.json();
+}

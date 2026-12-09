@@ -52,58 +52,57 @@ export default function Navbar({ activeTab, setActiveTab, currentUser, onOpenAut
           </div>
         </div>
 
-        {/* Desktop Nav Items */}
-        <nav className="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
-          <button
-            onClick={() => setActiveTab("form")}
-            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-              activeTab === "form"
-                ? "bg-white text-orange-700 shadow-xs border border-slate-200/80"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5 text-orange-600" />
-            <span>नवीन तक्रार नोंदणी</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("works")}
-            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-              activeTab === "works"
-                ? "bg-white text-orange-700 shadow-xs border border-slate-200/80"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <Award className="w-3.5 h-3.5 text-orange-600" />
-            <span>दादांची विकासकामे</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("my-complaints")}
-            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-              activeTab === "my-complaints"
-                ? "bg-white text-orange-700 shadow-xs border border-slate-200/80"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <Clock className="w-3.5 h-3.5 text-orange-600" />
-            <span>माझ्या तक्रारी</span>
-          </button>
-
-          {currentUser?.role === "admin" && (
+        {/* Desktop Nav Items - Strict separation between Citizen vs Admin */}
+        {currentUser?.role === "admin" && activeTab === "admin" ? (
+          <nav className="hidden md:flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-700">
+            <Shield className="w-4 h-4 text-amber-400" />
+            <span className="text-xs font-bold text-amber-400">प्रशासकीय नियंत्रण कक्ष (Admin Mode)</span>
             <button
-              onClick={() => setActiveTab("admin")}
+              onClick={() => setActiveTab("form")}
+              className="ml-3 text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-600"
+            >
+              नागरिक पोर्टल पहा
+            </button>
+          </nav>
+        ) : (
+          <nav className="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button
+              onClick={() => setActiveTab("form")}
               className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeTab === "admin"
-                  ? "bg-slate-900 text-amber-400 shadow-xs"
-                  : "text-slate-700 hover:bg-slate-200"
+                activeTab === "form"
+                  ? "bg-white text-orange-700 shadow-xs border border-slate-200/80"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <Shield className="w-3.5 h-3.5 text-amber-400" />
-              <span>प्रशासकीय कक्ष</span>
+              <FileText className="w-3.5 h-3.5 text-orange-600" />
+              <span>नवीन तक्रार नोंदणी</span>
             </button>
-          )}
-        </nav>
+
+            <button
+              onClick={() => setActiveTab("works")}
+              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                activeTab === "works"
+                  ? "bg-white text-orange-700 shadow-xs border border-slate-200/80"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Award className="w-3.5 h-3.5 text-orange-600" />
+              <span>दादांची विकासकामे</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("my-complaints")}
+              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                activeTab === "my-complaints"
+                  ? "bg-white text-orange-700 shadow-xs border border-slate-200/80"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5 text-orange-600" />
+              <span>माझ्या तक्रारी</span>
+            </button>
+          </nav>
+        )}
 
         {/* User / Login controls */}
         <div className="flex items-center gap-2">

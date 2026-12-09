@@ -1,0 +1,1181 @@
+package com.aapladada.portal.ui.admin
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Assignment
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddTask
+import androidx.compose.material.icons.rounded.AssignmentTurnedIn
+import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Inbox
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.aapladada.portal.data.AdminTab
+import com.aapladada.portal.data.AdminTaskItem
+import com.aapladada.portal.data.ComplaintItem
+import com.aapladada.portal.ui.components.DynamicBase64Image
+import com.aapladada.portal.ui.components.EmptyStateCard
+import com.aapladada.portal.ui.components.FullscreenPhotoDialog
+import com.aapladada.portal.ui.components.PriorityBadge
+import com.aapladada.portal.ui.components.StatusBadge
+import com.aapladada.portal.ui.components.dialPhoneNumber
+import com.aapladada.portal.ui.theme.AmberSoft
+import com.aapladada.portal.ui.theme.AmberWarning
+import com.aapladada.portal.ui.theme.BlueInfo
+import com.aapladada.portal.ui.theme.BlueSoft
+import com.aapladada.portal.ui.theme.EmeraldBorder
+import com.aapladada.portal.ui.theme.EmeraldSoft
+import com.aapladada.portal.ui.theme.EmeraldSuccess
+import com.aapladada.portal.ui.theme.GoldAccent
+import com.aapladada.portal.ui.theme.InkMuted
+import com.aapladada.portal.ui.theme.InkPrimary
+import com.aapladada.portal.ui.theme.InkSecondary
+import com.aapladada.portal.ui.theme.NavyCard
+import com.aapladada.portal.ui.theme.NavyExecutive
+import com.aapladada.portal.ui.theme.RedSoft
+import com.aapladada.portal.ui.theme.RedUrgent
+import com.aapladada.portal.ui.theme.SaffronPrimary
+import com.aapladada.portal.ui.theme.SaffronSoft
+import com.aapladada.portal.ui.theme.SoftBorder
+import com.aapladada.portal.ui.theme.WarmSurfaceBg
+import com.aapladada.portal.viewmodel.PortalViewModel
+
+/**
+ * COMPLETELY SEPARATED Admin Portal Workspace.
+ * Does NOT include any citizen complaint filing tabs or citizen-only chrome.
+ */
+@Composable
+fun AdminPortalScreen(viewModel: PortalViewModel) {
+    val activeTab by viewModel.adminTab.collectAsState()
+    val adminUser by viewModel.adminUser.collectAsState()
+
+    Scaffold(
+        containerColor = WarmSurfaceBg,
+        topBar = {
+            Surface(
+                color = NavyExecutive,
+                shadowElevation = 4.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .statusBarsPadding()
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(GoldAccent.copy(alpha = 0.16f))
+                                .border(1.dp, GoldAccent.copy(alpha = 0.5f), RoundedCornerShape(11.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Rounded.Shield, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(21.dp))
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = "प्रशासकीय नियंत्रण कक्ष",
+                                color = Color.White,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Black,
+                                maxLines = 1
+                            )
+                            Text(
+                                text = adminUser?.fullName ?: "कार्यालय प्रमुख",
+                                color = GoldAccent,
+                                fontSize = 11.5.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color.White.copy(alpha = 0.1f))
+                                .clickable { viewModel.returnToCitizenPortal() }
+                                .padding(horizontal = 10.dp, vertical = 7.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.Home, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("पोर्टल", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+
+                        IconButton(
+                            onClick = { viewModel.logoutAdmin() },
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(RedUrgent.copy(alpha = 0.2f))
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.Logout,
+                                contentDescription = "प्रशासक लॉगआउट",
+                                tint = Color(0xFFFCA5A5),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        bottomBar = {
+            NavigationBar(
+                containerColor = NavyExecutive,
+                tonalElevation = 8.dp
+            ) {
+                NavigationBarItem(
+                    selected = activeTab == AdminTab.DASHBOARD_TASKS,
+                    onClick = { viewModel.selectAdminTab(AdminTab.DASHBOARD_TASKS) },
+                    icon = { Icon(Icons.AutoMirrored.Rounded.Assignment, contentDescription = null) },
+                    label = { Text("कार्ये & कक्ष", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) },
+                    colors = adminNavItemColors()
+                )
+                NavigationBarItem(
+                    selected = activeTab == AdminTab.COMPLAINTS,
+                    onClick = { viewModel.selectAdminTab(AdminTab.COMPLAINTS) },
+                    icon = { Icon(Icons.Rounded.Inbox, contentDescription = null) },
+                    label = { Text("तक्रारी", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) },
+                    colors = adminNavItemColors()
+                )
+                NavigationBarItem(
+                    selected = activeTab == AdminTab.WORKS_CMS,
+                    onClick = { viewModel.selectAdminTab(AdminTab.WORKS_CMS) },
+                    icon = { Icon(Icons.Rounded.WorkspacePremium, contentDescription = null) },
+                    label = { Text("विकासकामे", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) },
+                    colors = adminNavItemColors()
+                )
+                NavigationBarItem(
+                    selected = activeTab == AdminTab.MASTER_SETTINGS,
+                    onClick = { viewModel.selectAdminTab(AdminTab.MASTER_SETTINGS) },
+                    icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
+                    label = { Text("डेटा & सेटिंग्ज", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) },
+                    colors = adminNavItemColors()
+                )
+            }
+        }
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            when (activeTab) {
+                AdminTab.DASHBOARD_TASKS -> AdminDashboardTasksTab(viewModel = viewModel)
+                AdminTab.COMPLAINTS -> AdminComplaintsTab(viewModel = viewModel)
+                AdminTab.WORKS_CMS -> AdminWorksCmsTab(viewModel = viewModel)
+                AdminTab.MASTER_SETTINGS -> AdminMasterSettingsTab(viewModel = viewModel)
+            }
+        }
+    }
+}
+
+@Composable
+private fun adminNavItemColors() = NavigationBarItemDefaults.colors(
+    selectedIconColor = NavyExecutive,
+    selectedTextColor = GoldAccent,
+    indicatorColor = GoldAccent,
+    unselectedIconColor = Color(0xFF94A3B8),
+    unselectedTextColor = Color(0xFF94A3B8)
+)
+
+// ----------------- TAB 1: DASHBOARD & ADMIN TASKS HUB -----------------
+
+@Composable
+fun AdminDashboardTasksTab(viewModel: PortalViewModel) {
+    val complaints by viewModel.complaints.collectAsState()
+    val tasks by viewModel.adminTasks.collectAsState()
+    val wards by viewModel.wards.collectAsState()
+    val works by viewModel.works.collectAsState()
+
+    var taskFilter by remember { mutableStateOf("सर्व") }
+    var editingTask by remember { mutableStateOf<AdminTaskItem?>(null) }
+    var creatingNewTask by remember { mutableStateOf(false) }
+
+    val totalComplaints = complaints.size
+    val pendingComplaints = complaints.count { it.status == "प्रलंबित" }
+    val inProgressComplaints = complaints.count { it.status == "कार्य प्रगतीपथावर" || it.status == "तपासणी सुरू" }
+    val resolvedComplaints = complaints.count { it.status == "निकाली काढली" }
+    val resolutionRate = if (totalComplaints > 0) (resolvedComplaints * 100f / totalComplaints) else 0f
+
+    val filteredTasks = remember(tasks, taskFilter) {
+        if (taskFilter == "सर्व") tasks else tasks.filter { it.status == taskFilter }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                Spacer(Modifier.height(10.dp))
+                // Executive KPI Overview Card
+                Surface(
+                    color = NavyCard,
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text("प्रशासकीय कार्यप्रगती व आढावा", color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                                Text("Firebase Live Synchronization सक्रिय", color = EmeraldSuccess, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Text(
+                                "${resolutionRate.toInt()}% पूर्ण",
+                                color = GoldAccent,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 18.sp
+                            )
+                        }
+
+                        LinearProgressIndicator(
+                            progress = { (resolutionRate / 100f).coerceIn(0f, 1f) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .clip(RoundedCornerShape(50)),
+                            color = EmeraldSuccess,
+                            trackColor = Color.White.copy(alpha = 0.14f)
+                        )
+
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AdminStatTile("एकूण तक्रारी", "$totalComplaints", Color.White, Modifier.weight(1f))
+                            AdminStatTile("प्रलंबित", "$pendingComplaints", GoldAccent, Modifier.weight(1f))
+                            AdminStatTile("सुरू", "$inProgressComplaints", Color(0xFF60A5FA), Modifier.weight(1f))
+                            AdminStatTile("निकाली", "$resolvedComplaints", Color(0xFF34D399), Modifier.weight(1f))
+                        }
+
+                        // Quick Jump Shortcuts for Admin Aspects
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            QuickAdminJump(
+                                label = "तक्रारी पहा ($pendingComplaints नवीन)",
+                                onClick = { viewModel.selectAdminTab(AdminTab.COMPLAINTS) },
+                                modifier = Modifier.weight(1f)
+                            )
+                            QuickAdminJump(
+                                label = "विकासकामे (${works.size})",
+                                onClick = { viewModel.selectAdminTab(AdminTab.WORKS_CMS) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Tasks Header & Filter
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text("प्रशासकीय कार्ये व जबाबदाऱ्या (${tasks.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                        Text("कार्यालयीन टीम व प्रभाग प्रमुखांची सर्व कामे", fontSize = 12.sp, color = InkMuted)
+                    }
+                    Button(
+                        onClick = { creatingNewTask = true },
+                        colors = ButtonDefaults.buttonColors(containerColor = SaffronPrimary),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("नवीन कार्य", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf("सर्व", "प्रलंबित", "सुरू आहे", "पूर्ण").forEach { st ->
+                        val isSel = taskFilter == st
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (isSel) NavyExecutive else Color.White)
+                                .border(1.dp, if (isSel) NavyExecutive else SoftBorder, RoundedCornerShape(12.dp))
+                                .clickable { taskFilter = st }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                        ) {
+                            Text(
+                                text = st,
+                                color = if (isSel) GoldAccent else InkSecondary,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.5.sp
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (filteredTasks.isEmpty()) {
+                item {
+                    EmptyStateCard(
+                        icon = Icons.Rounded.AssignmentTurnedIn,
+                        title = "कोणतेही प्रलंबित कार्य नाही",
+                        subtitle = "'नवीन कार्य' बटनावर क्लिक करून काम नेमू शकता किंवा तक्रारी मधून कार्य तयार करू शकता."
+                    )
+                }
+            } else {
+                items(filteredTasks, key = { it.id }) { task ->
+                    AdminTaskCard(
+                        task = task,
+                        onEdit = { editingTask = task },
+                        onToggleStatus = { nextStatus -> viewModel.updateTaskStatus(task.id, nextStatus) },
+                        onDelete = { viewModel.deleteAdminTask(task.id) },
+                        onJumpComplaint = {
+                            viewModel.selectAdminTab(AdminTab.COMPLAINTS)
+                        }
+                    )
+                }
+            }
+
+            item { Spacer(Modifier.height(74.dp)) }
+        }
+
+        FloatingActionButton(
+            onClick = { creatingNewTask = true },
+            containerColor = SaffronPrimary,
+            contentColor = Color.White,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
+        ) {
+            Icon(Icons.Rounded.AddTask, contentDescription = "नवीन कार्य जोडा")
+        }
+    }
+
+    if (creatingNewTask || editingTask != null) {
+        AdminTaskFormDialog(
+            initialTask = editingTask,
+            wards = wards.map { it.name },
+            onDismiss = {
+                creatingNewTask = false
+                editingTask = null
+            },
+            onSave = { item ->
+                viewModel.saveAdminTask(item) { ok ->
+                    if (ok) {
+                        creatingNewTask = false
+                        editingTask = null
+                    }
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun AdminStatTile(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White.copy(alpha = 0.08f))
+            .padding(vertical = 10.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(value, color = color, fontWeight = FontWeight.Black, fontSize = 18.sp)
+        Text(label, color = Color(0xFFCBD5E1), fontSize = 10.5.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun QuickAdminJump(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color.White.copy(alpha = 0.1f))
+            .border(1.dp, GoldAccent.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+            .clickable { onClick() }
+            .padding(vertical = 9.dp, horizontal = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, color = GoldAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun AdminTaskCard(
+    task: AdminTaskItem,
+    onEdit: () -> Unit,
+    onToggleStatus: (String) -> Unit,
+    onDelete: () -> Unit,
+    onJumpComplaint: () -> Unit
+) {
+    val isDone = task.status == "पूर्ण"
+    val nextStatus = when (task.status) {
+        "प्रलंबित" -> "सुरू आहे"
+        "सुरू आहे" -> "पूर्ण"
+        else -> "प्रलंबित"
+    }
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    Surface(
+        color = if (isDone) Color(0xFFF6FEF9) else Color.White,
+        shape = RoundedCornerShape(18.dp),
+        shadowElevation = 1.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, if (isDone) EmeraldBorder else SoftBorder, RoundedCornerShape(18.dp))
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = task.id,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = NavyExecutive,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(Color(0xFFE2E8F0))
+                            .padding(horizontal = 7.dp, vertical = 2.dp)
+                    )
+                    PriorityBadge(task.priority)
+                }
+
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            when (task.status) {
+                                "पूर्ण" -> EmeraldSoft
+                                "सुरू आहे" -> AmberSoft
+                                else -> BlueSoft
+                            }
+                        )
+                        .padding(horizontal = 10.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        text = task.status,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = when (task.status) {
+                            "पूर्ण" -> EmeraldSuccess
+                            "सुरू आहे" -> AmberWarning
+                            else -> BlueInfo
+                        }
+                    )
+                }
+            }
+
+            Text(task.title, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = InkPrimary)
+            if (task.description.isNotBlank()) {
+                Text(task.description, fontSize = 12.5.sp, color = InkSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(0xFFF8FAFC))
+                    .padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (task.assignedWorker.isNotBlank()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Person, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(14.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text("जबाबदारी: ${task.assignedWorker}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                if (task.wardVillage.isNotBlank()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = InkMuted, modifier = Modifier.size(14.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(task.wardVillage, fontSize = 12.sp, color = InkMuted)
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = InkMuted, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text("अंतिम मुदत: ${task.dueDate}", fontSize = 11.5.sp, color = InkMuted)
+                    if (task.linkedComplaintId.isNotBlank()) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = "• #${task.linkedComplaintId}",
+                            color = SaffronPrimary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.5.sp,
+                            modifier = Modifier.clickable { onJumpComplaint() }
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
+                        Icon(Icons.Rounded.Edit, contentDescription = "संपादित करा", tint = InkSecondary, modifier = Modifier.size(18.dp))
+                    }
+                    IconButton(onClick = { confirmDelete = true }, modifier = Modifier.size(34.dp)) {
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "हटवा", tint = RedUrgent, modifier = Modifier.size(18.dp))
+                    }
+                }
+
+                Button(
+                    onClick = { onToggleStatus(nextStatus) },
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isDone) Color(0xFFE2E8F0) else EmeraldSuccess,
+                        contentColor = if (isDone) InkPrimary else Color.White
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = when (task.status) {
+                            "प्रलंबित" -> "सुरू करा"
+                            "सुरू आहे" -> "पूर्ण करा"
+                            else -> "पुन्हा सुरू"
+                        },
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            containerColor = Color.White,
+            title = { Text("कार्य काढून टाकायचे का?") },
+            text = { Text("'${task.title}' कायमचे काढून टाकले जाईल.") },
+            confirmButton = {
+                Button(
+                    onClick = { confirmDelete = false; onDelete() },
+                    colors = ButtonDefaults.buttonColors(containerColor = RedUrgent)
+                ) { Text("हो, काढा") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) { Text("रद्द करा") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun AdminTaskFormDialog(
+    initialTask: AdminTaskItem?,
+    wards: List<String>,
+    onDismiss: () -> Unit,
+    onSave: (AdminTaskItem) -> Unit
+) {
+    var title by remember { mutableStateOf(initialTask?.title ?: "") }
+    var desc by remember { mutableStateOf(initialTask?.description ?: "") }
+    var worker by remember { mutableStateOf(initialTask?.assignedWorker ?: "प्रभाग प्रमुख (विटा टीम)") }
+    var ward by remember { mutableStateOf(initialTask?.wardVillage ?: (wards.firstOrNull() ?: "")) }
+    var dueDate by remember { mutableStateOf(initialTask?.dueDate ?: "") }
+    var priority by remember { mutableStateOf(initialTask?.priority ?: "सर्वसाधारण") }
+    var status by remember { mutableStateOf(initialTask?.status ?: "प्रलंबित") }
+    var wardExpanded by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color.White,
+        title = {
+            Text(
+                if (initialTask == null) "नवीन प्रशासकीय कार्य जोडा" else "कार्य अद्ययावत करा",
+                fontWeight = FontWeight.Black,
+                fontSize = 17.sp
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("कार्याचा विषय *") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = desc,
+                    onValueChange = { desc = it },
+                    label = { Text("तपशील") },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = worker,
+                    onValueChange = { worker = it },
+                    label = { Text("जबाबदार अधिकारी / कार्यकर्ता") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    OutlinedTextField(
+                        value = ward,
+                        onValueChange = { ward = it },
+                        label = { Text("प्रभाग / गाव") },
+                        trailingIcon = {
+                            IconButton(onClick = { wardExpanded = true }) {
+                                Icon(Icons.Rounded.CheckCircle, contentDescription = null)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    DropdownMenu(expanded = wardExpanded, onDismissRequest = { wardExpanded = false }) {
+                        wards.forEach { w ->
+                            DropdownMenuItem(text = { Text(w, fontSize = 12.5.sp) }, onClick = { ward = w; wardExpanded = false })
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = dueDate,
+                    onValueChange = { dueDate = it },
+                    label = { Text("मुदत तारीख (YYYY-MM-DD)") },
+                    placeholder = { Text("2026-12-15") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("प्रलंबित", "सुरू आहे", "पूर्ण").forEach { st ->
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (status == st) NavyExecutive else Color(0xFFF1F5F9))
+                                .clickable { status = st }
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(st, color = if (status == st) GoldAccent else InkSecondary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    if (title.isNotBlank()) {
+                        onSave(
+                            AdminTaskItem(
+                                id = initialTask?.id ?: "",
+                                title = title,
+                                description = desc,
+                                linkedComplaintId = initialTask?.linkedComplaintId ?: "",
+                                wardVillage = ward,
+                                assignedWorker = worker,
+                                dueDate = dueDate,
+                                priority = priority,
+                                status = status,
+                                createdAt = initialTask?.createdAt ?: ""
+                            )
+                        )
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = SaffronPrimary)
+            ) {
+                Text("जतन करा", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("रद्द करा") }
+        }
+    )
+}
+
+// ----------------- TAB 2: COMPLAINTS ACTION CENTER -----------------
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AdminComplaintsTab(viewModel: PortalViewModel) {
+    val context = LocalContext.current
+    val complaints by viewModel.complaints.collectAsState()
+    val categories by viewModel.categories.collectAsState()
+    val templates by viewModel.remarkTemplates.collectAsState()
+
+    var searchQuery by remember { mutableStateOf("") }
+    var statusFilter by remember { mutableStateOf("सर्व") }
+    var categoryFilter by remember { mutableStateOf("सर्व") }
+    var editingComplaint by remember { mutableStateOf<ComplaintItem?>(null) }
+    var previewPhoto by remember { mutableStateOf<Pair<String, String>?>(null) }
+
+    val filtered = remember(complaints, searchQuery, statusFilter, categoryFilter) {
+        val q = searchQuery.trim().lowercase()
+        complaints.filter { c ->
+            val stOk = statusFilter == "सर्व" || c.status == statusFilter
+            val catOk = categoryFilter == "सर्व" || c.category == categoryFilter
+            val qOk = q.isEmpty() ||
+                c.id.lowercase().contains(q) ||
+                c.citizenName.lowercase().contains(q) ||
+                c.citizenPhone.contains(q) ||
+                c.title.lowercase().contains(q) ||
+                c.wardVillage.lowercase().contains(q)
+            stOk && catOk && qOk
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Spacer(Modifier.height(10.dp))
+            Surface(
+                color = Color.White,
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, SoftBorder, RoundedCornerShape(18.dp))
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("नागरी तक्रार निवारण कक्ष (${filtered.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = { Text("तक्रार क्र., नाव, फोन किंवा विषय शोधा...") },
+                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { searchQuery = "" }) {
+                                    Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("सर्व", "प्रलंबित", "तपासणी सुरू", "कार्य प्रगतीपथावर", "निकाली काढली").forEach { st ->
+                            val isSel = statusFilter == st
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (isSel) SaffronPrimary else Color(0xFFF1F5F9))
+                                    .clickable { statusFilter = st }
+                                    .padding(horizontal = 11.dp, vertical = 7.dp)
+                            ) {
+                                Text(st, color = if (isSel) Color.White else InkSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        (listOf("सर्व") + categories.map { it.name }).forEach { cat ->
+                            val isSel = categoryFilter == cat
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (isSel) NavyExecutive else Color(0xFFF8FAFC))
+                                    .border(1.dp, SoftBorder, RoundedCornerShape(10.dp))
+                                    .clickable { categoryFilter = cat }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                            ) {
+                                Text(cat, color = if (isSel) GoldAccent else InkMuted, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (filtered.isEmpty()) {
+            item {
+                EmptyStateCard(
+                    icon = Icons.Rounded.Inbox,
+                    title = "कोणतीही तक्रार सापडली नाही",
+                    subtitle = "निवडलेले फिल्टर तपासा."
+                )
+            }
+        } else {
+            items(filtered, key = { it.id }) { comp ->
+                AdminComplaintCard(
+                    complaint = comp,
+                    onCall = { dialPhoneNumber(context, comp.citizenPhone) },
+                    onViewPhoto = { previewPhoto = comp.photoBase64 to "#${comp.id} - ${comp.title}" },
+                    onCreateTask = {
+                        viewModel.saveAdminTask(
+                            AdminTaskItem(
+                                id = "TASK-${comp.id}",
+                                title = "तक्रार निवारण: ${comp.title}",
+                                description = "${comp.wardVillage} (${comp.address}) — ${comp.description}",
+                                linkedComplaintId = comp.id,
+                                wardVillage = comp.wardVillage,
+                                assignedWorker = comp.assignedTo.ifBlank { "प्रभाग प्रमुख (विटा टीम)" },
+                                priority = comp.priority,
+                                status = "प्रलंबित"
+                            )
+                        )
+                    },
+                    onUpdateStatus = { editingComplaint = comp }
+                )
+            }
+        }
+
+        item { Spacer(Modifier.height(14.dp)) }
+    }
+
+    // Status Update Bottom Sheet
+    editingComplaint?.let { comp ->
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        var status by remember(comp.id) {
+            mutableStateOf(if (comp.status == "प्रलंबित") "निकाली काढली" else comp.status)
+        }
+        var remarks by remember(comp.id) {
+            mutableStateOf(
+                comp.adminRemarks.ifBlank {
+                    templates.firstOrNull()?.text ?: "मा. वैभव दादांच्या सूचनेनुसार कार्यवाही पूर्ण झाली आहे."
+                }
+            )
+        }
+        var assignedTo by remember(comp.id) {
+            mutableStateOf(comp.assignedTo.ifBlank { "जनसंपर्क कार्यालय टीम (विटा)" })
+        }
+        var saving by remember { mutableStateOf(false) }
+
+        ModalBottomSheet(
+            onDismissRequest = { editingComplaint = null },
+            sheetState = sheetState,
+            containerColor = Color.White
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 18.dp)
+                    .padding(bottom = 24.dp)
+                    .navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("#${comp.id} • तक्रार स्थिती अद्ययावत करा", fontWeight = FontWeight.Black, fontSize = 16.sp)
+                Text(comp.title, color = InkSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+
+                Text("सद्यस्थिती निवडा *", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("निकाली काढली", "कार्य प्रगतीपथावर", "तपासणी सुरू", "प्रलंबित").chunked(2).forEach { pair ->
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            pair.forEach { st ->
+                                val sel = status == st
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(if (sel) SaffronPrimary else Color(0xFFF1F5F9))
+                                        .clickable { status = st }
+                                        .padding(vertical = 10.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(st, color = if (sel) Color.White else InkPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                OutlinedTextField(
+                    value = assignedTo,
+                    onValueChange = { assignedTo = it },
+                    label = { Text("नियुक्त अधिकारी / प्रभाग प्रमुख") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                OutlinedTextField(
+                    value = remarks,
+                    onValueChange = { remarks = it },
+                    label = { Text("कार्यालयीन निवारण शेरा (नागरिकाला दिसणारा अहवाल) *") },
+                    minLines = 3,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                if (templates.isNotEmpty()) {
+                    Text("Firebase मधील तयार शेरे (निवडण्यासाठी टॅप करा):", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InkMuted)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        templates.forEach { tpl ->
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(SaffronSoft)
+                                    .clickable { remarks = tpl.text }
+                                    .padding(10.dp)
+                            ) {
+                                Text("• ${tpl.text}", fontSize = 12.sp, color = InkPrimary)
+                            }
+                        }
+                    }
+                }
+
+                Button(
+                    onClick = {
+                        if (remarks.isNotBlank()) {
+                            saving = true
+                            viewModel.updateComplaintStatus(comp.id, status, remarks, assignedTo) { ok, _ ->
+                                saving = false
+                                if (ok) editingComplaint = null
+                            }
+                        }
+                    },
+                    enabled = !saving,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldSuccess)
+                ) {
+                    Text(if (saving) "जतन करत आहे..." else "स्थिती अद्ययावत करा व जतन करा", fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
+                }
+            }
+        }
+    }
+
+    previewPhoto?.let { (b64, title) ->
+        FullscreenPhotoDialog(base64Image = b64, title = title, onDismiss = { previewPhoto = null })
+    }
+}
+
+@Composable
+private fun AdminComplaintCard(
+    complaint: ComplaintItem,
+    onCall: () -> Unit,
+    onViewPhoto: () -> Unit,
+    onCreateTask: () -> Unit,
+    onUpdateStatus: () -> Unit
+) {
+    val isResolved = complaint.status == "निकाली काढली"
+    Surface(
+        color = if (isResolved) Color(0xFFF6FEF9) else Color.White,
+        shape = RoundedCornerShape(18.dp),
+        shadowElevation = 1.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, if (isResolved) EmeraldBorder else SoftBorder, RoundedCornerShape(18.dp))
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "#${complaint.id}",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color(0xFFF1F5F9))
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                    PriorityBadge(complaint.priority)
+                }
+                StatusBadge(complaint.status)
+            }
+
+            Text(complaint.title, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = InkPrimary)
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFFF8FAFC))
+                    .padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("तक्रारदार: ${complaint.citizenName}", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(SaffronSoft)
+                            .clickable { onCall() }
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Icon(Icons.Rounded.Call, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(13.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(complaint.citizenPhone, color = SaffronPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                }
+                Text("परिसर: ${complaint.wardVillage} (${complaint.address})", fontSize = 12.sp, color = InkSecondary)
+                Text("प्रवर्ग: ${complaint.category} • ${complaint.createdAt}", fontSize = 11.5.sp, color = InkMuted)
+            }
+
+            Text(
+                text = "\"${complaint.description}\"",
+                fontSize = 13.sp,
+                color = InkPrimary
+            )
+
+            if (complaint.photoBase64.isNotBlank()) {
+                DynamicBase64Image(
+                    base64Data = complaint.photoBase64,
+                    contentDescription = "तक्रार फोटो",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(150.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onViewPhoto() },
+                    contentScale = ContentScale.Crop
+                )
+            }
+
+            if (complaint.adminRemarks.isNotBlank()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(EmeraldSoft)
+                        .padding(10.dp)
+                ) {
+                    Text("निवारण शेरा:", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = EmeraldSuccess)
+                    Text(complaint.adminRemarks, fontSize = 12.5.sp, color = InkPrimary, fontWeight = FontWeight.SemiBold)
+                }
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = onCreateTask,
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Rounded.AddTask, contentDescription = null, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("कार्य नेमा", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+
+                Button(
+                    onClick = onUpdateStatus,
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = SaffronPrimary),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1.3f)
+                ) {
+                    Text("स्थिती बदला / निकाली काढा", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}

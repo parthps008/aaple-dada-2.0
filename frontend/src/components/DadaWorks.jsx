@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { fetchBootstrapApi } from "../api";
 import { 
   Award, 
   MapPin, 
@@ -16,81 +17,35 @@ import {
 export default function DadaWorks() {
   const [selectedWork, setSelectedWork] = useState(null);
   const [activeFilter, setActiveFilter] = useState("all");
+  const [works, setWorks] = useState([]);
+  const [config, setConfig] = useState({});
+  const [stats, setStats] = useState({ resolved: 0, total: 0 });
+  const [loading, setLoading] = useState(true);
 
-  const works = [
-    {
-      id: 1,
-      title: "स्वच्छ व सुंदर विटा-खानापूर अभियान आणि नागरी पाहणी दौरा",
-      category: "नागरी सुविधा व स्वच्छता",
-      filterTag: "civic",
-      image: "/assets/media_1791609658536.jpg",
-      date: "ऑक्टोबर २०२५",
-      location: "विटा शहर मुख्य रस्ते व प्रभाग परिसर",
-      observation: "विटा-खानापूर शहरातील रस्ते, चौक आणि नागरी वस्त्यांची प्रत्यक्ष जागेवर जाऊन पाहणी करताना मा. लोकनेते वैभव (दादा) पाटील. रस्त्यांची स्वच्छता, कचरा व्यवस्थापन आणि नागरिकांना भेडसावणाऱ्या समस्या स्वतः पायी फिरून जाणून घेतल्या. स्थानिक नागरिक आणि स्वच्छता कर्मचाऱ्यांशी थेट संवाद साधून त्यांच्या पाठीशी खंबीरपणे उभे राहण्याची ग्वाही दिली. संबंधित प्रशासनास तातडीने कामाला लागण्याचे निर्देश दिले.",
-      impact: "५०+ किलोमीटर परिसर स्वच्छता व नागरी सुविधा पाहणी",
-      highlights: [
-        "प्रभागातील नागरी सुविधांची प्रत्यक्ष जागेवर जाऊन पाहणी",
-        "स्थानिक नागरिकांशी थेट संवाद व तक्रारींचे जागीच निवारण",
-        "स्वच्छता कर्मचाऱ्यांना आवश्यक साधने आणि पाठबळ",
-        "कचराकुंडी मुक्त परिसर व नियमित घंटागाडीची सोय"
-      ]
-    },
-    {
-      id: 2,
-      title: "युवा सक्षमीकरण व राष्ट्रीय सेवा योजना (NSS) संवाद शिबीर",
-      category: "युवक सक्षमीकरण व शिक्षण",
-      filterTag: "youth",
-      image: "/assets/media_1791609658546.jpg",
-      date: "डिसेंबर २०२५",
-      location: "आदर्श इन्स्टिट्यूट ऑफ टेक्नॉलॉजी अँड रिसर्च सेंटर (AITRC), विटा",
-      observation: "विटा येथील आदर्श इन्स्टिट्यूट ऑफ टेक्नॉलॉजी अँड रिसर्च सेंटर (AITRC) मधील 'राष्ट्रीय सेवा योजना' (NSS) शिबिरामध्ये शेकडो तरुण-तरुणींशी संवाद साधताना मा. वैभव दादा. 'श्रमदान, तंत्रज्ञान आणि युवकांची ऊर्जा यातूनच विटा-खानापूरचा विकास साधता येईल' हा विचार त्यांनी मांडला. तरुणांना केवळ पदवीपुरते मर्यादित न राहता राष्ट्रनिर्माणात आणि समाजसेवेत पुढाकार घेण्याचे आवाहन दादांनी केले.",
-      impact: "१,२००+ महाविद्यालयीन विद्यार्थ्यांशी थेट संवाद व मार्गदर्शन",
-      highlights: [
-        "विटा परिसरातील उच्च व तंत्रशिक्षणाचा दर्जा उंचावण्यास प्राधान्य",
-        "राष्ट्रीय सेवा योजना (NSS) उपक्रमांना आर्थिक व सामाजिक बळ",
-        "ग्रामीण भागातील विद्यार्थ्यांसाठी स्पर्धा परीक्षा व करिअर मार्गदर्शन",
-        "'Not Me But You' या ब्रीदानुसार समाजसेवेची शपथ"
-      ]
-    },
-    {
-      id: 3,
-      title: "भव्य विद्यार्थी श्रमदान, वृक्षारोपण व पर्यावरण संवर्धन अभियान",
-      category: "पर्यावरण व श्रमदान",
-      filterTag: "environment",
-      image: "/assets/media_1791609658578.jpg",
-      date: "जानेवारी २०२६",
-      location: "विटा ग्रामीण परिसर व महाविद्यालय संकुल",
-      observation: "विटा परिसरामध्ये शेकडो विद्यार्थी आणि स्वयंसेवकांच्या उत्स्फूर्त सहभागाने आयोजित भव्य श्रमदान आणि पर्यावरण संवर्धन अभियानात सहभागी झालेले मा. वैभव दादा. स्वतः स्वच्छता आणि वृक्षारोपण करून पर्यावरणाचा समतोल राखण्याचा संदेश दिला. दादांच्या एका आवाहनाला प्रतिसाद देत संपूर्ण परिसरातील युवकांनी विटा परिसर स्वच्छ, सुंदर आणि हरित बनवण्याचा दृढ संकल्प केला.",
-      impact: "५००+ वृक्षारोपण आणि संपूर्ण परिसराचे श्रमदानातून सुशोभीकरण",
-      highlights: [
-        "शेकडो महाविद्यालयीन तरुणांचा प्रत्यक्ष मोहिमेमध्ये सक्रिय सहभाग",
-        "स्वच्छता स्वयंसेवकांचा दादांच्या हस्ते जाहीर गौरव व सत्कार",
-        "ग्रामीण आणि शहराच्या सीमाभागात हरित पट्टा निर्मिती",
-        "पाणी टंचाईवर मात करण्यासाठी वृक्ष संवर्धनाचा संकल्प"
-      ]
-    },
-    {
-      id: 4,
-      title: "राष्ट्रीय पातळीवर ऐतिहासिक गौरव - मा. राष्ट्रपती महोदयांच्या हस्ते विशेष सन्मान",
-      category: "राष्ट्रीय गौरव व सन्मान",
-      filterTag: "award",
-      image: "/assets/media_1791609675057.jpg",
-      date: "विशेष राष्ट्रीय पुरस्कार सोहळा",
-      location: "नवी दिल्ली (राष्ट्रीय सोहळा)",
-      observation: "विटा-खानापूरच्या विकासातील अलौकिक कार्य आणि अविरत लोकसेवेची देशाच्या सर्वोच्च स्तरावर झालेली गौरवशाली नोंद! भारताचे तत्कालीन महामहीम राष्ट्रपती मा. रामनाथ कोविंद यांच्या शुभहस्ते नवी दिल्ली येथे विशेष राष्ट्रीय पुरस्कार व सन्मानपत्र स्वीकारताना मा. वैभव (दादा) पाटील आणि सन्माननीय सहकारी. दादांच्या लोककल्याणकारी नेतृत्वामुळे विटा-खानापूर मतदारसंघाचे नाव संपूर्ण देशात अभिमानाने उंचावले.",
-      impact: "विटा-खानापूर मतदारसंघाच्या जनसेवेला मिळालेली सर्वोच्च राष्ट्रीय मान्यता",
-      highlights: [
-        "ग्रामीण विकास, समाजसेवा आणि उत्कृष्ट नागरी नेतृत्वाची राष्ट्रीय पावती",
-        "महामहीम राष्ट्रपती महोदयांकडून पाठीवर शाबासकीची थाप",
-        "विटा-खानापूरच्या जनतेच्या विश्वासाला मिळालेला सर्वोच्च बहुमान",
-        "विकासाची अखंड परंपरा पुढे नेण्याचा दृढ संकल्प"
-      ]
-    }
-  ];
+  useEffect(() => {
+    fetchBootstrapApi()
+      .then((res) => {
+        setWorks(res.works || []);
+        setConfig(res.config || {});
+        setStats(res.stats || { resolved: 0, total: 0 });
+      })
+      .catch((err) => console.error("Bootstrap error:", err))
+      .finally(() => setLoading(false));
+  }, []);
 
-  const filteredWorks = activeFilter === "all" 
-    ? works 
-    : works.filter(w => w.filterTag === activeFilter);
+  const dynamicTags = Array.from(new Set(works.map((w) => w.filter_tag || w.category).filter(Boolean)));
+  const filteredWorks = activeFilter === "all"
+    ? works
+    : works.filter((w) => (w.filter_tag || w.category) === activeFilter);
+
+  const resolveImageSrc = (work) => {
+    if (work.image_base64) return `data:image/jpeg;base64,${work.image_base64}`;
+    return work.image || "/assets/media_1791609554510.png";
+  };
+
+  const leaderLogoSrc = config.leader_logo_base64
+    ? `data:image/jpeg;base64,${config.leader_logo_base64}`
+    : "/assets/media_1791609554510.png";
 
   return (
     <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-8 py-5 pb-20">
@@ -99,17 +54,17 @@ export default function DadaWorks() {
         <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-5">
             <img 
-              src="/assets/media_1791609554510.png" 
-              alt="मा. वैभव दादा पाटील" 
+              src={leaderLogoSrc} 
+              alt={config.leader_name || "मा. वैभव दादा पाटील"} 
               className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-orange-500 shadow-md object-cover bg-white"
             />
             <div>
               <div className="inline-flex items-center gap-1.5 bg-orange-500/20 text-orange-300 text-xs font-bold px-3 py-1 rounded-full mb-1.5 border border-orange-500/30">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>लोकनेते • विटा-खानापूर विधानसभा मतदारसंघ</span>
+                <span>{config.leader_title || "लोकनेते • विटा-खानापूर विधानसभा मतदारसंघ"}</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                मा. श्री. वैभव (दादा) पाटील
+                {config.leader_name || "मा. श्री. वैभव (दादा) पाटील"}
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 font-medium">
                 विकासकामे, सामाजिक योगदान व मतदारसंघातील महत्त्वपूर्ण टप्पे
@@ -120,22 +75,22 @@ export default function DadaWorks() {
           {/* Quick Stats Grid */}
           <div className="grid grid-cols-3 gap-3 w-full lg:w-auto">
             <div className="bg-white/10 rounded-2xl p-3 sm:p-4 text-center border border-white/10 min-w-[110px]">
-              <span className="block text-xl sm:text-2xl font-black text-orange-400">१५०+</span>
+              <span className="block text-xl sm:text-2xl font-black text-orange-400">{config.road_km_metric || works.length}</span>
               <span className="text-[11px] text-slate-300 font-medium">किमी रस्ते विकास</span>
             </div>
             <div className="bg-white/10 rounded-2xl p-3 sm:p-4 text-center border border-white/10 min-w-[110px]">
-              <span className="block text-xl sm:text-2xl font-black text-orange-400">४५+</span>
+              <span className="block text-xl sm:text-2xl font-black text-orange-400">{config.villages_metric || "४५+"}</span>
               <span className="text-[11px] text-slate-300 font-medium">गावे पाणीपुरवठा</span>
             </div>
             <div className="bg-white/10 rounded-2xl p-3 sm:p-4 text-center border border-white/10 min-w-[110px]">
-              <span className="block text-xl sm:text-2xl font-black text-orange-400">१००%</span>
-              <span className="text-[11px] text-slate-300 font-medium">जनतेशी कटिबद्ध</span>
+              <span className="block text-xl sm:text-2xl font-black text-orange-400">{stats.resolved || 0}+</span>
+              <span className="text-[11px] text-slate-300 font-medium">तक्रारी निकाली</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Filter Chips */}
+      {/* Dynamic Filter Chips */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6 scrollbar-none">
         <button
           onClick={() => setActiveFilter("all")}
@@ -148,51 +103,27 @@ export default function DadaWorks() {
           <Layers className="w-3.5 h-3.5" />
           <span>सर्व विकासकामे ({works.length})</span>
         </button>
-        <button
-          onClick={() => setActiveFilter("civic")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-            activeFilter === "civic"
-              ? "bg-orange-600 text-white shadow-xs"
-              : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-          }`}
-        >
-          <Building2 className="w-3.5 h-3.5" />
-          <span>स्वच्छता व नागरी पाहणी</span>
-        </button>
-        <button
-          onClick={() => setActiveFilter("youth")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-            activeFilter === "youth"
-              ? "bg-orange-600 text-white shadow-xs"
-              : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-          }`}
-        >
-          <GraduationCap className="w-3.5 h-3.5" />
-          <span>युवा संवाद व NSS शिबीर</span>
-        </button>
-        <button
-          onClick={() => setActiveFilter("environment")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-            activeFilter === "environment"
-              ? "bg-orange-600 text-white shadow-xs"
-              : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-          }`}
-        >
-          <TreePine className="w-3.5 h-3.5" />
-          <span>श्रमदान व पर्यावरण संवर्धन</span>
-        </button>
-        <button
-          onClick={() => setActiveFilter("award")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-            activeFilter === "award"
-              ? "bg-orange-600 text-white shadow-xs"
-              : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-          }`}
-        >
-          <Award className="w-3.5 h-3.5" />
-          <span>राष्ट्रीय राष्ट्रपती सन्मान</span>
-        </button>
+        {dynamicTags.map((tag) => (
+          <button
+            key={tag}
+            onClick={() => setActiveFilter(tag)}
+            className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              activeFilter === tag
+                ? "bg-orange-600 text-white shadow-xs"
+                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+            }`}
+          >
+            <Award className="w-3.5 h-3.5" />
+            <span>{tag}</span>
+          </button>
+        ))}
       </div>
+
+      {loading && (
+        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-xs text-slate-500 mb-6">
+          Firebase मधून विकासकामे लोड होत आहेत...
+        </div>
+      )}
 
       {/* Full Widescreen 4-Column Grid on Desktop */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
@@ -204,7 +135,7 @@ export default function DadaWorks() {
             {/* Image Container */}
             <div className="relative aspect-[16/11] overflow-hidden bg-slate-900 cursor-pointer" onClick={() => setSelectedWork(work)}>
               <img 
-                src={work.image} 
+                src={resolveImageSrc(work)} 
                 alt={work.title} 
                 className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
               />
@@ -291,7 +222,7 @@ export default function DadaWorks() {
           <div className="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-300 max-h-[92vh] flex flex-col">
             <div className="relative aspect-[16/10] sm:aspect-[16/9] bg-black">
               <img 
-                src={selectedWork.image} 
+                src={resolveImageSrc(selectedWork)} 
                 alt={selectedWork.title} 
                 className="w-full h-full object-contain"
               />

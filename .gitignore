@@ -26,6 +26,14 @@ uploads/*.webp
 firebase_credentials.json
 *.pem
 *.key
+*.jks
+
+# Android build artifacts & local paths
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
 
 # IDE & OS
 .vscode/

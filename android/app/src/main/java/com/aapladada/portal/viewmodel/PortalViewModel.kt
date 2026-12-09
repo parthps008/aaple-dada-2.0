@@ -1,0 +1,388 @@
+package com.aapladada.portal.viewmodel
+
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.aapladada.portal.data.AdminTab
+import com.aapladada.portal.data.AdminTaskItem
+import com.aapladada.portal.data.AppDestination
+import com.aapladada.portal.data.AppUser
+import com.aapladada.portal.data.CategoryItem
+import com.aapladada.portal.data.CitizenTab
+import com.aapladada.portal.data.ComplaintItem
+import com.aapladada.portal.data.FirebaseRepository
+import com.aapladada.portal.data.PortalConfig
+import com.aapladada.portal.data.RemarkTemplate
+import com.aapladada.portal.data.SmtpLogItem
+import com.aapladada.portal.data.WardItem
+import com.aapladada.portal.data.WorkItem
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+
+class PortalViewModel(application: Application) : AndroidViewModel(application) {
+    private val repo = FirebaseRepository()
+    private val citizenPrefs = application.getSharedPreferences("aapla_dada_citizen", Context.MODE_PRIVATE)
+    private val adminPrefs = application.getSharedPreferences("aapla_dada_admin", Context.MODE_PRIVATE)
+
+    // Strict Navigation Separation: Citizen Portal vs Admin Login vs Admin Portal
+    private val _destination = MutableStateFlow(AppDestination.CITIZEN_PORTAL)
+    val destination: StateFlow<AppDestination> = _destination.asStateFlow()
+
+    private val _citizenTab = MutableStateFlow(CitizenTab.COMPLAINT_FORM)
+    val citizenTab: StateFlow<CitizenTab> = _citizenTab.asStateFlow()
+
+    private val _adminTab = MutableStateFlow(AdminTab.DASHBOARD_TASKS)
+    val adminTab: StateFlow<AdminTab> = _adminTab.asStateFlow()
+
+    // Separated Session States
+    private val _citizenUser = MutableStateFlow(loadUser(citizenPrefs))
+    val citizenUser: StateFlow<AppUser?> = _citizenUser.asStateFlow()
+
+    private val _adminUser = MutableStateFlow(loadUser(adminPrefs))
+    val adminUser: StateFlow<AppUser?> = _adminUser.asStateFlow()
+
+    // Live Firebase Real-Time Data Streams (Zero Static Data!)
+    val portalConfig: StateFlow<PortalConfig> = repo.observePortalConfig()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, PortalConfig())
+
+    val categories: StateFlow<List<CategoryItem>> = repo.observeCategories()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val wards: StateFlow<List<WardItem>> = repo.observeWards()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val works: StateFlow<List<WorkItem>> = repo.observeWorks()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val remarkTemplates: StateFlow<List<RemarkTemplate>> = repo.observeRemarkTemplates()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val complaints: StateFlow<List<ComplaintItem>> = repo.observeComplaints()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val adminTasks: StateFlow<List<AdminTaskItem>> = repo.observeAdminTasks()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val smtpLogs: StateFlow<List<SmtpLogItem>> = repo.observeSmtpLogs()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val users: StateFlow<List<AppUser>> = repo.observeUsers()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    // Transient UI states
+    private val _highlightedComplaintId = MutableStateFlow("")
+    val highlightedComplaintId: StateFlow<String> = _highlightedComplaintId.asStateFlow()
+
+    private val _toastMessage = MutableStateFlow<String?>(null)
+    val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
+
+    fun clearToast() {
+        _toastMessage.value = null
+    }
+
+    fun showToast(msg: String) {
+        _toastMessage.value = msg
+    }
+
+    // ----------------- Navigation Control -----------------
+
+    fun selectCitizenTab(tab: CitizenTab) {
+        _citizenTab.value = tab
+    }
+
+    fun selectAdminTab(tab: AdminTab) {
+        _adminTab.value = tab
+    }
+
+    /**
+     * Clicking Admin NEVER mixes citizen tabs/forms.
+     * Opens either the separated Admin Login or straight into the separated Admin Portal if already authenticated.
+     */
+    fun openAdminPortalFlow() {
+        if (_adminUser.value?.role == "admin") {
+            _adminTab.value = AdminTab.DASHBOARD_TASKS
+            _destination.value = AppDestination.ADMIN_PORTAL
+        } else {
+            _destination.value = AppDestination.ADMIN_LOGIN
+        }
+    }
+
+    fun returnToCitizenPortal() {
+        _destination.value = AppDestination.CITIZEN_PORTAL
+    }
+
+    fun navigateToTrackComplaint(complaintId: String) {
+        _highlightedComplaintId.value = complaintId
+        _citizenTab.value = CitizenTab.MY_COMPLAINTS
+    }
+
+    fun clearHighlightSearch() {
+        _highlightedComplaintId.value = ""
+    }
+
+    // ----------------- Auth Actions -----------------
+
+    suspend fun loginCitizen(identifier: String, password: String): Result<AppUser> {
+        val res = repo.loginCitizen(identifier, password)
+        res.onSuccess { user ->
+            _citizenUser.value = user
+            saveUser(citizenPrefs, user)
+            _toastMessage.value = "स्वागत आहे, ${user.fullName}!"
+        }
+        return res
+    }
+
+    suspend fun registerCitizen(
+        fullName: String,
+        mobile: String,
+        wardVillage: String,
+        password: String,
+        email: String
+    ): Result<AppUser> {
+        val res = repo.registerCitizen(fullName, mobile, wardVillage, password, email)
+        res.onSuccess { user ->
+            _citizenUser.value = user
+            saveUser(citizenPrefs, user)
+            _toastMessage.value = "नोंदणी यशस्वी झाली! आपले स्वागत आहे."
+        }
+        return res
+    }
+
+    fun logoutCitizen() {
+        _citizenUser.value = null
+        citizenPrefs.edit().clear().apply()
+        _toastMessage.value = "आपण नागरिक खात्यातून बाहेर पडला आहात."
+    }
+
+    suspend fun loginAdmin(username: String, password: String): Result<AppUser> {
+        val res = repo.loginAdmin(username, password)
+        res.onSuccess { admin ->
+            _adminUser.value = admin
+            saveUser(adminPrefs, admin)
+            _adminTab.value = AdminTab.DASHBOARD_TASKS
+            _destination.value = AppDestination.ADMIN_PORTAL
+            _toastMessage.value = "प्रशासकीय नियंत्रण कक्षात स्वागत आहे."
+        }
+        return res
+    }
+
+    fun logoutAdmin() {
+        _adminUser.value = null
+        adminPrefs.edit().clear().apply()
+        _destination.value = AppDestination.CITIZEN_PORTAL
+        _toastMessage.value = "प्रशासकीय कक्षातून सुरक्षित बाहेर पडला आहात."
+    }
+
+    // ----------------- Complaint & Admin Mutations -----------------
+
+    suspend fun submitComplaint(
+        citizenName: String,
+        citizenPhone: String,
+        citizenEmail: String,
+        category: String,
+        wardVillage: String,
+        address: String,
+        title: String,
+        description: String,
+        priority: String,
+        photoBase64: String
+    ): Result<ComplaintItem> {
+        val res = repo.submitComplaint(
+            citizenName = citizenName,
+            citizenPhone = citizenPhone,
+            citizenEmail = citizenEmail,
+            category = category,
+            wardVillage = wardVillage,
+            address = address,
+            title = title,
+            description = description,
+            priority = priority,
+            userId = _citizenUser.value?.id,
+            photoBase64 = photoBase64,
+            config = portalConfig.value
+        )
+        res.onSuccess {
+            _toastMessage.value = "तक्रार #${it.id} यशस्वीरित्या Firebase वर नोंदवली!"
+        }
+        return res
+    }
+
+    fun updateComplaintStatus(
+        complaintId: String,
+        status: String,
+        adminRemarks: String,
+        assignedTo: String,
+        onComplete: (Boolean, String) -> Unit
+    ) {
+        viewModelScope.launch {
+            val res = repo.updateComplaintStatus(complaintId, status, adminRemarks, assignedTo)
+            res.onSuccess {
+                _toastMessage.value = "तक्रार #$complaintId '$status' अशी अद्ययावत झाली!"
+                onComplete(true, "यशस्वी")
+            }.onFailure { err ->
+                onComplete(false, err.localizedMessage ?: "त्रुटी आली")
+            }
+        }
+    }
+
+    fun saveAdminTask(task: AdminTaskItem, onDone: (Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            val res = repo.saveAdminTask(task)
+            res.onSuccess {
+                _toastMessage.value = "प्रशासकीय कार्य जतन केले गेले!"
+                onDone(true)
+            }.onFailure {
+                _toastMessage.value = "कार्य जतन करताना त्रुटी आली."
+                onDone(false)
+            }
+        }
+    }
+
+    fun updateTaskStatus(taskId: String, status: String) {
+        viewModelScope.launch {
+            repo.updateTaskStatus(taskId, status).onSuccess {
+                _toastMessage.value = "कार्याची स्थिती '$status' केली."
+            }
+        }
+    }
+
+    fun deleteAdminTask(taskId: String) {
+        viewModelScope.launch {
+            repo.deleteAdminTask(taskId).onSuccess {
+                _toastMessage.value = "कार्य काढून टाकले."
+            }
+        }
+    }
+
+    fun saveWork(work: WorkItem, onDone: (Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            repo.saveWork(work).onSuccess {
+                _toastMessage.value = "विकासकाम अद्ययावत केले!"
+                onDone(true)
+            }.onFailure {
+                _toastMessage.value = "विकासकाम जतन करताना त्रुटी."
+                onDone(false)
+            }
+        }
+    }
+
+    fun deleteWork(workId: String) {
+        viewModelScope.launch {
+            repo.deleteWork(workId).onSuccess {
+                _toastMessage.value = "विकासकाम काढून टाकले."
+            }
+        }
+    }
+
+    fun saveCategory(cat: CategoryItem, onDone: (Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            repo.saveCategory(cat).onSuccess {
+                _toastMessage.value = "प्रवर्ग जतन केला."
+                onDone(true)
+            }.onFailure { onDone(false) }
+        }
+    }
+
+    fun deleteCategory(id: String) {
+        viewModelScope.launch {
+            repo.deleteCategory(id).onSuccess {
+                _toastMessage.value = "प्रवर्ग काढला."
+            }
+        }
+    }
+
+    fun saveWard(ward: WardItem, onDone: (Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            repo.saveWard(ward).onSuccess {
+                _toastMessage.value = "प्रभाग/गाव जतन केले."
+                onDone(true)
+            }.onFailure { onDone(false) }
+        }
+    }
+
+    fun deleteWard(id: String) {
+        viewModelScope.launch {
+            repo.deleteWard(id).onSuccess {
+                _toastMessage.value = "प्रभाग काढला."
+            }
+        }
+    }
+
+    fun saveRemarkTemplate(tpl: RemarkTemplate, onDone: (Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            repo.saveRemarkTemplate(tpl).onSuccess {
+                _toastMessage.value = "तयार शेरा जतन केला."
+                onDone(true)
+            }.onFailure { onDone(false) }
+        }
+    }
+
+    fun deleteRemarkTemplate(id: String) {
+        viewModelScope.launch {
+            repo.deleteRemarkTemplate(id).onSuccess {
+                _toastMessage.value = "तयार शेरा काढला."
+            }
+        }
+    }
+
+    fun savePortalConfig(cfg: PortalConfig, onDone: (Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            repo.savePortalConfig(cfg).onSuccess {
+                _toastMessage.value = "पोर्टल सेटिंग्ज जतन केल्या!"
+                onDone(true)
+            }.onFailure {
+                _toastMessage.value = "सेटिंग्ज जतन करताना त्रुटी."
+                onDone(false)
+            }
+        }
+    }
+
+    fun resendEmail(complaintId: String) {
+        viewModelScope.launch {
+            val res = repo.resendEmailViaBackend(portalConfig.value.backendApiUrl, complaintId)
+            res.onSuccess { msg -> _toastMessage.value = msg }
+                .onFailure { err -> _toastMessage.value = err.localizedMessage ?: "ईमेल पाठवण्यात अडचण" }
+        }
+    }
+
+    // ----------------- Local Session Helpers -----------------
+
+    private fun saveUser(prefs: android.content.SharedPreferences, user: AppUser) {
+        val json = JSONObject().apply {
+            put("id", user.id)
+            put("username", user.username)
+            put("full_name", user.fullName)
+            put("mobile", user.mobile)
+            put("email", user.email)
+            put("ward_village", user.wardVillage)
+            put("role", user.role)
+            put("created_at", user.createdAt)
+        }.toString()
+        prefs.edit().putString("session_user", json).apply()
+    }
+
+    private fun loadUser(prefs: android.content.SharedPreferences): AppUser? {
+        val raw = prefs.getString("session_user", null) ?: return null
+        return try {
+            val j = JSONObject(raw)
+            AppUser(
+                id = j.optString("id"),
+                username = j.optString("username"),
+                fullName = j.optString("full_name"),
+                mobile = j.optString("mobile"),
+                email = j.optString("email"),
+                wardVillage = j.optString("ward_village"),
+                role = j.optString("role", "client"),
+                createdAt = j.optString("created_at")
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
+}
