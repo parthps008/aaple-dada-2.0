@@ -574,7 +574,7 @@ fun ComplaintFormScreen(
                         value = citizenName,
                         onValueChange = { citizenName = it },
                         label = { Text("पूर्ण नाव *") },
-                        placeholder = { Text("उदा. रमेश तुकाराम पाटील") },
+                        placeholder = { Text("आपले संपूर्ण नाव लिहा") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp)

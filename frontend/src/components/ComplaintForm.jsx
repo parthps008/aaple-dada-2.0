@@ -396,7 +396,7 @@ export default function ComplaintForm({ currentUser, onComplaintCreated, onNavig
                   <input
                     type="text"
                     required
-                    placeholder="उदा. रमेश तुकाराम पाटील"
+                    placeholder="आपले संपूर्ण नाव लिहा"
                     value={formData.citizen_name}
                     onChange={(e) => setFormData({ ...formData, citizen_name: e.target.value })}
                     className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-orange-500 outline-none"
@@ -413,7 +413,7 @@ export default function ComplaintForm({ currentUser, onComplaintCreated, onNavig
                       type="tel"
                       required
                       maxLength={10}
-                      placeholder="९८२२००००००"
+                      placeholder="१० अंकी मोबाईल क्रमांक"
                       value={formData.citizen_phone}
                       onChange={(e) => setFormData({ ...formData, citizen_phone: e.target.value.replace(/\D/g, '') })}
                       className="w-full pl-10 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:border-orange-500 outline-none font-mono"

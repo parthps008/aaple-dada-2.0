@@ -75,6 +75,23 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
     val users: StateFlow<List<AppUser>> = repo.observeUsers()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    init {
+        viewModelScope.launch {
+            users.collect { serverUsers ->
+                val cached = _citizenUser.value
+                if (cached != null && serverUsers.isNotEmpty()) {
+                    val stillExists = serverUsers.any {
+                        it.id == cached.id || it.mobile == cached.mobile
+                    }
+                    if (!stillExists) {
+                        _citizenUser.value = null
+                        citizenPrefs.edit().clear().apply()
+                    }
+                }
+            }
+        }
+    }
+
     // Transient UI states
     private val _highlightedComplaintId = MutableStateFlow("")
     val highlightedComplaintId: StateFlow<String> = _highlightedComplaintId.asStateFlow()
@@ -177,6 +194,20 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
         adminPrefs.edit().clear().apply()
         _destination.value = AppDestination.CITIZEN_PORTAL
         _toastMessage.value = "प्रशासकीय कक्षातून सुरक्षित बाहेर पडला आहात."
+    }
+
+    fun clearLocalAppData(context: Context, onRestart: () -> Unit = {}) {
+        _citizenUser.value = null
+        _adminUser.value = null
+        _highlightedComplaintId.value = ""
+        _destination.value = AppDestination.CITIZEN_PORTAL
+        _citizenTab.value = CitizenTab.COMPLAINT_FORM
+        citizenPrefs.edit().clear().commit()
+        adminPrefs.edit().clear().commit()
+        runCatching { context.cacheDir.deleteRecursively() }
+        com.aapladada.portal.AaplaDadaApplication.markForCacheClear(context)
+        _toastMessage.value = "अ‍ॅप कॅश आणि लॉगिन सत्रे पूर्णपणे साफ केली आहेत!"
+        onRestart()
     }
 
     // ----------------- Complaint & Admin Mutations -----------------

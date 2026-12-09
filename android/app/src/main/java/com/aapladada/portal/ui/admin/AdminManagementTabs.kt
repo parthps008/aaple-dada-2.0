@@ -710,6 +710,31 @@ private fun PortalConfigAndRemarksSection(viewModel: PortalViewModel) {
                 }
             }
         }
+        item {
+            Surface(
+                color = Color.White,
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.fillMaxWidth().border(1.dp, SoftBorder, RoundedCornerShape(18.dp))
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("अ‍ॅप कॅश व स्थानिक डेटा व्यवस्थापन", fontWeight = FontWeight.Black, fontSize = 14.5.sp)
+                    Text(
+                        "अ‍ॅपमधील जुना ऑफलाईन कॅश, तात्पुरत्या प्रतिमा व लॉगिन सत्रे साफ करण्यासाठी खालील बटण वापरा (Firebase डेटा सुरक्षित राहील).",
+                        fontSize = 12.sp,
+                        color = InkMuted
+                    )
+                    OutlinedButton(
+                        onClick = { viewModel.clearLocalAppData(context) },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp), tint = RedUrgent)
+                        Spacer(Modifier.width(6.dp))
+                        Text("अ‍ॅप कॅश व सत्रे साफ करा (Clear App)", color = RedUrgent, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
         item { Spacer(Modifier.height(14.dp)) }
     }
 }

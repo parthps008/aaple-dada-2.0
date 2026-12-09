@@ -199,7 +199,7 @@ fun CitizenAuthSheet(
                     value = identifier,
                     onValueChange = { identifier = it },
                     label = { Text("नोंदणीकृत मोबाईल क्र. किंवा नाव") },
-                    placeholder = { Text("उदा. 9860117669 किंवा parths") },
+                    placeholder = { Text("नोंदणीकृत १० अंकी मोबाईल क्र. किंवा नाव") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp)
@@ -257,7 +257,7 @@ fun CitizenAuthSheet(
                     value = fullName,
                     onValueChange = { fullName = it },
                     label = { Text("पूर्ण नाव *") },
-                    placeholder = { Text("उदा. रमेश तुकाराम पाटील") },
+                    placeholder = { Text("आपले संपूर्ण नाव लिहा") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp)
@@ -269,7 +269,7 @@ fun CitizenAuthSheet(
                     value = mobile,
                     onValueChange = { input -> mobile = input.filter { it.isDigit() }.take(10) },
                     label = { Text("मोबाईल क्रमांक (१० अंकी) *") },
-                    placeholder = { Text("98XXXXXXXX") },
+                    placeholder = { Text("१० अंकी मोबाईल क्रमांक") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth(),

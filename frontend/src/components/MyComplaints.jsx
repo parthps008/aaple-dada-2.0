@@ -181,7 +181,7 @@ export default function MyComplaints({ currentUser, initialSearchId }) {
               </label>
               <input
                 type="tel"
-                placeholder="उदा. ९८२२००००००"
+                placeholder="१० अंकी मोबाईल क्रमांकाने शोधा"
                 value={searchPhone}
                 onChange={(e) => setSearchPhone(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 focus:border-orange-500 outline-none font-mono"

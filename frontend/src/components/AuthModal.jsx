@@ -136,7 +136,7 @@ export default function AuthModal({ initialMode = "client", onClose, onLoginSucc
               <input
                 type="text"
                 required
-                placeholder="उदा. रमेश तुकाराम पाटील"
+                placeholder="आपले संपूर्ण नाव लिहा"
                 value={formData.full_name}
                 onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
                 className="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 focus:border-orange-500 outline-none"
@@ -149,7 +149,7 @@ export default function AuthModal({ initialMode = "client", onClose, onLoginSucc
                 type="tel"
                 required
                 maxLength={10}
-                placeholder="९८२२००००००"
+                placeholder="१० अंकी मोबाईल क्रमांक"
                 value={formData.mobile}
                 onChange={(e) => setFormData({ ...formData, mobile: e.target.value.replace(/\D/g, '') })}
                 className="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 focus:border-orange-500 outline-none font-mono"
@@ -198,7 +198,7 @@ export default function AuthModal({ initialMode = "client", onClose, onLoginSucc
               <input
                 type="text"
                 required
-                placeholder={mode === "admin" ? "admin" : "मोबाईल क्र. (उदा. ९८६०११७६६९) किंवा नाव"}
+                placeholder={mode === "admin" ? "admin" : "नोंदणीकृत मोबाईल क्र. किंवा पूर्ण नाव"}
                 value={formData.username_or_mobile}
                 onChange={(e) => setFormData({ ...formData, username_or_mobile: e.target.value })}
                 className="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 focus:border-orange-500 outline-none"
