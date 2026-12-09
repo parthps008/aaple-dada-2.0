@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,9 +57,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -86,6 +84,8 @@ import androidx.compose.ui.unit.sp
 import com.aapladada.portal.data.AdminTab
 import com.aapladada.portal.data.AdminTaskItem
 import com.aapladada.portal.data.ComplaintItem
+import com.aapladada.portal.ui.components.CompactBottomBar
+import com.aapladada.portal.ui.components.CompactNavTab
 import com.aapladada.portal.ui.components.DynamicBase64Image
 import com.aapladada.portal.ui.components.EmptyStateCard
 import com.aapladada.portal.ui.components.FullscreenPhotoDialog
@@ -124,6 +124,7 @@ fun AdminPortalScreen(viewModel: PortalViewModel) {
 
     Scaffold(
         containerColor = WarmSurfaceBg,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             Surface(
                 color = NavyExecutive,
@@ -202,39 +203,22 @@ fun AdminPortalScreen(viewModel: PortalViewModel) {
             }
         },
         bottomBar = {
-            NavigationBar(
+            CompactBottomBar(
+                items = listOf(
+                    CompactNavTab(AdminTab.DASHBOARD_TASKS, "कार्ये & कक्ष", Icons.AutoMirrored.Rounded.Assignment),
+                    CompactNavTab(AdminTab.COMPLAINTS, "तक्रारी", Icons.Rounded.Inbox),
+                    CompactNavTab(AdminTab.WORKS_CMS, "विकासकामे", Icons.Rounded.WorkspacePremium),
+                    CompactNavTab(AdminTab.MASTER_SETTINGS, "डेटा & सेटिंग्ज", Icons.Rounded.Settings)
+                ),
+                selectedKey = activeTab,
+                onSelect = { viewModel.selectAdminTab(it) },
                 containerColor = NavyExecutive,
-                tonalElevation = 8.dp
-            ) {
-                NavigationBarItem(
-                    selected = activeTab == AdminTab.DASHBOARD_TASKS,
-                    onClick = { viewModel.selectAdminTab(AdminTab.DASHBOARD_TASKS) },
-                    icon = { Icon(Icons.AutoMirrored.Rounded.Assignment, contentDescription = null) },
-                    label = { Text("कार्ये & कक्ष", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) },
-                    colors = adminNavItemColors()
-                )
-                NavigationBarItem(
-                    selected = activeTab == AdminTab.COMPLAINTS,
-                    onClick = { viewModel.selectAdminTab(AdminTab.COMPLAINTS) },
-                    icon = { Icon(Icons.Rounded.Inbox, contentDescription = null) },
-                    label = { Text("तक्रारी", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) },
-                    colors = adminNavItemColors()
-                )
-                NavigationBarItem(
-                    selected = activeTab == AdminTab.WORKS_CMS,
-                    onClick = { viewModel.selectAdminTab(AdminTab.WORKS_CMS) },
-                    icon = { Icon(Icons.Rounded.WorkspacePremium, contentDescription = null) },
-                    label = { Text("विकासकामे", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) },
-                    colors = adminNavItemColors()
-                )
-                NavigationBarItem(
-                    selected = activeTab == AdminTab.MASTER_SETTINGS,
-                    onClick = { viewModel.selectAdminTab(AdminTab.MASTER_SETTINGS) },
-                    icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
-                    label = { Text("डेटा & सेटिंग्ज", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) },
-                    colors = adminNavItemColors()
-                )
-            }
+                dividerColor = Color(0xFF1E293B),
+                selectedBg = GoldAccent.copy(alpha = 0.16f),
+                selectedIconColor = GoldAccent,
+                selectedTextColor = GoldAccent,
+                unselectedColor = Color(0xFF94A3B8)
+            )
         }
     ) { padding ->
         Box(
@@ -251,15 +235,6 @@ fun AdminPortalScreen(viewModel: PortalViewModel) {
         }
     }
 }
-
-@Composable
-private fun adminNavItemColors() = NavigationBarItemDefaults.colors(
-    selectedIconColor = NavyExecutive,
-    selectedTextColor = GoldAccent,
-    indicatorColor = GoldAccent,
-    unselectedIconColor = Color(0xFF94A3B8),
-    unselectedTextColor = Color(0xFF94A3B8)
-)
 
 // ----------------- TAB 1: DASHBOARD & ADMIN TASKS HUB -----------------
 

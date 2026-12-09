@@ -8,9 +8,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aapladada.portal.data.AdminTab
 import com.aapladada.portal.data.AppDestination
@@ -86,21 +87,20 @@ fun AaplaDadaAppRoot(viewModel: PortalViewModel = viewModel()) {
         }
     }
 
-    Scaffold(
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = innerPadding.calculateBottomPadding())
-        ) {
-            Crossfade(targetState = destination, label = "AppDestinationTransition") { screen ->
-                when (screen) {
-                    AppDestination.CITIZEN_PORTAL -> CitizenPortalScreen(viewModel = viewModel)
-                    AppDestination.ADMIN_LOGIN -> AdminLoginScreen(viewModel = viewModel)
-                    AppDestination.ADMIN_PORTAL -> AdminPortalScreen(viewModel = viewModel)
-                }
+    Box(modifier = Modifier.fillMaxSize()) {
+        Crossfade(targetState = destination, label = "AppDestinationTransition") { screen ->
+            when (screen) {
+                AppDestination.CITIZEN_PORTAL -> CitizenPortalScreen(viewModel = viewModel)
+                AppDestination.ADMIN_LOGIN -> AdminLoginScreen(viewModel = viewModel)
+                AppDestination.ADMIN_PORTAL -> AdminPortalScreen(viewModel = viewModel)
             }
         }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 66.dp, start = 12.dp, end = 12.dp)
+        )
     }
 }

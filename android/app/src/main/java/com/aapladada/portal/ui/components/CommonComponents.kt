@@ -19,24 +19,26 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.FactCheck
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material.icons.rounded.FactCheck
-import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +56,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -129,9 +132,9 @@ fun categoryIconFor(iconKey: String): ImageVector {
         "water" -> Icons.Rounded.WaterDrop
         "municipality" -> Icons.Rounded.AccountBalance
         "electricity" -> Icons.Rounded.Bolt
-        "schemes" -> Icons.Rounded.FactCheck
+        "schemes" -> Icons.AutoMirrored.Rounded.FactCheck
         "sanitation" -> Icons.Rounded.DeleteSweep
-        else -> Icons.Rounded.HelpOutline
+        else -> Icons.AutoMirrored.Rounded.HelpOutline
     }
 }
 
@@ -319,3 +322,69 @@ private data class Quintuple<A, B, C, D, E>(
     val fourth: D,
     val fifth: E
 )
+
+data class CompactNavTab<T>(
+    val key: T,
+    val label: String,
+    val icon: ImageVector
+)
+
+@Composable
+fun <T> CompactBottomBar(
+    items: List<CompactNavTab<T>>,
+    selectedKey: T,
+    onSelect: (T) -> Unit,
+    containerColor: Color,
+    dividerColor: Color,
+    selectedBg: Color,
+    selectedIconColor: Color,
+    selectedTextColor: Color,
+    unselectedColor: Color
+) {
+    Surface(
+        color = containerColor,
+        shadowElevation = 6.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.navigationBarsPadding()) {
+            HorizontalDivider(thickness = 1.dp, color = dividerColor)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items.forEach { tab ->
+                    val isSelected = tab.key == selectedKey
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (isSelected) selectedBg else Color.Transparent)
+                            .clickable { onSelect(tab.key) }
+                            .padding(vertical = 6.dp, horizontal = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = tab.icon,
+                            contentDescription = tab.label,
+                            tint = if (isSelected) selectedIconColor else unselectedColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = tab.label,
+                            fontSize = 11.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                            color = if (isSelected) selectedTextColor else unselectedColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

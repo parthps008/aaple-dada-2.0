@@ -14,7 +14,7 @@ class AaplaDadaApplication : Application() {
     companion object {
         private const val PREF_META = "aapla_dada_app_meta"
         private const val KEY_CLEAN_EPOCH = "clean_slate_epoch"
-        private const val CURRENT_CLEAN_EPOCH = 3
+        private const val CURRENT_CLEAN_EPOCH = 4
 
         fun markForCacheClear(context: Context) {
             context.getSharedPreferences(PREF_META, Context.MODE_PRIVATE)

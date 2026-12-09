@@ -7,6 +7,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -96,13 +97,11 @@ fun DadaWorksScreen(viewModel: PortalViewModel) {
     }
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Spacer(Modifier.height(10.dp))
             // Dynamic Leadership Executive Banner from portal_config
             Box(
                 modifier = Modifier
@@ -235,8 +234,6 @@ fun DadaWorksScreen(viewModel: PortalViewModel) {
                 )
             }
         }
-
-        item { Spacer(Modifier.height(14.dp)) }
     }
 
     selectedWork?.let { work ->

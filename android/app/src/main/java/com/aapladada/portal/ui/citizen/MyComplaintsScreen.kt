@@ -7,6 +7,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -142,13 +143,11 @@ fun MyComplaintsScreen(
     val resolvedCount = phoneFiltered.count { it.status == "निकाली काढली" }
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Spacer(Modifier.height(10.dp))
             // Header Card + Live Sync Pill
             Surface(
                 color = Color.White,
@@ -292,8 +291,6 @@ fun MyComplaintsScreen(
                 )
             }
         }
-
-        item { Spacer(Modifier.height(14.dp)) }
     }
 
     selectedComplaint?.let { comp ->

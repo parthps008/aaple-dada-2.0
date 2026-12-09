@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,12 +24,10 @@ import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aapladada.portal.R
 import com.aapladada.portal.data.CitizenTab
+import com.aapladada.portal.ui.components.CompactBottomBar
+import com.aapladada.portal.ui.components.CompactNavTab
 import com.aapladada.portal.ui.components.DynamicBase64Image
 import com.aapladada.portal.ui.theme.GoldAccent
 import com.aapladada.portal.ui.theme.InkMuted
@@ -69,6 +70,7 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
 
     Scaffold(
         containerColor = WarmSurfaceBg,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             Surface(
                 color = Color.White,
@@ -79,7 +81,7 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -95,15 +97,15 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                                 fallbackRes = R.drawable.ic_dada_logo,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
-                                    .size(42.dp)
+                                    .size(38.dp)
                                     .clip(CircleShape)
                                     .border(1.5.dp, SaffronPrimary, CircleShape)
                             )
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifier.width(9.dp))
                             Column {
                                 Text(
                                     text = config.appName,
-                                    style = MaterialTheme.typography.titleLarge,
+                                    style = MaterialTheme.typography.titleMedium,
                                     color = InkPrimary,
                                     fontWeight = FontWeight.Black,
                                     maxLines = 1,
@@ -111,7 +113,7 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                                 )
                                 Text(
                                     text = config.appSubtitle,
-                                    fontSize = 11.sp,
+                                    fontSize = 10.5.sp,
                                     color = InkMuted,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -201,61 +203,32 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                             }
                         }
                     }
+                    HorizontalDivider(thickness = 1.dp, color = SoftBorder)
                 }
             }
         },
         bottomBar = {
-            NavigationBar(
+            CompactBottomBar(
+                items = listOf(
+                    CompactNavTab(CitizenTab.COMPLAINT_FORM, "तक्रार नोंदवा", Icons.Rounded.Description),
+                    CompactNavTab(CitizenTab.DADA_WORKS, "विकासकामे", Icons.Rounded.WorkspacePremium),
+                    CompactNavTab(CitizenTab.MY_COMPLAINTS, "माझ्या तक्रारी", Icons.Rounded.History)
+                ),
+                selectedKey = activeTab,
+                onSelect = { viewModel.selectCitizenTab(it) },
                 containerColor = Color.White,
-                tonalElevation = 6.dp
-            ) {
-                NavigationBarItem(
-                    selected = activeTab == CitizenTab.COMPLAINT_FORM,
-                    onClick = { viewModel.selectCitizenTab(CitizenTab.COMPLAINT_FORM) },
-                    icon = { Icon(Icons.Rounded.Description, contentDescription = null) },
-                    label = { Text("तक्रार नोंदवा", fontWeight = FontWeight.Bold, fontSize = 12.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = SaffronPrimary,
-                        selectedTextColor = SaffronPrimary,
-                        indicatorColor = SaffronSoft,
-                        unselectedIconColor = InkMuted,
-                        unselectedTextColor = InkMuted
-                    )
-                )
-                NavigationBarItem(
-                    selected = activeTab == CitizenTab.DADA_WORKS,
-                    onClick = { viewModel.selectCitizenTab(CitizenTab.DADA_WORKS) },
-                    icon = { Icon(Icons.Rounded.WorkspacePremium, contentDescription = null) },
-                    label = { Text("विकासकामे", fontWeight = FontWeight.Bold, fontSize = 12.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = SaffronPrimary,
-                        selectedTextColor = SaffronPrimary,
-                        indicatorColor = SaffronSoft,
-                        unselectedIconColor = InkMuted,
-                        unselectedTextColor = InkMuted
-                    )
-                )
-                NavigationBarItem(
-                    selected = activeTab == CitizenTab.MY_COMPLAINTS,
-                    onClick = { viewModel.selectCitizenTab(CitizenTab.MY_COMPLAINTS) },
-                    icon = { Icon(Icons.Rounded.History, contentDescription = null) },
-                    label = { Text("माझ्या तक्रारी", fontWeight = FontWeight.Bold, fontSize = 12.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = SaffronPrimary,
-                        selectedTextColor = SaffronPrimary,
-                        indicatorColor = SaffronSoft,
-                        unselectedIconColor = InkMuted,
-                        unselectedTextColor = InkMuted
-                    )
-                )
-            }
+                dividerColor = SoftBorder,
+                selectedBg = SaffronSoft,
+                selectedIconColor = SaffronPrimary,
+                selectedTextColor = SaffronPrimary,
+                unselectedColor = InkMuted
+            )
         }
     ) { padding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .border(0.dp, SoftBorder)
         ) {
             when (activeTab) {
                 CitizenTab.COMPLAINT_FORM -> ComplaintFormScreen(
