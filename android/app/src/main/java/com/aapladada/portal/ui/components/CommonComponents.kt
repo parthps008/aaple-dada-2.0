@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.aapladada.portal.data.AppStrings
 import com.aapladada.portal.ui.theme.AmberSoft
 import com.aapladada.portal.ui.theme.AmberWarning
 import com.aapladada.portal.ui.theme.BlueInfo
@@ -68,6 +69,7 @@ import com.aapladada.portal.ui.theme.BlueSoft
 import com.aapladada.portal.ui.theme.EmeraldBorder
 import com.aapladada.portal.ui.theme.EmeraldSoft
 import com.aapladada.portal.ui.theme.EmeraldSuccess
+import com.aapladada.portal.ui.theme.GoldAccent
 import com.aapladada.portal.ui.theme.InkMuted
 import com.aapladada.portal.ui.theme.InkSecondary
 import com.aapladada.portal.ui.theme.RedSoft
@@ -154,7 +156,8 @@ fun DynamicBase64Image(
     contentDescription: String,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
-    @DrawableRes fallbackRes: Int? = null
+    @DrawableRes fallbackRes: Int? = null,
+    isEnglish: Boolean = false
 ) {
     val imgBitmap = remember(base64Data) { decodeBase64ToImageBitmap(base64Data) }
     if (imgBitmap != null) {
@@ -176,25 +179,29 @@ fun DynamicBase64Image(
             modifier = modifier.background(Color(0xFFE2E8F0)),
             contentAlignment = Alignment.Center
         ) {
-            Text("फोटो लोड होत आहे", color = InkMuted, fontSize = 12.sp)
+            Text(AppStrings.tr("फोटो लोड होत आहे", "Loading image", isEnglish), color = InkMuted, fontSize = 12.sp)
         }
     }
 }
 
 @Composable
-fun StatusBadge(status: String) {
+fun StatusBadge(status: String, isEnglish: Boolean = false) {
     val (bg, border, textCol, icon, label) = when (status) {
         "निकाली काढली" -> Quintuple(
-            EmeraldSoft, EmeraldBorder, EmeraldSuccess, Icons.Rounded.DoneAll, "निकाली काढली (Done)"
+            EmeraldSoft, EmeraldBorder, EmeraldSuccess, Icons.Rounded.DoneAll,
+            AppStrings.tr("निकाली काढली (Done)", "Resolved (Done)", isEnglish)
         )
         "कार्य प्रगतीपथावर" -> Quintuple(
-            AmberSoft, Color(0xFFFCD34D), AmberWarning, Icons.Rounded.Sync, "कार्य प्रगतीपथावर"
+            AmberSoft, Color(0xFFFCD34D), AmberWarning, Icons.Rounded.Sync,
+            AppStrings.tr("कार्य प्रगतीपथावर", "In Progress", isEnglish)
         )
         "तपासणी सुरू" -> Quintuple(
-            BlueSoft, Color(0xFF93C5FD), BlueInfo, Icons.Rounded.Search, "तपासणी सुरू"
+            BlueSoft, Color(0xFF93C5FD), BlueInfo, Icons.Rounded.Search,
+            AppStrings.tr("तपासणी सुरू", "Under Review", isEnglish)
         )
         else -> Quintuple(
-            Color(0xFFF1F5F9), SoftBorder, InkSecondary, Icons.Rounded.Schedule, "प्रलंबित"
+            Color(0xFFF1F5F9), SoftBorder, InkSecondary, Icons.Rounded.Schedule,
+            AppStrings.tr("प्रलंबित", "Pending", isEnglish)
         )
     }
 
@@ -218,7 +225,7 @@ fun StatusBadge(status: String) {
 }
 
 @Composable
-fun PriorityBadge(priority: String) {
+fun PriorityBadge(priority: String, isEnglish: Boolean = false) {
     val (bg, txt) = when (priority) {
         "अतितातडीची" -> RedSoft to RedUrgent
         "तातडीची" -> AmberSoft to AmberWarning
@@ -231,7 +238,7 @@ fun PriorityBadge(priority: String) {
             .padding(horizontal = 9.dp, vertical = 3.dp)
     ) {
         Text(
-            text = priority,
+            text = AppStrings.priorityLabel(priority, isEnglish),
             color = txt,
             fontSize = 11.5.sp,
             fontWeight = FontWeight.Bold
@@ -328,6 +335,58 @@ data class CompactNavTab<T>(
     val label: String,
     val icon: ImageVector
 )
+
+@Composable
+fun LanguageToggleCornerPill(
+    isEnglish: Boolean,
+    onToggle: () -> Unit,
+    darkMode: Boolean = false
+) {
+    val outerBg = if (darkMode) Color(0xFF1E293B) else Color(0xFFF1F5F9)
+    val borderColor = if (darkMode) Color(0xFF334155) else SoftBorder
+    val activeBg = if (darkMode) GoldAccent else SaffronPrimary
+    val activeText = if (darkMode) Color(0xFF0F172A) else Color.White
+    val inactiveText = if (darkMode) Color(0xFFCBD5E1) else InkSecondary
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(RoundedCornerShape(9.dp))
+            .background(outerBg)
+            .border(1.dp, borderColor, RoundedCornerShape(9.dp))
+            .clickable { onToggle() }
+            .padding(2.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(7.dp))
+                .background(if (!isEnglish) activeBg else Color.Transparent)
+                .padding(horizontal = 5.dp, vertical = 4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "मराठी",
+                fontSize = 9.5.sp,
+                fontWeight = FontWeight.Black,
+                color = if (!isEnglish) activeText else inactiveText
+            )
+        }
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(7.dp))
+                .background(if (isEnglish) activeBg else Color.Transparent)
+                .padding(horizontal = 5.dp, vertical = 4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "EN",
+                fontSize = 9.5.sp,
+                fontWeight = FontWeight.Black,
+                color = if (isEnglish) activeText else inactiveText
+            )
+        }
+    }
+}
 
 @Composable
 fun <T> CompactBottomBar(

@@ -47,10 +47,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aapladada.portal.R
+import com.aapladada.portal.data.AppStrings
 import com.aapladada.portal.data.CitizenTab
 import com.aapladada.portal.ui.components.CompactBottomBar
 import com.aapladada.portal.ui.components.CompactNavTab
 import com.aapladada.portal.ui.components.DynamicBase64Image
+import com.aapladada.portal.ui.components.LanguageToggleCornerPill
 import com.aapladada.portal.ui.theme.GoldAccent
 import com.aapladada.portal.ui.theme.InkMuted
 import com.aapladada.portal.ui.theme.InkPrimary
@@ -66,6 +68,7 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
     val activeTab by viewModel.citizenTab.collectAsState()
     val config by viewModel.portalConfig.collectAsState()
     val citizenUser by viewModel.citizenUser.collectAsState()
+    val isEnglish by viewModel.isEnglish.collectAsState()
     var showCitizenAuth by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -81,7 +84,7 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -96,15 +99,16 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                                 contentDescription = config.appName,
                                 fallbackRes = R.drawable.ic_dada_logo,
                                 contentScale = ContentScale.Crop,
+                                isEnglish = isEnglish,
                                 modifier = Modifier
-                                    .size(38.dp)
+                                    .size(36.dp)
                                     .clip(CircleShape)
                                     .border(1.5.dp, SaffronPrimary, CircleShape)
                             )
-                            Spacer(Modifier.width(9.dp))
+                            Spacer(Modifier.width(7.dp))
                             Column {
                                 Text(
-                                    text = config.appName,
+                                    text = AppStrings.portalTitle(config.appName, isEnglish),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = InkPrimary,
                                     fontWeight = FontWeight.Black,
@@ -112,8 +116,8 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = config.appSubtitle,
-                                    fontSize = 10.5.sp,
+                                    text = AppStrings.portalSubtitle(config.appSubtitle, isEnglish),
+                                    fontSize = 10.sp,
                                     color = InkMuted,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -123,7 +127,7 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
 
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             if (citizenUser != null) {
                                 Row(
@@ -132,24 +136,24 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                                         .clip(RoundedCornerShape(50))
                                         .background(SaffronSoft)
                                         .border(1.dp, SaffronPrimary.copy(alpha = 0.25f), RoundedCornerShape(50))
-                                        .padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
+                                        .padding(start = 8.dp, end = 2.dp, top = 3.dp, bottom = 3.dp)
                                 ) {
                                     Text(
                                         text = citizenUser!!.fullName.substringBefore(" "),
-                                        fontSize = 12.sp,
+                                        fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = SaffronPrimary,
                                         maxLines = 1
                                     )
                                     IconButton(
                                         onClick = { viewModel.logoutCitizen() },
-                                        modifier = Modifier.size(26.dp)
+                                        modifier = Modifier.size(22.dp)
                                     ) {
                                         Icon(
                                             Icons.AutoMirrored.Rounded.Logout,
-                                            contentDescription = "लॉगआउट",
+                                            contentDescription = AppStrings.tr("लॉगआउट", "Logout", isEnglish),
                                             tint = InkMuted,
-                                            modifier = Modifier.size(16.dp)
+                                            modifier = Modifier.size(14.dp)
                                         )
                                     }
                                 }
@@ -157,22 +161,22 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .clip(RoundedCornerShape(10.dp))
                                         .background(SaffronPrimary)
                                         .clickable { showCitizenAuth = true }
-                                        .padding(horizontal = 10.dp, vertical = 7.dp)
+                                        .padding(horizontal = 7.dp, vertical = 5.dp)
                                 ) {
                                     Icon(
                                         Icons.Rounded.AccountCircle,
                                         contentDescription = null,
                                         tint = Color.White,
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier.size(14.dp)
                                     )
-                                    Spacer(Modifier.width(4.dp))
+                                    Spacer(Modifier.width(3.dp))
                                     Text(
-                                        text = "प्रवेश",
+                                        text = AppStrings.tr("प्रवेश", "Login", isEnglish),
                                         color = Color.White,
-                                        fontSize = 12.sp,
+                                        fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -182,25 +186,31 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(10.dp))
                                     .background(NavyExecutive)
                                     .clickable { viewModel.openAdminPortalFlow() }
-                                    .padding(horizontal = 10.dp, vertical = 7.dp)
+                                    .padding(horizontal = 7.dp, vertical = 5.dp)
                             ) {
                                 Icon(
                                     Icons.Rounded.AdminPanelSettings,
-                                    contentDescription = "प्रशासक कक्ष",
+                                    contentDescription = AppStrings.tr("प्रशासक कक्ष", "Admin Portal", isEnglish),
                                     tint = GoldAccent,
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(14.dp)
                                 )
-                                Spacer(Modifier.width(4.dp))
+                                Spacer(Modifier.width(3.dp))
                                 Text(
-                                    text = "प्रशासक",
+                                    text = AppStrings.tr("प्रशासक", "Admin", isEnglish),
                                     color = Color.White,
-                                    fontSize = 12.sp,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
+
+                            // Top-right corner Language Switcher (Marathi <-> English)
+                            LanguageToggleCornerPill(
+                                isEnglish = isEnglish,
+                                onToggle = { viewModel.toggleLanguage() }
+                            )
                         }
                     }
                     HorizontalDivider(thickness = 1.dp, color = SoftBorder)
@@ -210,9 +220,9 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
         bottomBar = {
             CompactBottomBar(
                 items = listOf(
-                    CompactNavTab(CitizenTab.COMPLAINT_FORM, "तक्रार नोंदवा", Icons.Rounded.Description),
-                    CompactNavTab(CitizenTab.DADA_WORKS, "विकासकामे", Icons.Rounded.WorkspacePremium),
-                    CompactNavTab(CitizenTab.MY_COMPLAINTS, "माझ्या तक्रारी", Icons.Rounded.History)
+                    CompactNavTab(CitizenTab.COMPLAINT_FORM, AppStrings.tr("तक्रार नोंदवा", "Report Issue", isEnglish), Icons.Rounded.Description),
+                    CompactNavTab(CitizenTab.DADA_WORKS, AppStrings.tr("विकासकामे", "Works", isEnglish), Icons.Rounded.WorkspacePremium),
+                    CompactNavTab(CitizenTab.MY_COMPLAINTS, AppStrings.tr("माझ्या तक्रारी", "My Issues", isEnglish), Icons.Rounded.History)
                 ),
                 selectedKey = activeTab,
                 onSelect = { viewModel.selectCitizenTab(it) },

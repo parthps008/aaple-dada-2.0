@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aapladada.portal.data.AppStrings
 import com.aapladada.portal.ui.theme.InkMuted
 import com.aapladada.portal.ui.theme.InkPrimary
 import com.aapladada.portal.ui.theme.RedSoft
@@ -71,6 +72,7 @@ fun CitizenAuthSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val wards by viewModel.wards.collectAsState()
+    val isEnglish by viewModel.isEnglish.collectAsState()
     val activeWards = remember(wards) { wards.filter { it.isActive } }
     val scope = rememberCoroutineScope()
 
@@ -122,7 +124,7 @@ fun CitizenAuthSheet(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "नागरिक लॉगिन",
+                        text = AppStrings.tr("नागरिक लॉगिन", "Citizen Login", isEnglish),
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
                         color = if (!isRegisterMode) SaffronPrimary else InkMuted
@@ -138,7 +140,7 @@ fun CitizenAuthSheet(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "नवीन नागरिक नोंदणी",
+                        text = AppStrings.tr("नवीन नागरिक नोंदणी", "New Registration", isEnglish),
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
                         color = if (isRegisterMode) SaffronPrimary else InkMuted
@@ -166,12 +168,16 @@ fun CitizenAuthSheet(
             Spacer(Modifier.height(8.dp))
 
             Text(
-                text = if (isRegisterMode) "नवीन नागरिक खाते नोंदणी" else "नागरिक खाते प्रवेश",
+                text = if (isRegisterMode) {
+                    AppStrings.tr("नवीन नागरिक खाते नोंदणी", "Register Citizen Account", isEnglish)
+                } else {
+                    AppStrings.tr("नागरिक खाते प्रवेश", "Citizen Account Sign In", isEnglish)
+                },
                 style = MaterialTheme.typography.titleLarge,
                 color = InkPrimary
             )
             Text(
-                text = "तुमच्या तक्रारी आणि निवारण स्थिती पाहण्यासाठी प्रवेश करा",
+                text = AppStrings.tr("तुमच्या तक्रारी आणि निवारण स्थिती पाहण्यासाठी प्रवेश करा", "Sign in to track your submitted grievances & status", isEnglish),
                 style = MaterialTheme.typography.bodyMedium,
                 color = InkMuted
             )
@@ -198,8 +204,8 @@ fun CitizenAuthSheet(
                 OutlinedTextField(
                     value = identifier,
                     onValueChange = { identifier = it },
-                    label = { Text("नोंदणीकृत मोबाईल क्र. किंवा नाव") },
-                    placeholder = { Text("नोंदणीकृत १० अंकी मोबाईल क्र. किंवा नाव") },
+                    label = { Text(AppStrings.tr("नोंदणीकृत मोबाईल क्र. किंवा नाव", "Registered Mobile No. or Name", isEnglish)) },
+                    placeholder = { Text(AppStrings.tr("नोंदणीकृत १० अंकी मोबाईल क्र. किंवा नाव", "Enter 10-digit mobile no. or name", isEnglish)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp)
@@ -210,7 +216,7 @@ fun CitizenAuthSheet(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("पासवर्ड") },
+                    label = { Text(AppStrings.tr("पासवर्ड", "Password", isEnglish)) },
                     singleLine = true,
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -236,7 +242,7 @@ fun CitizenAuthSheet(
                             val res = viewModel.loginCitizen(identifier, password)
                             loading = false
                             res.onSuccess { onDismiss() }
-                                .onFailure { errorMsg = it.localizedMessage ?: "लॉगिन अयशस्वी झाले" }
+                                .onFailure { errorMsg = it.localizedMessage ?: AppStrings.tr("लॉगिन अयशस्वी झाले", "Login failed", isEnglish) }
                         }
                     },
                     enabled = !loading,
@@ -249,15 +255,15 @@ fun CitizenAuthSheet(
                     if (loading) {
                         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     } else {
-                        Text("प्रवेश करा (Login)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(AppStrings.tr("प्रवेश करा (Login)", "Sign In", isEnglish), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                 }
             } else {
                 OutlinedTextField(
                     value = fullName,
                     onValueChange = { fullName = it },
-                    label = { Text("पूर्ण नाव *") },
-                    placeholder = { Text("आपले संपूर्ण नाव लिहा") },
+                    label = { Text(AppStrings.tr("पूर्ण नाव *", "Full Name *", isEnglish)) },
+                    placeholder = { Text(AppStrings.tr("आपले संपूर्ण नाव लिहा", "Enter your full name", isEnglish)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp)
@@ -268,8 +274,8 @@ fun CitizenAuthSheet(
                 OutlinedTextField(
                     value = mobile,
                     onValueChange = { input -> mobile = input.filter { it.isDigit() }.take(10) },
-                    label = { Text("मोबाईल क्रमांक (१० अंकी) *") },
-                    placeholder = { Text("१० अंकी मोबाईल क्रमांक") },
+                    label = { Text(AppStrings.tr("मोबाईल क्रमांक (१० अंकी) *", "Mobile Number (10 digits) *", isEnglish)) },
+                    placeholder = { Text(AppStrings.tr("१० अंकी मोबाईल क्रमांक", "10-digit mobile number", isEnglish)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth(),
@@ -280,10 +286,10 @@ fun CitizenAuthSheet(
 
                 Box(modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(
-                        value = selectedWard.ifBlank { "प्रभाग निवडा..." },
+                        value = if (selectedWard.isBlank()) AppStrings.tr("प्रभाग निवडा...", "Select Ward / Village...", isEnglish) else AppStrings.wardLabel(selectedWard, isEnglish),
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("गाव / प्रभाग / परिसर *") },
+                        label = { Text(AppStrings.tr("गाव / प्रभाग / परिसर *", "Village / Ward / Area *", isEnglish)) },
                         trailingIcon = {
                             IconButton(onClick = { wardMenuExpanded = true }) {
                                 Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
@@ -305,7 +311,7 @@ fun CitizenAuthSheet(
                     ) {
                         activeWards.forEach { w ->
                             DropdownMenuItem(
-                                text = { Text(w.name, fontSize = 13.5.sp) },
+                                text = { Text(AppStrings.wardLabel(w.name, isEnglish), fontSize = 13.5.sp) },
                                 onClick = {
                                     selectedWard = w.name
                                     wardMenuExpanded = false
@@ -320,7 +326,7 @@ fun CitizenAuthSheet(
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("ईमेल पत्ता (ऐच्छिक)") },
+                    label = { Text(AppStrings.tr("ईमेल पत्ता (ऐच्छिक)", "Email Address (Optional)", isEnglish)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth(),
@@ -332,7 +338,7 @@ fun CitizenAuthSheet(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("गुप्त पासवर्ड (किमान ६ अक्षरे) *") },
+                    label = { Text(AppStrings.tr("गुप्त पासवर्ड (किमान ६ अक्षरे) *", "Password (min 6 chars) *", isEnglish)) },
                     singleLine = true,
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -364,7 +370,7 @@ fun CitizenAuthSheet(
                             )
                             loading = false
                             res.onSuccess { onDismiss() }
-                                .onFailure { errorMsg = it.localizedMessage ?: "नोंदणी अयशस्वी झाली" }
+                                .onFailure { errorMsg = it.localizedMessage ?: AppStrings.tr("नोंदणी अयशस्वी झाली", "Registration failed", isEnglish) }
                         }
                     },
                     enabled = !loading,
@@ -377,7 +383,7 @@ fun CitizenAuthSheet(
                     if (loading) {
                         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     } else {
-                        Text("नोंदणी पूर्ण करा (Register)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(AppStrings.tr("नोंदणी पूर्ण करा (Register)", "Complete Registration", isEnglish), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                 }
             }

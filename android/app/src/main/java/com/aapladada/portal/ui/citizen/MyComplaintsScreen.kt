@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.aapladada.portal.data.AppStrings
 import com.aapladada.portal.data.ComplaintItem
 import com.aapladada.portal.ui.components.DynamicBase64Image
 import com.aapladada.portal.ui.components.EmptyStateCard
@@ -91,6 +92,7 @@ fun MyComplaintsScreen(
     val complaints by viewModel.complaints.collectAsState()
     val citizenUser by viewModel.citizenUser.collectAsState()
     val highlightedId by viewModel.highlightedComplaintId.collectAsState()
+    val isEnglish by viewModel.isEnglish.collectAsState()
 
     var searchPhone by remember { mutableStateOf(citizenUser?.mobile ?: "") }
     var searchQuery by remember { mutableStateOf(highlightedId) }
@@ -164,8 +166,8 @@ fun MyComplaintsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("माझ्या तक्रारी व सद्यस्थिती", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
-                            Text("Firebase मधून थेट लाईव्ह अपडेट्स", fontSize = 12.sp, color = InkMuted)
+                            Text(AppStrings.tr("माझ्या तक्रारी व सद्यस्थिती", "My Issues & Live Status", isEnglish), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+                            Text(AppStrings.tr("Firebase मधून थेट लाईव्ह अपडेट्स", "Live sync powered by Firebase", isEnglish), fontSize = 12.sp, color = InkMuted)
                         }
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -177,7 +179,7 @@ fun MyComplaintsScreen(
                         ) {
                             Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(EmeraldSuccess))
                             Spacer(Modifier.width(5.dp))
-                            Text("थेट लाईव्ह", color = EmeraldSuccess, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(AppStrings.tr("थेट लाईव्ह", "Live", isEnglish), color = EmeraldSuccess, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 
@@ -186,23 +188,23 @@ fun MyComplaintsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        MiniKpiBox("एकूण", "$totalCount", Color(0xFFF8FAFC), InkPrimary, Modifier.weight(1f))
-                        MiniKpiBox("प्रलंबित", "$pendingCount", AmberSoft, AmberWarning, Modifier.weight(1f))
-                        MiniKpiBox("काम सुरू", "$inProgressCount", BlueSoft, BlueInfo, Modifier.weight(1f))
-                        MiniKpiBox("निकाली", "$resolvedCount", EmeraldSoft, EmeraldSuccess, Modifier.weight(1f))
+                        MiniKpiBox(AppStrings.tr("एकूण", "Total", isEnglish), "$totalCount", Color(0xFFF8FAFC), InkPrimary, Modifier.weight(1f))
+                        MiniKpiBox(AppStrings.tr("प्रलंबित", "Pending", isEnglish), "$pendingCount", AmberSoft, AmberWarning, Modifier.weight(1f))
+                        MiniKpiBox(AppStrings.tr("काम सुरू", "Active", isEnglish), "$inProgressCount", BlueSoft, BlueInfo, Modifier.weight(1f))
+                        MiniKpiBox(AppStrings.tr("निकाली", "Done", isEnglish), "$resolvedCount", EmeraldSoft, EmeraldSuccess, Modifier.weight(1f))
                     }
 
                     // Search Inputs
                     OutlinedTextField(
                         value = searchPhone,
                         onValueChange = { searchPhone = it.filter { ch -> ch.isDigit() }.take(10) },
-                        label = { Text("मोबाईल क्रमांकाने शोधा") },
-                        placeholder = { Text("१० अंकी मोबाईल क्र. (किंवा सर्व पाहण्यासाठी रिकामे ठेवा)") },
+                        label = { Text(AppStrings.tr("मोबाईल क्रमांकाने शोधा", "Search by Mobile No.", isEnglish)) },
+                        placeholder = { Text(AppStrings.tr("१० अंकी मोबाईल क्र. (किंवा सर्व पाहण्यासाठी रिकामे ठेवा)", "10-digit mobile no. (leave empty to show all)", isEnglish)) },
                         leadingIcon = { Icon(Icons.Rounded.Phone, contentDescription = null, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             if (searchPhone.isNotEmpty()) {
                                 IconButton(onClick = { searchPhone = "" }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "साफ करा", modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.Close, contentDescription = AppStrings.tr("साफ करा", "Clear", isEnglish), modifier = Modifier.size(18.dp))
                                 }
                             }
                         },
@@ -215,12 +217,12 @@ fun MyComplaintsScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        label = { Text("तक्रार टोकन (AD-2026...) किंवा विषय") },
+                        label = { Text(AppStrings.tr("तक्रार टोकन (AD-2026...) किंवा विषय", "Token ID (AD-2026...) or Subject", isEnglish)) },
                         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "साफ करा", modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.Close, contentDescription = AppStrings.tr("साफ करा", "Clear", isEnglish), modifier = Modifier.size(18.dp))
                                 }
                             }
                         },
@@ -231,7 +233,11 @@ fun MyComplaintsScreen(
 
                     if (citizenUser == null && searchPhone.isBlank()) {
                         Text(
-                            text = "टीप: आपल्या वैयक्तिक तक्रारी पाहण्यासाठी मोबाईल नंबर टाका किंवा नागरिक लॉगिन करा.",
+                            text = AppStrings.tr(
+                                "टीप: आपल्या वैयक्तिक तक्रारी पाहण्यासाठी मोबाईल नंबर टाका किंवा नागरिक लॉगिन करा.",
+                                "Tip: Enter your mobile number or sign in to filter your complaints.",
+                                isEnglish
+                            ),
                             fontSize = 11.5.sp,
                             color = SaffronPrimary,
                             fontWeight = FontWeight.Medium,
@@ -252,6 +258,7 @@ fun MyComplaintsScreen(
             ) {
                 listOf("सर्व", "प्रलंबित", "तपासणी सुरू", "कार्य प्रगतीपथावर", "निकाली काढली").forEach { st ->
                     val isSelected = statusFilter == st
+                    val chipText = if (st == "सर्व") AppStrings.tr("सर्व", "All", isEnglish) else AppStrings.statusLabel(st, isEnglish)
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
@@ -265,7 +272,7 @@ fun MyComplaintsScreen(
                             .padding(horizontal = 13.dp, vertical = 8.dp)
                     ) {
                         Text(
-                            text = st,
+                            text = chipText,
                             color = if (isSelected) Color.White else InkSecondary,
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.Bold
@@ -279,14 +286,15 @@ fun MyComplaintsScreen(
             item {
                 EmptyStateCard(
                     icon = Icons.Rounded.History,
-                    title = "कोणतीही तक्रार नोंद आढळली नाही",
-                    subtitle = "मोबाईल नंबर तपासा किंवा पहिल्या टॅबवरून नवीन तक्रार नोंदवा."
+                    title = AppStrings.tr("कोणतीही तक्रार नोंद आढळली नाही", "No Complaints Found", isEnglish),
+                    subtitle = AppStrings.tr("मोबाईल नंबर तपासा किंवा पहिल्या टॅबवरून नवीन तक्रार नोंदवा.", "Check your mobile number filter or file a new complaint in the first tab.", isEnglish)
                 )
             }
         } else {
             items(filteredList, key = { it.id }) { comp ->
                 CitizenComplaintCard(
                     complaint = comp,
+                    isEnglish = isEnglish,
                     onClick = { selectedComplaint = comp }
                 )
             }
@@ -296,6 +304,7 @@ fun MyComplaintsScreen(
     selectedComplaint?.let { comp ->
         ComplaintDetailDialog(
             complaint = comp,
+            isEnglish = isEnglish,
             onDismiss = { selectedComplaint = null }
         )
     }
@@ -325,6 +334,7 @@ private fun MiniKpiBox(
 @Composable
 private fun CitizenComplaintCard(
     complaint: ComplaintItem,
+    isEnglish: Boolean,
     onClick: () -> Unit
 ) {
     val isResolved = complaint.status == "निकाली काढली"
@@ -362,9 +372,9 @@ private fun CitizenComplaintCard(
                             .background(Color(0xFFF1F5F9))
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     )
-                    PriorityBadge(complaint.priority)
+                    PriorityBadge(complaint.priority, isEnglish = isEnglish)
                 }
-                StatusBadge(complaint.status)
+                StatusBadge(complaint.status, isEnglish = isEnglish)
             }
 
             Text(
@@ -378,12 +388,12 @@ private fun CitizenComplaintCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("${complaint.wardVillage} (${complaint.address})", fontSize = 12.sp, color = InkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("${AppStrings.wardLabel(complaint.wardVillage, isEnglish)} (${complaint.address})", fontSize = 12.sp, color = InkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = InkMuted, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("प्रवर्ग: ${complaint.category} • ${complaint.createdAt}", fontSize = 11.5.sp, color = InkMuted)
+                    Text("${AppStrings.tr("प्रवर्ग", "Category", isEnglish)}: ${AppStrings.categoryLabel(complaint.category, isEnglish)} • ${complaint.createdAt}", fontSize = 11.5.sp, color = InkMuted)
                 }
             }
 
@@ -422,7 +432,11 @@ private fun CitizenComplaintCard(
                         )
                         Spacer(Modifier.width(5.dp))
                         Text(
-                            text = if (isResolved) "दादांच्या कार्यालयाचा अधिकृत अहवाल:" else "कार्यालयीन कृती शेरा:",
+                            text = if (isResolved) {
+                                AppStrings.tr("दादांच्या कार्यालयाचा अधिकृत अहवाल:", "Official Resolution Report:", isEnglish)
+                            } else {
+                                AppStrings.tr("कार्यालयीन कृती शेरा:", "Office Action Note:", isEnglish)
+                            },
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isResolved) EmeraldSuccess else AmberWarning
@@ -430,14 +444,14 @@ private fun CitizenComplaintCard(
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = complaint.adminRemarks,
+                        text = AppStrings.workTextLabel(complaint.adminRemarks, isEnglish),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = InkPrimary
                     )
                     if (!complaint.resolvedAt.isNullOrBlank()) {
                         Spacer(Modifier.height(3.dp))
-                        Text("निकाली तारीख: ${complaint.resolvedAt}", fontSize = 11.sp, color = EmeraldSuccess)
+                        Text("${AppStrings.tr("निकाली तारीख", "Resolved on", isEnglish)}: ${complaint.resolvedAt}", fontSize = 11.sp, color = EmeraldSuccess)
                     }
                 }
             }
@@ -450,7 +464,7 @@ private fun CitizenComplaintCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.MarkEmailRead, contentDescription = null, tint = EmeraldSuccess, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Firebase मध्ये सुरक्षित", fontSize = 11.5.sp, color = InkMuted)
+                    Text(AppStrings.tr("Firebase मध्ये सुरक्षित", "Secured in Firebase", isEnglish), fontSize = 11.5.sp, color = InkMuted)
                 }
 
                 Row(
@@ -460,7 +474,7 @@ private fun CitizenComplaintCard(
                         .background(SaffronSoft)
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
-                    Text("तपशील पहा", color = SaffronPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(AppStrings.tr("तपशील पहा", "View Details", isEnglish), color = SaffronPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.width(4.dp))
                     Icon(Icons.Rounded.Visibility, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(15.dp))
                 }
@@ -472,6 +486,7 @@ private fun CitizenComplaintCard(
 @Composable
 private fun ComplaintDetailDialog(
     complaint: ComplaintItem,
+    isEnglish: Boolean,
     onDismiss: () -> Unit
 ) {
     var showFullPhoto by remember { mutableStateOf(false) }
@@ -505,10 +520,10 @@ private fun ComplaintDetailDialog(
                             fontSize = 13.sp,
                             color = SaffronPrimary
                         )
-                        Text("तक्रारीचा सविस्तर तपशील", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+                        Text(AppStrings.tr("तक्रारीचा सविस्तर तपशील", "Detailed Grievance View", isEnglish), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Rounded.Close, contentDescription = "बंद करा")
+                        Icon(Icons.Rounded.Close, contentDescription = AppStrings.tr("बंद करा", "Close", isEnglish))
                     }
                 }
 
@@ -521,8 +536,8 @@ private fun ComplaintDetailDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("सद्यस्थिती:", fontWeight = FontWeight.SemiBold, color = InkMuted, fontSize = 13.sp)
-                    StatusBadge(complaint.status)
+                    Text(AppStrings.tr("सद्यस्थिती:", "Current Status:", isEnglish), fontWeight = FontWeight.SemiBold, color = InkMuted, fontSize = 13.sp)
+                    StatusBadge(complaint.status, isEnglish = isEnglish)
                 }
 
                 Text(complaint.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -535,18 +550,18 @@ private fun ComplaintDetailDialog(
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    DetailRow("प्रवर्ग", complaint.category)
-                    DetailRow("प्राधान्य", complaint.priority)
-                    DetailRow("गाव / प्रभाग", complaint.wardVillage)
-                    DetailRow("पत्ता / ठिकाण", complaint.address)
-                    DetailRow("नोंदणी दिनांक", complaint.createdAt)
+                    DetailRow(AppStrings.tr("प्रवर्ग", "Category", isEnglish), AppStrings.categoryLabel(complaint.category, isEnglish))
+                    DetailRow(AppStrings.tr("प्राधान्य", "Priority", isEnglish), AppStrings.priorityLabel(complaint.priority, isEnglish))
+                    DetailRow(AppStrings.tr("गाव / प्रभाग", "Ward / Area", isEnglish), AppStrings.wardLabel(complaint.wardVillage, isEnglish))
+                    DetailRow(AppStrings.tr("पत्ता / ठिकाण", "Address", isEnglish), complaint.address)
+                    DetailRow(AppStrings.tr("नोंदणी दिनांक", "Filed Date", isEnglish), complaint.createdAt)
                     if (complaint.assignedTo.isNotBlank()) {
-                        DetailRow("नियुक्त जबाबदारी", complaint.assignedTo)
+                        DetailRow(AppStrings.tr("नियुक्त जबाबदारी", "Assigned To", isEnglish), AppStrings.workTextLabel(complaint.assignedTo, isEnglish))
                     }
                 }
 
                 Column {
-                    Text("तक्रार विवरण:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InkMuted)
+                    Text(AppStrings.tr("तक्रार विवरण:", "Complaint Description:", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InkMuted)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         complaint.description,
@@ -562,11 +577,12 @@ private fun ComplaintDetailDialog(
 
                 if (complaint.photoBase64.isNotBlank()) {
                     Column {
-                        Text("संलग्न छायाचित्र (मोठे पाहण्यासाठी टॅप करा):", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InkMuted)
+                        Text(AppStrings.tr("संलग्न छायाचित्र (मोठे पाहण्यासाठी टॅप करा):", "Attached Photo (Tap to enlarge):", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InkMuted)
                         Spacer(Modifier.height(6.dp))
                         DynamicBase64Image(
                             base64Data = complaint.photoBase64,
-                            contentDescription = "तक्रार फोटो",
+                            contentDescription = AppStrings.tr("तक्रार फोटो", "Issue photo", isEnglish),
+                            isEnglish = isEnglish,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(200.dp)
@@ -586,9 +602,9 @@ private fun ComplaintDetailDialog(
                             .border(1.dp, EmeraldBorder, RoundedCornerShape(12.dp))
                             .padding(12.dp)
                     ) {
-                        Text("कार्यालयाचा अधिकृत अहवाल:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = EmeraldSuccess)
+                        Text(AppStrings.tr("कार्यालयाचा अधिकृत अहवाल:", "Official Action Report:", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = EmeraldSuccess)
                         Spacer(Modifier.height(4.dp))
-                        Text(complaint.adminRemarks, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = InkPrimary)
+                        Text(AppStrings.workTextLabel(complaint.adminRemarks, isEnglish), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = InkPrimary)
                     }
                 }
 
@@ -600,7 +616,7 @@ private fun ComplaintDetailDialog(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = NavyExecutive)
                 ) {
-                    Text("बंद करा", fontWeight = FontWeight.Bold)
+                    Text(AppStrings.tr("बंद करा", "Close", isEnglish), fontWeight = FontWeight.Bold)
                 }
             }
         }

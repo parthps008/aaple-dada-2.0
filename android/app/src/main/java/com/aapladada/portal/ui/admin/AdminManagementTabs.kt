@@ -64,6 +64,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aapladada.portal.data.AppStrings
 import com.aapladada.portal.data.CategoryItem
 import com.aapladada.portal.data.PortalConfig
 import com.aapladada.portal.data.RemarkTemplate
@@ -93,6 +94,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun AdminWorksCmsTab(viewModel: PortalViewModel) {
     val works by viewModel.works.collectAsState()
+    val isEnglish by viewModel.isEnglish.collectAsState()
     var editingWork by remember { mutableStateOf<WorkItem?>(null) }
     var creatingNew by remember { mutableStateOf(false) }
 
@@ -110,8 +112,8 @@ fun AdminWorksCmsTab(viewModel: PortalViewModel) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("विकासकामे व्यवस्थापन (${works.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-                    Text("येथील सर्व बदल थेट नागरिक पोर्टलवर त्वरित दिसतात", fontSize = 12.sp, color = InkMuted)
+                    Text(AppStrings.tr("विकासकामे व्यवस्थापन (${works.size})", "Works CMS (${works.size})", isEnglish), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                    Text(AppStrings.tr("येथील सर्व बदल थेट नागरिक पोर्टलवर त्वरित दिसतात", "All changes appear live in the citizen portal", isEnglish), fontSize = 12.sp, color = InkMuted)
                 }
                 Button(
                     onClick = { creatingNew = true },
@@ -121,7 +123,7 @@ fun AdminWorksCmsTab(viewModel: PortalViewModel) {
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("नवीन काम", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(AppStrings.tr("नवीन काम", "Add Work", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -130,8 +132,8 @@ fun AdminWorksCmsTab(viewModel: PortalViewModel) {
             item {
                 EmptyStateCard(
                     icon = Icons.Rounded.WorkspacePremium,
-                    title = "कोणतीही विकासकामे नोंदवलेली नाहीत",
-                    subtitle = "'नवीन काम' वर क्लिक करून फोटो व माहिती जोडा."
+                    title = AppStrings.tr("कोणतीही विकासकामे नोंदवलेली नाहीत", "No Works Added Yet", isEnglish),
+                    subtitle = AppStrings.tr("'नवीन काम' वर क्लिक करून फोटो व माहिती जोडा.", "Tap 'Add Work' to publish development photos & notes.", isEnglish)
                 )
             }
         } else {
@@ -149,6 +151,7 @@ fun AdminWorksCmsTab(viewModel: PortalViewModel) {
                             DynamicBase64Image(
                                 base64Data = work.imageBase64,
                                 contentDescription = work.title,
+                                isEnglish = isEnglish,
                                 modifier = Modifier
                                     .size(72.dp)
                                     .clip(RoundedCornerShape(12.dp)),
@@ -162,15 +165,15 @@ fun AdminWorksCmsTab(viewModel: PortalViewModel) {
                                         .padding(horizontal = 7.dp, vertical = 2.dp)
                                 ) {
                                     Text(
-                                        text = if (work.isActive) "प्रसिद्ध (Active)" else "लपवलेले (Hidden)",
+                                        text = if (work.isActive) AppStrings.tr("प्रसिद्ध (Active)", "Active", isEnglish) else AppStrings.tr("लपवलेले (Hidden)", "Hidden", isEnglish),
                                         fontSize = 10.5.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = if (work.isActive) EmeraldSuccess else InkMuted
                                     )
                                 }
                                 Spacer(Modifier.height(4.dp))
-                                Text(work.title, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text("${work.date} • ${work.location}", fontSize = 11.5.sp, color = InkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(AppStrings.workTextLabel(work.title, isEnglish), fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text("${AppStrings.workTextLabel(work.date, isEnglish)} • ${AppStrings.workTextLabel(work.location, isEnglish)}", fontSize = 11.5.sp, color = InkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
 
@@ -185,7 +188,7 @@ fun AdminWorksCmsTab(viewModel: PortalViewModel) {
                             ) {
                                 Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = RedUrgent, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("काढा", color = RedUrgent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text(AppStrings.tr("काढा", "Delete", isEnglish), color = RedUrgent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                             Spacer(Modifier.width(8.dp))
                             Button(
@@ -196,7 +199,7 @@ fun AdminWorksCmsTab(viewModel: PortalViewModel) {
                             ) {
                                 Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(15.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("संपादित करा", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text(AppStrings.tr("संपादित करा", "Edit", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -206,26 +209,27 @@ fun AdminWorksCmsTab(viewModel: PortalViewModel) {
                     AlertDialog(
                         onDismissRequest = { confirmDel = false },
                         containerColor = Color.White,
-                        title = { Text("विकासकाम काढायचे का?") },
-                        text = { Text("'${work.title}' कायमचे काढून टाकले जाईल.") },
+                        title = { Text(AppStrings.tr("विकासकाम काढायचे का?", "Delete Work Entry?", isEnglish)) },
+                        text = { Text(AppStrings.tr("'${work.title}' कायमचे काढून टाकले जाईल.", "'${work.title}' will be permanently removed.", isEnglish)) },
                         confirmButton = {
                             Button(onClick = { confirmDel = false; viewModel.deleteWork(work.id) }, colors = ButtonDefaults.buttonColors(containerColor = RedUrgent)) {
-                                Text("हो, काढा")
+                                Text(AppStrings.tr("हो, काढा", "Delete", isEnglish))
                             }
                         },
-                        dismissButton = { TextButton(onClick = { confirmDel = false }) { Text("रद्द करा") } }
+                        dismissButton = { TextButton(onClick = { confirmDel = false }) { Text(AppStrings.tr("रद्द करा", "Cancel", isEnglish)) } }
                     )
                 }
             }
         }
 
-        item { Spacer(Modifier.height(14.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 
     if (creatingNew || editingWork != null) {
         WorkEditorDialog(
             initialWork = editingWork,
             nextOrder = works.size + 1,
+            isEnglish = isEnglish,
             onDismiss = { creatingNew = false; editingWork = null },
             onSave = { w ->
                 viewModel.saveWork(w) { ok ->
@@ -243,6 +247,7 @@ fun AdminWorksCmsTab(viewModel: PortalViewModel) {
 private fun WorkEditorDialog(
     initialWork: WorkItem?,
     nextOrder: Int,
+    isEnglish: Boolean,
     onDismiss: () -> Unit,
     onSave: (WorkItem) -> Unit
 ) {
@@ -272,7 +277,7 @@ private fun WorkEditorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Color.White,
-        title = { Text(if (initialWork == null) "नवीन विकासकाम जोडा" else "विकासकाम संपादित करा", fontWeight = FontWeight.Black, fontSize = 17.sp) },
+        title = { Text(if (initialWork == null) AppStrings.tr("नवीन विकासकाम जोडा", "Add Development Work", isEnglish) else AppStrings.tr("विकासकाम संपादित करा", "Edit Development Work", isEnglish), fontWeight = FontWeight.Black, fontSize = 17.sp) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -291,6 +296,7 @@ private fun WorkEditorDialog(
                         DynamicBase64Image(
                             base64Data = imageBase64,
                             contentDescription = "Work photo",
+                            isEnglish = isEnglish,
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
                         )
@@ -298,26 +304,26 @@ private fun WorkEditorDialog(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(28.dp))
                             Spacer(Modifier.height(4.dp))
-                            Text("गॅलरीतून फोटो निवडा", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SaffronPrimary)
+                            Text(AppStrings.tr("गॅलरीतून फोटो निवडा", "Pick Photo from Gallery", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SaffronPrimary)
                         }
                     }
                 }
 
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("शीर्षक *") }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = category, onValueChange = { category = it }, label = { Text("प्रवर्ग") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = filterTag, onValueChange = { filterTag = it }, label = { Text("फिल्टर टॅग (उदा. नागरी सुविधा)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = date, onValueChange = { date = it }, label = { Text("दिनांक / महिना (उदा. डिसेंबर २०२६)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = location, onValueChange = { location = it }, label = { Text("ठिकाण") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = impact, onValueChange = { impact = it }, label = { Text("प्रभाव / आकडेवारी सारांश") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = observation, onValueChange = { observation = it }, label = { Text("सविस्तर मराठी निरीक्षण *") }, minLines = 3, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = highlightsRaw, onValueChange = { highlightsRaw = it }, label = { Text("वैशिष्ट्ये (प्रत्येक ओळीवर एक)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(AppStrings.tr("शीर्षक *", "Title *", isEnglish)) }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = category, onValueChange = { category = it }, label = { Text(AppStrings.tr("प्रवर्ग", "Category", isEnglish)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = filterTag, onValueChange = { filterTag = it }, label = { Text(AppStrings.tr("फिल्टर टॅग", "Filter Tag", isEnglish)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = date, onValueChange = { date = it }, label = { Text(AppStrings.tr("दिनांक / महिना", "Date / Month", isEnglish)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = location, onValueChange = { location = it }, label = { Text(AppStrings.tr("ठिकाण", "Location", isEnglish)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = impact, onValueChange = { impact = it }, label = { Text(AppStrings.tr("प्रभाव / आकडेवारी सारांश", "Impact Summary", isEnglish)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = observation, onValueChange = { observation = it }, label = { Text(AppStrings.tr("सविस्तर निरीक्षण *", "Detailed Observation *", isEnglish)) }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = highlightsRaw, onValueChange = { highlightsRaw = it }, label = { Text(AppStrings.tr("वैशिष्ट्ये (प्रत्येक ओळीवर एक)", "Highlights (one per line)", isEnglish)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("पोर्टलवर दाखवा (Active)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(AppStrings.tr("पोर्टलवर दाखवा (Active)", "Show on Portal (Active)", isEnglish), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Switch(checked = isActive, onCheckedChange = { isActive = it })
                 }
             }
@@ -348,10 +354,10 @@ private fun WorkEditorDialog(
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = SaffronPrimary)
             ) {
-                Text("Firebase वर जतन करा", fontWeight = FontWeight.Bold)
+                Text(AppStrings.tr("Firebase वर जतन करा", "Save to Firebase", isEnglish), fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("रद्द करा") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(AppStrings.tr("रद्द करा", "Cancel", isEnglish)) } }
     )
 }
 
@@ -362,6 +368,7 @@ private enum class MasterSubTab { CATEGORIES, WARDS, PORTAL_CONFIG, CITIZENS_EMA
 @Composable
 fun AdminMasterSettingsTab(viewModel: PortalViewModel) {
     var subTab by remember { mutableStateOf(MasterSubTab.CATEGORIES) }
+    val isEnglish by viewModel.isEnglish.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
         // Sub-tab selector inside Admin
@@ -374,10 +381,10 @@ fun AdminMasterSettingsTab(viewModel: PortalViewModel) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             listOf(
-                MasterSubTab.CATEGORIES to "प्रवर्ग",
-                MasterSubTab.WARDS to "प्रभाग / गावे",
-                MasterSubTab.PORTAL_CONFIG to "शेरे व सेटिंग्ज",
-                MasterSubTab.CITIZENS_EMAILS to "नागरिक & ईमेल"
+                MasterSubTab.CATEGORIES to AppStrings.tr("प्रवर्ग", "Categories", isEnglish),
+                MasterSubTab.WARDS to AppStrings.tr("प्रभाग / गावे", "Wards / Areas", isEnglish),
+                MasterSubTab.PORTAL_CONFIG to AppStrings.tr("शेरे व सेटिंग्ज", "Config & Cache", isEnglish),
+                MasterSubTab.CITIZENS_EMAILS to AppStrings.tr("नागरिक & ईमेल", "Users & Logs", isEnglish)
             ).forEach { (tab, label) ->
                 val sel = subTab == tab
                 Box(
@@ -404,6 +411,7 @@ fun AdminMasterSettingsTab(viewModel: PortalViewModel) {
 @Composable
 private fun CategoriesCrudSection(viewModel: PortalViewModel) {
     val categories by viewModel.categories.collectAsState()
+    val isEnglish by viewModel.isEnglish.collectAsState()
     var showAdd by remember { mutableStateOf(false) }
 
     var name by remember { mutableStateOf("") }
@@ -417,7 +425,7 @@ private fun CategoriesCrudSection(viewModel: PortalViewModel) {
         item {
             Spacer(Modifier.height(10.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("डायनॅमिक तक्रार प्रवर्ग (${categories.size})", fontWeight = FontWeight.Black, fontSize = 15.sp)
+                Text(AppStrings.tr("डायनॅमिक तक्रार प्रवर्ग (${categories.size})", "Dynamic Categories (${categories.size})", isEnglish), fontWeight = FontWeight.Black, fontSize = 15.sp)
                 Button(
                     onClick = { showAdd = true },
                     colors = ButtonDefaults.buttonColors(containerColor = SaffronPrimary),
@@ -426,7 +434,7 @@ private fun CategoriesCrudSection(viewModel: PortalViewModel) {
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("प्रवर्ग जोडा", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(AppStrings.tr("प्रवर्ग जोडा", "Add Category", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -451,8 +459,8 @@ private fun CategoriesCrudSection(viewModel: PortalViewModel) {
                         }
                         Spacer(Modifier.width(10.dp))
                         Column {
-                            Text(cat.name, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
-                            Text(cat.description, fontSize = 11.5.sp, color = InkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(AppStrings.categoryLabel(cat.name, isEnglish), fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                            Text(AppStrings.categoryDescLabel(cat.description, isEnglish), fontSize = 11.5.sp, color = InkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -467,19 +475,19 @@ private fun CategoriesCrudSection(viewModel: PortalViewModel) {
                 }
             }
         }
-        item { Spacer(Modifier.height(12.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 
     if (showAdd) {
         AlertDialog(
             onDismissRequest = { showAdd = false },
             containerColor = Color.White,
-            title = { Text("नवीन तक्रार प्रवर्ग जोडा", fontWeight = FontWeight.Bold) },
+            title = { Text(AppStrings.tr("नवीन तक्रार प्रवर्ग जोडा", "Add New Category", isEnglish), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("प्रवर्गाचे नाव *") }, singleLine = true)
-                    OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text("संक्षिप्त वर्णन") }, singleLine = true)
-                    Text("आयकॉन प्रकार निवडा:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(AppStrings.tr("प्रवर्गाचे नाव *", "Category Name *", isEnglish)) }, singleLine = true)
+                    OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text(AppStrings.tr("संक्षिप्त वर्णन", "Short Description", isEnglish)) }, singleLine = true)
+                    Text(AppStrings.tr("आयकॉन प्रकार निवडा:", "Select Icon:", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("roads", "water", "municipality", "electricity", "schemes", "sanitation", "other").forEach { key ->
                             Box(
@@ -506,9 +514,9 @@ private fun CategoriesCrudSection(viewModel: PortalViewModel) {
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = SaffronPrimary)
-                ) { Text("जोडा") }
+                ) { Text(AppStrings.tr("जोडा", "Add", isEnglish)) }
             },
-            dismissButton = { TextButton(onClick = { showAdd = false }) { Text("रद्द") } }
+            dismissButton = { TextButton(onClick = { showAdd = false }) { Text(AppStrings.tr("रद्द", "Cancel", isEnglish)) } }
         )
     }
 }
@@ -516,6 +524,7 @@ private fun CategoriesCrudSection(viewModel: PortalViewModel) {
 @Composable
 private fun WardsCrudSection(viewModel: PortalViewModel) {
     val wards by viewModel.wards.collectAsState()
+    val isEnglish by viewModel.isEnglish.collectAsState()
     var showAdd by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var zone by remember { mutableStateOf("विटा शहर") }
@@ -527,7 +536,7 @@ private fun WardsCrudSection(viewModel: PortalViewModel) {
         item {
             Spacer(Modifier.height(10.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("डायनॅमिक प्रभाग व गावे (${wards.size})", fontWeight = FontWeight.Black, fontSize = 15.sp)
+                Text(AppStrings.tr("डायनॅमिक प्रभाग व गावे (${wards.size})", "Wards & Villages (${wards.size})", isEnglish), fontWeight = FontWeight.Black, fontSize = 15.sp)
                 Button(
                     onClick = { showAdd = true },
                     colors = ButtonDefaults.buttonColors(containerColor = SaffronPrimary),
@@ -536,7 +545,7 @@ private fun WardsCrudSection(viewModel: PortalViewModel) {
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("प्रभाग जोडा", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(AppStrings.tr("प्रभाग जोडा", "Add Ward", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -549,8 +558,8 @@ private fun WardsCrudSection(viewModel: PortalViewModel) {
             ) {
                 Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(ward.name, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        if (ward.zone.isNotBlank()) Text("विभाग: ${ward.zone}", fontSize = 11.5.sp, color = InkMuted)
+                        Text(AppStrings.wardLabel(ward.name, isEnglish), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        if (ward.zone.isNotBlank()) Text("${AppStrings.tr("विभाग", "Zone", isEnglish)}: ${AppStrings.wardLabel(ward.zone, isEnglish)}", fontSize = 11.5.sp, color = InkMuted)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Switch(checked = ward.isActive, onCheckedChange = { viewModel.saveWard(ward.copy(isActive = it)) })
@@ -561,18 +570,18 @@ private fun WardsCrudSection(viewModel: PortalViewModel) {
                 }
             }
         }
-        item { Spacer(Modifier.height(12.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 
     if (showAdd) {
         AlertDialog(
             onDismissRequest = { showAdd = false },
             containerColor = Color.White,
-            title = { Text("नवीन गाव / प्रभाग जोडा", fontWeight = FontWeight.Bold) },
+            title = { Text(AppStrings.tr("नवीन गाव / प्रभाग जोडा", "Add Village / Ward", isEnglish), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("प्रभाग / गावाचे नाव *") }, singleLine = true)
-                    OutlinedTextField(value = zone, onValueChange = { zone = it }, label = { Text("झोन (उदा. विटा शहर / ग्रामीण)") }, singleLine = true)
+                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(AppStrings.tr("प्रभाग / गावाचे नाव *", "Ward / Village Name *", isEnglish)) }, singleLine = true)
+                    OutlinedTextField(value = zone, onValueChange = { zone = it }, label = { Text(AppStrings.tr("झोन / क्षेत्र", "Zone / Belt", isEnglish)) }, singleLine = true)
                 }
             },
             confirmButton = {
@@ -585,9 +594,9 @@ private fun WardsCrudSection(viewModel: PortalViewModel) {
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = SaffronPrimary)
-                ) { Text("जोडा") }
+                ) { Text(AppStrings.tr("जोडा", "Add", isEnglish)) }
             },
-            dismissButton = { TextButton(onClick = { showAdd = false }) { Text("रद्द") } }
+            dismissButton = { TextButton(onClick = { showAdd = false }) { Text(AppStrings.tr("रद्द", "Cancel", isEnglish)) } }
         )
     }
 }
@@ -596,6 +605,7 @@ private fun WardsCrudSection(viewModel: PortalViewModel) {
 private fun PortalConfigAndRemarksSection(viewModel: PortalViewModel) {
     val config by viewModel.portalConfig.collectAsState()
     val templates by viewModel.remarkTemplates.collectAsState()
+    val isEnglish by viewModel.isEnglish.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -627,25 +637,25 @@ private fun PortalConfigAndRemarksSection(viewModel: PortalViewModel) {
                 modifier = Modifier.fillMaxWidth().border(1.dp, SoftBorder, RoundedCornerShape(18.dp))
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("डायनॅमिक पोर्टल व कार्यालय सेटिंग्ज", fontWeight = FontWeight.Black, fontSize = 15.sp)
+                    Text(AppStrings.tr("डायनॅमिक पोर्टल व कार्यालय सेटिंग्ज", "Portal & Office Configuration", isEnglish), fontWeight = FontWeight.Black, fontSize = 15.sp)
 
                     OutlinedButton(onClick = { logoPicker.launch("image/*") }, shape = RoundedCornerShape(12.dp)) {
                         Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("लोकनेते लोगो / फोटो बदला", fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                        Text(AppStrings.tr("लोकनेते लोगो / फोटो बदला", "Change Leader Logo / Photo", isEnglish), fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                     }
 
-                    OutlinedTextField(value = cfgState.appName, onValueChange = { cfgState = cfgState.copy(appName = it) }, label = { Text("पोर्टल नाव") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = cfgState.appSubtitle, onValueChange = { cfgState = cfgState.copy(appSubtitle = it) }, label = { Text("उपशीर्षक") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = cfgState.leaderName, onValueChange = { cfgState = cfgState.copy(leaderName = it) }, label = { Text("लोकनेते नाव") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = cfgState.leaderOffice, onValueChange = { cfgState = cfgState.copy(leaderOffice = it) }, label = { Text("कार्यालय पत्ता") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = cfgState.leaderQuote, onValueChange = { cfgState = cfgState.copy(leaderQuote = it) }, label = { Text("जनसंपर्क संदेश") }, minLines = 2, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = cfgState.helpline2, onValueChange = { cfgState = cfgState.copy(helpline2 = it) }, label = { Text("हेल्पलाईन मोबाईल नंबर") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = cfgState.officeEmail, onValueChange = { cfgState = cfgState.copy(officeEmail = it) }, label = { Text("कार्यालयीन ईमेल (सूचना)") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = cfgState.backendApiUrl, onValueChange = { cfgState = cfgState.copy(backendApiUrl = it) }, label = { Text("ईमेल सर्व्हर URL (ऐच्छिक Render URL)") }, placeholder = { Text("https://your-app.onrender.com") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = cfgState.appName, onValueChange = { cfgState = cfgState.copy(appName = it) }, label = { Text(AppStrings.tr("पोर्टल नाव", "Portal Name", isEnglish)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = cfgState.appSubtitle, onValueChange = { cfgState = cfgState.copy(appSubtitle = it) }, label = { Text(AppStrings.tr("उपशीर्षक", "Subtitle", isEnglish)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = cfgState.leaderName, onValueChange = { cfgState = cfgState.copy(leaderName = it) }, label = { Text(AppStrings.tr("लोकनेते नाव", "Leader Name", isEnglish)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = cfgState.leaderOffice, onValueChange = { cfgState = cfgState.copy(leaderOffice = it) }, label = { Text(AppStrings.tr("कार्यालय पत्ता", "Office Address", isEnglish)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = cfgState.leaderQuote, onValueChange = { cfgState = cfgState.copy(leaderQuote = it) }, label = { Text(AppStrings.tr("जनसंपर्क संदेश", "Public Quote", isEnglish)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = cfgState.helpline2, onValueChange = { cfgState = cfgState.copy(helpline2 = it) }, label = { Text(AppStrings.tr("हेल्पलाईन मोबाईल नंबर", "Helpline Mobile", isEnglish)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = cfgState.officeEmail, onValueChange = { cfgState = cfgState.copy(officeEmail = it) }, label = { Text(AppStrings.tr("कार्यालयीन ईमेल (सूचना)", "Office Alert Email", isEnglish)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = cfgState.backendApiUrl, onValueChange = { cfgState = cfgState.copy(backendApiUrl = it) }, label = { Text(AppStrings.tr("ईमेल सर्व्हर URL (ऐच्छिक Render URL)", "Email Backend URL (Optional Render URL)", isEnglish)) }, placeholder = { Text("https://your-app.onrender.com") }, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(value = cfgState.roadKmMetric, onValueChange = { cfgState = cfgState.copy(roadKmMetric = it) }, label = { Text("रस्ते आकडा") }, modifier = Modifier.weight(1f))
-                        OutlinedTextField(value = cfgState.villagesMetric, onValueChange = { cfgState = cfgState.copy(villagesMetric = it) }, label = { Text("गावे आकडा") }, modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = cfgState.roadKmMetric, onValueChange = { cfgState = cfgState.copy(roadKmMetric = it) }, label = { Text(AppStrings.tr("रस्ते आकडा", "Road Metric", isEnglish)) }, modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = cfgState.villagesMetric, onValueChange = { cfgState = cfgState.copy(villagesMetric = it) }, label = { Text(AppStrings.tr("गावे आकडा", "Villages Metric", isEnglish)) }, modifier = Modifier.weight(1f))
                     }
 
                     Button(
@@ -656,7 +666,7 @@ private fun PortalConfigAndRemarksSection(viewModel: PortalViewModel) {
                     ) {
                         Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("सेटिंग्ज Firebase वर जतन करा", fontWeight = FontWeight.Bold)
+                        Text(AppStrings.tr("सेटिंग्ज Firebase वर जतन करा", "Save Settings to Firebase", isEnglish), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -670,12 +680,12 @@ private fun PortalConfigAndRemarksSection(viewModel: PortalViewModel) {
                 modifier = Modifier.fillMaxWidth().border(1.dp, SoftBorder, RoundedCornerShape(18.dp))
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("तयार निवारण शेरे (Quick Remarks)", fontWeight = FontWeight.Black, fontSize = 14.5.sp)
+                    Text(AppStrings.tr("तयार निवारण शेरे (Quick Remarks)", "Quick Remark Templates", isEnglish), fontWeight = FontWeight.Black, fontSize = 14.5.sp)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = newRemark,
                             onValueChange = { newRemark = it },
-                            label = { Text("नवीन शेरा मजकूर") },
+                            label = { Text(AppStrings.tr("नवीन शेरा मजकूर", "New Remark Text", isEnglish)) },
                             modifier = Modifier.weight(1f)
                         )
                         Button(
@@ -688,7 +698,7 @@ private fun PortalConfigAndRemarksSection(viewModel: PortalViewModel) {
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = NavyExecutive),
                             shape = RoundedCornerShape(12.dp)
-                        ) { Text("जोडा") }
+                        ) { Text(AppStrings.tr("जोडा", "Add", isEnglish)) }
                     }
 
                     templates.forEach { tpl ->
@@ -701,7 +711,7 @@ private fun PortalConfigAndRemarksSection(viewModel: PortalViewModel) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(tpl.text, fontSize = 12.sp, color = InkSecondary, modifier = Modifier.weight(1f))
+                            Text(AppStrings.workTextLabel(tpl.text, isEnglish), fontSize = 12.sp, color = InkSecondary, modifier = Modifier.weight(1f))
                             IconButton(onClick = { viewModel.deleteRemarkTemplate(tpl.id) }, modifier = Modifier.size(30.dp)) {
                                 Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = RedUrgent, modifier = Modifier.size(16.dp))
                             }
@@ -717,9 +727,13 @@ private fun PortalConfigAndRemarksSection(viewModel: PortalViewModel) {
                 modifier = Modifier.fillMaxWidth().border(1.dp, SoftBorder, RoundedCornerShape(18.dp))
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("अ‍ॅप कॅश व स्थानिक डेटा व्यवस्थापन", fontWeight = FontWeight.Black, fontSize = 14.5.sp)
+                    Text(AppStrings.tr("अ‍ॅप कॅश व स्थानिक डेटा व्यवस्थापन", "App Cache & Local Session Control", isEnglish), fontWeight = FontWeight.Black, fontSize = 14.5.sp)
                     Text(
-                        "अ‍ॅपमधील जुना ऑफलाईन कॅश, तात्पुरत्या प्रतिमा व लॉगिन सत्रे साफ करण्यासाठी खालील बटण वापरा (Firebase डेटा सुरक्षित राहील).",
+                        AppStrings.tr(
+                            "अ‍ॅपमधील जुना ऑफलाईन कॅश, तात्पुरत्या प्रतिमा व लॉगिन सत्रे साफ करण्यासाठी खालील बटण वापरा (Firebase डेटा सुरक्षित राहील).",
+                            "Clear local offline cache, temporary image files, and saved login sessions (Firebase data stays safe).",
+                            isEnglish
+                        ),
                         fontSize = 12.sp,
                         color = InkMuted
                     )
@@ -730,12 +744,12 @@ private fun PortalConfigAndRemarksSection(viewModel: PortalViewModel) {
                     ) {
                         Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp), tint = RedUrgent)
                         Spacer(Modifier.width(6.dp))
-                        Text("अ‍ॅप कॅश व सत्रे साफ करा (Clear App)", color = RedUrgent, fontWeight = FontWeight.Bold)
+                        Text(AppStrings.tr("अ‍ॅप कॅश व सत्रे साफ करा (Clear App)", "Clear App Cache & Sessions", isEnglish), color = RedUrgent, fontWeight = FontWeight.Bold)
                     }
                 }
             }
         }
-        item { Spacer(Modifier.height(14.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 }
 
@@ -744,6 +758,7 @@ private fun CitizensAndEmailsSection(viewModel: PortalViewModel) {
     val users by viewModel.users.collectAsState()
     val complaints by viewModel.complaints.collectAsState()
     val smtpLogs by viewModel.smtpLogs.collectAsState()
+    val isEnglish by viewModel.isEnglish.collectAsState()
 
     val citizens = remember(users) { users.filter { it.role != "admin" } }
 
@@ -753,7 +768,7 @@ private fun CitizensAndEmailsSection(viewModel: PortalViewModel) {
     ) {
         item {
             Spacer(Modifier.height(10.dp))
-            Text("नोंदणीकृत नागरिक (${citizens.size})", fontWeight = FontWeight.Black, fontSize = 15.sp)
+            Text(AppStrings.tr("नोंदणीकृत नागरिक (${citizens.size})", "Registered Citizens (${citizens.size})", isEnglish), fontWeight = FontWeight.Black, fontSize = 15.sp)
         }
 
         items(citizens, key = { it.id }) { u ->
@@ -769,13 +784,13 @@ private fun CitizensAndEmailsSection(viewModel: PortalViewModel) {
                         Spacer(Modifier.width(10.dp))
                         Column {
                             Text(u.fullName, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
-                            Text("${u.mobile} • ${u.wardVillage}", fontSize = 11.5.sp, color = InkMuted)
+                            Text("${u.mobile} • ${AppStrings.wardLabel(u.wardVillage, isEnglish)}", fontSize = 11.5.sp, color = InkMuted)
                         }
                     }
                     Box(
                         modifier = Modifier.clip(RoundedCornerShape(50)).background(SaffronSoft).padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
-                        Text("$userComps तक्रारी", color = SaffronPrimary, fontWeight = FontWeight.Bold, fontSize = 11.5.sp)
+                        Text("$userComps ${AppStrings.tr("तक्रारी", "Issues", isEnglish)}", color = SaffronPrimary, fontWeight = FontWeight.Bold, fontSize = 11.5.sp)
                     }
                 }
             }
@@ -783,7 +798,7 @@ private fun CitizensAndEmailsSection(viewModel: PortalViewModel) {
 
         item {
             Spacer(Modifier.height(6.dp))
-            Text("ईमेल व सूचना लॉग्स (${smtpLogs.size})", fontWeight = FontWeight.Black, fontSize = 15.sp)
+            Text(AppStrings.tr("ईमेल व सूचना लॉग्स (${smtpLogs.size})", "Email & Alert Logs (${smtpLogs.size})", isEnglish), fontWeight = FontWeight.Black, fontSize = 15.sp)
         }
 
         items(smtpLogs, key = { it.id }) { log ->
@@ -797,7 +812,7 @@ private fun CitizensAndEmailsSection(viewModel: PortalViewModel) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("#${log.complaintId}", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         Text(
-                            text = if (delivered) "ईमेल पाठवला" else "Firebase आउटबॉक्स",
+                            text = if (delivered) AppStrings.tr("ईमेल पाठवला", "Email Delivered", isEnglish) else AppStrings.tr("Firebase आउटबॉक्स", "Firebase Outbox", isEnglish),
                             color = if (delivered) EmeraldSuccess else InkMuted,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -817,12 +832,12 @@ private fun CitizensAndEmailsSection(viewModel: PortalViewModel) {
                         TextButton(onClick = { viewModel.resendEmail(log.complaintId) }) {
                             Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(3.dp))
-                            Text("पुन्हा पाठवा", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            Text(AppStrings.tr("पुन्हा पाठवा", "Resend", isEnglish), fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             }
         }
-        item { Spacer(Modifier.height(14.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 }

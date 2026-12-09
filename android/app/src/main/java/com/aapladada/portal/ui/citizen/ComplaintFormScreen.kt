@@ -71,6 +71,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aapladada.portal.R
+import com.aapladada.portal.data.AppStrings
 import com.aapladada.portal.data.ComplaintItem
 import com.aapladada.portal.ui.components.DynamicBase64Image
 import com.aapladada.portal.ui.components.categoryIconFor
@@ -109,6 +110,7 @@ fun ComplaintFormScreen(
     val categories by viewModel.categories.collectAsState()
     val wards by viewModel.wards.collectAsState()
     val citizenUser by viewModel.citizenUser.collectAsState()
+    val isEnglish by viewModel.isEnglish.collectAsState()
 
     val activeCategories = remember(categories) { categories.filter { it.isActive } }
     val activeWards = remember(wards) { wards.filter { it.isActive } }
@@ -159,7 +161,7 @@ fun ComplaintFormScreen(
                 if (compressed.isNotEmpty()) {
                     photoBase64 = compressed
                 } else {
-                    viewModel.showToast("फोटो प्रक्रिया करताना अडचण आली.")
+                    viewModel.showToast(AppStrings.tr("फोटो प्रक्रिया करताना अडचण आली.", "Failed to process image.", isEnglish))
                 }
             }
         }
@@ -183,7 +185,7 @@ fun ComplaintFormScreen(
             },
             title = {
                 Text(
-                    "तक्रार यशस्वीरित्या नोंदवली!",
+                    AppStrings.tr("तक्रार यशस्वीरित्या नोंदवली!", "Grievance Submitted Successfully!", isEnglish),
                     fontWeight = FontWeight.Black,
                     style = MaterialTheme.typography.titleLarge
                 )
@@ -200,7 +202,7 @@ fun ComplaintFormScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("तक्रार टोकन क्रमांक (Token ID)", fontSize = 11.sp, color = SaffronDark, fontWeight = FontWeight.Bold)
+                            Text(AppStrings.tr("तक्रार टोकन क्रमांक (Token ID)", "Complaint Token ID", isEnglish), fontSize = 11.sp, color = SaffronDark, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 text = comp.id,
@@ -213,7 +215,11 @@ fun ComplaintFormScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text = "आपली तक्रार थेट Firebase क्लाऊड डेटाबेसवर नोंदवली गेली असून कार्यालयाच्या प्रशासकीय कक्षात पाठवली आहे. काम पूर्ण झाल्यावर 'निकाली काढली (Done)' शेरा येथे दिसेल.",
+                        text = AppStrings.tr(
+                            "आपली तक्रार थेट Firebase क्लाऊड डेटाबेसवर नोंदवली गेली असून कार्यालयाच्या प्रशासकीय कक्षात पाठवली आहे. काम पूर्ण झाल्यावर 'निकाली काढली (Done)' शेरा येथे दिसेल.",
+                            "Your grievance is saved directly to Firebase Cloud and routed to the Admin team. Once resolved, 'Resolved (Done)' will appear under My Issues.",
+                            isEnglish
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = InkSecondary
                     )
@@ -229,14 +235,14 @@ fun ComplaintFormScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = SaffronPrimary),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("माझ्या तक्रारी पहा", fontWeight = FontWeight.Bold)
+                    Text(AppStrings.tr("माझ्या तक्रारी पहा", "Track My Issues", isEnglish), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.width(4.dp))
                     Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { submittedComplaint = null }) {
-                    Text("नवीन तक्रार करा", color = InkSecondary, fontWeight = FontWeight.Bold)
+                    Text(AppStrings.tr("नवीन तक्रार करा", "File Another", isEnglish), color = InkSecondary, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -265,6 +271,7 @@ fun ComplaintFormScreen(
                         base64Data = config.leaderLogoBase64,
                         contentDescription = config.leaderName,
                         fallbackRes = R.drawable.ic_dada_logo,
+                        isEnglish = isEnglish,
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
@@ -273,7 +280,7 @@ fun ComplaintFormScreen(
                     Spacer(Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = config.leaderName,
+                            text = AppStrings.leaderNameLabel(config.leaderName, isEnglish),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Black,
                             color = InkPrimary,
@@ -281,7 +288,7 @@ fun ComplaintFormScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = config.leaderTitle.ifBlank { "लोकनेते • विटा-खानापूर" },
+                            text = AppStrings.leaderTitleLabel(config.leaderTitle.ifBlank { "लोकनेते • विटा-खानापूर" }, isEnglish),
                             fontSize = 11.5.sp,
                             color = SaffronDark,
                             fontWeight = FontWeight.Bold,
@@ -289,7 +296,7 @@ fun ComplaintFormScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = config.leaderOffice,
+                            text = AppStrings.leaderOfficeLabel(config.leaderOffice, isEnglish),
                             fontSize = 11.sp,
                             color = InkMuted,
                             maxLines = 1,
@@ -311,7 +318,7 @@ fun ComplaintFormScreen(
                         ) {
                             Icon(Icons.Rounded.Call, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("संपर्क", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = SaffronDark)
+                            Text(AppStrings.tr("संपर्क", "Call", isEnglish), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = SaffronDark)
                         }
                     }
                 }
@@ -327,7 +334,11 @@ fun ComplaintFormScreen(
                     Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = EmeraldSuccess, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "${config.responseSlaLabel} तत्परता • ${config.transparencyLabel} पारदर्शक थेट निवारण",
+                        text = AppStrings.tr(
+                            "${config.responseSlaLabel} तत्परता • ${config.transparencyLabel} पारदर्शक थेट निवारण",
+                            "${AppStrings.slaLabel(config.responseSlaLabel, true)} Response SLA • ${AppStrings.toEnglishDigits(config.transparencyLabel)} Transparent Resolution",
+                            isEnglish
+                        ),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = EmeraldSuccess,
@@ -351,7 +362,11 @@ fun ComplaintFormScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    "लॉगिन केल्यास तपशील आपोआप भरतो व ट्रॅकिंग सोपे होते",
+                    AppStrings.tr(
+                        "लॉगिन केल्यास तपशील आपोआप भरतो व ट्रॅकिंग सोपे होते",
+                        "Sign in for auto-filled details & quick grievance tracking",
+                        isEnglish
+                    ),
                     color = Color(0xFFE2E8F0),
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 11.5.sp,
@@ -366,7 +381,7 @@ fun ComplaintFormScreen(
                         .background(SaffronPrimary)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
-                    Text("प्रवेश करा", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                    Text(AppStrings.tr("प्रवेश करा", "Login", isEnglish), color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -391,8 +406,8 @@ fun ComplaintFormScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("समस्या व तक्रार नोंदणी अर्ज", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-                        Text("खालील ४ टप्प्यांत तक्रार थेट नोंदवा", fontSize = 11.5.sp, color = InkMuted)
+                        Text(AppStrings.tr("समस्या व तक्रार नोंदणी अर्ज", "Civic Grievance Filing Form", isEnglish), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                        Text(AppStrings.tr("खालील ४ टप्प्यांत तक्रार थेट नोंदवा", "Submit your issue directly in 4 steps", isEnglish), fontSize = 11.5.sp, color = InkMuted)
                     }
                     Box(
                         modifier = Modifier
@@ -400,7 +415,7 @@ fun ComplaintFormScreen(
                             .background(SaffronSoft)
                             .padding(horizontal = 9.dp, vertical = 4.dp)
                     ) {
-                        Text("मराठी पोर्टल", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = SaffronDark)
+                        Text(AppStrings.tr("मराठी पोर्टल", "English Mode", isEnglish), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = SaffronDark)
                     }
                 }
 
@@ -422,7 +437,7 @@ fun ComplaintFormScreen(
 
                 // Section 1: Dynamic Category Selector from Firestore
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("१. तक्रारीचा प्रवर्ग निवडा *", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = InkPrimary)
+                    Text(AppStrings.tr("१. तक्रारीचा प्रवर्ग निवडा *", "1. Select Grievance Category *", isEnglish), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = InkPrimary)
 
                     if (activeCategories.isEmpty()) {
                         Box(
@@ -472,7 +487,7 @@ fun ComplaintFormScreen(
                                             }
                                             Spacer(Modifier.width(7.dp))
                                             Text(
-                                                text = cat.name,
+                                                text = AppStrings.categoryLabel(cat.name, isEnglish),
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 12.sp,
                                                 color = if (isSelected) SaffronDark else InkPrimary,
@@ -484,7 +499,7 @@ fun ComplaintFormScreen(
                                         if (cat.description.isNotBlank()) {
                                             Spacer(Modifier.height(5.dp))
                                             Text(
-                                                text = cat.description,
+                                                text = AppStrings.categoryDescLabel(cat.description, isEnglish),
                                                 fontSize = 10.sp,
                                                 color = InkMuted,
                                                 maxLines = 1,
@@ -503,7 +518,7 @@ fun ComplaintFormScreen(
 
                 // Section 2: Priority Selector
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("२. तक्रारीचे प्राधान्य", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = InkPrimary)
+                    Text(AppStrings.tr("२. तक्रारीचे प्राधान्य", "2. Select Priority", isEnglish), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = InkPrimary)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -538,7 +553,7 @@ fun ComplaintFormScreen(
                                 )
                                 Spacer(Modifier.width(5.dp))
                                 Text(
-                                    text = label,
+                                    text = AppStrings.priorityLabel(label, isEnglish),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isSelected) accent else InkSecondary
@@ -553,14 +568,14 @@ fun ComplaintFormScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Person, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("३. तक्रारदाराचा संपर्क तपशील", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(AppStrings.tr("३. तक्रारदाराचा संपर्क तपशील", "3. Citizen Contact Details", isEnglish), fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     }
 
                     OutlinedTextField(
                         value = citizenName,
                         onValueChange = { citizenName = it },
-                        label = { Text("पूर्ण नाव *") },
-                        placeholder = { Text("आपले संपूर्ण नाव लिहा") },
+                        label = { Text(AppStrings.tr("पूर्ण नाव *", "Full Name *", isEnglish)) },
+                        placeholder = { Text(AppStrings.tr("आपले संपूर्ण नाव लिहा", "Enter your full name", isEnglish)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp)
@@ -569,8 +584,8 @@ fun ComplaintFormScreen(
                     OutlinedTextField(
                         value = citizenPhone,
                         onValueChange = { input -> citizenPhone = input.filter { it.isDigit() }.take(10) },
-                        label = { Text("मोबाईल क्रमांक (+९१) *") },
-                        placeholder = { Text("१० अंकी मोबाईल क्रमांक") },
+                        label = { Text(AppStrings.tr("मोबाईल क्रमांक (+९१) *", "Mobile Number (+91) *", isEnglish)) },
+                        placeholder = { Text(AppStrings.tr("१० अंकी मोबाईल क्रमांक", "10-digit mobile number", isEnglish)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         modifier = Modifier.fillMaxWidth(),
@@ -580,7 +595,7 @@ fun ComplaintFormScreen(
                     OutlinedTextField(
                         value = citizenEmail,
                         onValueChange = { citizenEmail = it },
-                        label = { Text("ईमेल पत्ता (ऐच्छिक)") },
+                        label = { Text(AppStrings.tr("ईमेल पत्ता (ऐच्छिक)", "Email Address (Optional)", isEnglish)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         modifier = Modifier.fillMaxWidth(),
@@ -590,13 +605,13 @@ fun ComplaintFormScreen(
                     // Dynamic Ward Dropdown from Firebase wards collection
                     Box(modifier = Modifier.fillMaxWidth()) {
                         OutlinedTextField(
-                            value = selectedWard.ifBlank { "गाव / प्रभाग निवडा..." },
+                            value = if (selectedWard.isBlank()) AppStrings.tr("गाव / प्रभाग निवडा...", "Select Village / Ward...", isEnglish) else AppStrings.wardLabel(selectedWard, isEnglish),
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("गाव / प्रभाग / परिसर *") },
+                            label = { Text(AppStrings.tr("गाव / प्रभाग / परिसर *", "Village / Ward / Area *", isEnglish)) },
                             trailingIcon = {
                                 IconButton(onClick = { wardMenuExpanded = true }) {
-                                    Icon(Icons.Rounded.ArrowDropDown, contentDescription = "प्रभाग निवडा")
+                                    Icon(Icons.Rounded.ArrowDropDown, contentDescription = AppStrings.tr("प्रभाग निवडा", "Select ward", isEnglish))
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
@@ -613,7 +628,7 @@ fun ComplaintFormScreen(
                         ) {
                             activeWards.forEach { w ->
                                 DropdownMenuItem(
-                                    text = { Text(w.name, fontSize = 13.5.sp) },
+                                    text = { Text(AppStrings.wardLabel(w.name, isEnglish), fontSize = 13.5.sp) },
                                     onClick = {
                                         selectedWard = w.name
                                         wardMenuExpanded = false
@@ -629,14 +644,14 @@ fun ComplaintFormScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("४. समस्येचे अचूक ठिकाण व वर्णन", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(AppStrings.tr("४. समस्येचे अचूक ठिकाण व वर्णन", "4. Exact Location & Issue Details", isEnglish), fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     }
 
                     OutlinedTextField(
                         value = address,
                         onValueChange = { address = it },
-                        label = { Text("अचूक ठिकाण / लँडमार्क *") },
-                        placeholder = { Text("उदा. सोनार गल्ली, मारुती मंदिराशेजारी") },
+                        label = { Text(AppStrings.tr("अचूक ठिकाण / लँडमार्क *", "Exact Location / Landmark *", isEnglish)) },
+                        placeholder = { Text(AppStrings.tr("उदा. सोनार गल्ली, मारुती मंदिराशेजारी", "Street, lane or nearby landmark", isEnglish)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp)
@@ -645,8 +660,8 @@ fun ComplaintFormScreen(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("तक्रारीचा विषय / शीर्षक *") },
-                        placeholder = { Text("उदा. मुख्य रस्त्यावरील खड्डे दुरुस्तीबाबत") },
+                        label = { Text(AppStrings.tr("तक्रारीचा विषय / शीर्षक *", "Complaint Subject / Title *", isEnglish)) },
+                        placeholder = { Text(AppStrings.tr("उदा. मुख्य रस्त्यावरील खड्डे दुरुस्तीबाबत", "Short summary of the issue", isEnglish)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp)
@@ -655,8 +670,8 @@ fun ComplaintFormScreen(
                     OutlinedTextField(
                         value = description,
                         onValueChange = { description = it },
-                        label = { Text("समस्येचे सविस्तर वर्णन *") },
-                        placeholder = { Text("आपल्या समस्येचे सविस्तर वर्णन मराठीत लिहा...") },
+                        label = { Text(AppStrings.tr("समस्येचे सविस्तर वर्णन *", "Detailed Description *", isEnglish)) },
+                        placeholder = { Text(AppStrings.tr("आपल्या समस्येचे सविस्तर वर्णन मराठीत लिहा...", "Describe your issue in detail...", isEnglish)) },
                         minLines = 3,
                         maxLines = 6,
                         modifier = Modifier.fillMaxWidth(),
@@ -664,7 +679,7 @@ fun ComplaintFormScreen(
                     )
 
                     // Photo Picker Box
-                    Text("समस्येचे छायाचित्र (ऐच्छिक)", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = InkSecondary)
+                    Text(AppStrings.tr("समस्येचे छायाचित्र (ऐच्छिक)", "Issue Photo Attachment (Optional)", isEnglish), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = InkSecondary)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -679,7 +694,8 @@ fun ComplaintFormScreen(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 DynamicBase64Image(
                                     base64Data = photoBase64,
-                                    contentDescription = "निवडलेला फोटो",
+                                    contentDescription = AppStrings.tr("निवडलेला फोटो", "Selected image", isEnglish),
+                                    isEnglish = isEnglish,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(170.dp)
@@ -690,7 +706,7 @@ fun ComplaintFormScreen(
                                 TextButton(onClick = { photoBase64 = "" }) {
                                     Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = RedUrgent, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("फोटो काढून टाका", color = RedUrgent, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                                    Text(AppStrings.tr("फोटो काढून टाका", "Remove Photo", isEnglish), color = RedUrgent, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
                                 }
                             }
                         } else {
@@ -705,8 +721,8 @@ fun ComplaintFormScreen(
                                     Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(22.dp))
                                 }
                                 Spacer(Modifier.height(6.dp))
-                                Text("येथे टॅप करून गॅलरीतून फोटो जोडा", color = SaffronPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                Text("PNG किंवा JPG फोटो थेट संलग्न होईल", color = InkMuted, fontSize = 11.5.sp)
+                                Text(AppStrings.tr("येथे टॅप करून गॅलरीतून फोटो जोडा", "Tap to attach a photo from gallery", isEnglish), color = SaffronPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(AppStrings.tr("PNG किंवा JPG फोटो थेट संलग्न होईल", "PNG or JPG image attaches directly", isEnglish), color = InkMuted, fontSize = 11.5.sp)
                             }
                         }
                     }
@@ -717,13 +733,13 @@ fun ComplaintFormScreen(
                     onClick = {
                         errorMsg = ""
                         when {
-                            selectedCategory.isBlank() -> errorMsg = "कृपया तक्रारीचा प्रवर्ग निवडा."
-                            citizenName.trim().isEmpty() -> errorMsg = "कृपया आपले पूर्ण नाव प्रविष्ट करा."
-                            citizenPhone.trim().length < 10 -> errorMsg = "कृपया वैध १० अंकी मोबाईल क्रमांक प्रविष्ट करा."
-                            selectedWard.isBlank() -> errorMsg = "कृपया गाव किंवा प्रभाग निवडा."
-                            address.trim().isEmpty() -> errorMsg = "कृपया समस्येचे अचूक ठिकाण प्रविष्ट करा."
-                            title.trim().isEmpty() -> errorMsg = "कृपया तक्रारीचा विषय प्रविष्ट करा."
-                            description.trim().isEmpty() -> errorMsg = "कृपया समस्येचे सविस्तर वर्णन प्रविष्ट करा."
+                            selectedCategory.isBlank() -> errorMsg = AppStrings.tr("कृपया तक्रारीचा प्रवर्ग निवडा.", "Please select a complaint category.", isEnglish)
+                            citizenName.trim().isEmpty() -> errorMsg = AppStrings.tr("कृपया आपले पूर्ण नाव प्रविष्ट करा.", "Please enter your full name.", isEnglish)
+                            citizenPhone.trim().length < 10 -> errorMsg = AppStrings.tr("कृपया वैध १० अंकी मोबाईल क्रमांक प्रविष्ट करा.", "Please enter a valid 10-digit mobile number.", isEnglish)
+                            selectedWard.isBlank() -> errorMsg = AppStrings.tr("कृपया गाव किंवा प्रभाग निवडा.", "Please select your village or ward.", isEnglish)
+                            address.trim().isEmpty() -> errorMsg = AppStrings.tr("कृपया समस्येचे अचूक ठिकाण प्रविष्ट करा.", "Please enter the exact location.", isEnglish)
+                            title.trim().isEmpty() -> errorMsg = AppStrings.tr("कृपया तक्रारीचा विषय प्रविष्ट करा.", "Please enter a subject title.", isEnglish)
+                            description.trim().isEmpty() -> errorMsg = AppStrings.tr("कृपया समस्येचे सविस्तर वर्णन प्रविष्ट करा.", "Please describe the issue.", isEnglish)
                             else -> {
                                 submitting = true
                                 scope.launch {
@@ -747,7 +763,7 @@ fun ComplaintFormScreen(
                                         description = ""
                                         photoBase64 = ""
                                     }.onFailure { err ->
-                                        errorMsg = err.localizedMessage ?: "तक्रार नोंदवताना अडचण आली."
+                                        errorMsg = err.localizedMessage ?: AppStrings.tr("तक्रार नोंदवताना अडचण आली.", "Failed to submit complaint.", isEnglish)
                                     }
                                 }
                             }
@@ -763,11 +779,11 @@ fun ComplaintFormScreen(
                     if (submitting) {
                         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
-                        Text("Firebase वर तक्रार नोंदवत आहे...", fontWeight = FontWeight.Bold)
+                        Text(AppStrings.tr("Firebase वर तक्रार नोंदवत आहे...", "Submitting to Firebase...", isEnglish), fontWeight = FontWeight.Bold)
                     } else {
                         Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("तक्रार सादर करा (Submit)", fontWeight = FontWeight.Bold, fontSize = 15.5.sp)
+                        Text(AppStrings.tr("तक्रार सादर करा (Submit)", "Submit Grievance", isEnglish), fontWeight = FontWeight.Bold, fontSize = 15.5.sp)
                     }
                 }
             }

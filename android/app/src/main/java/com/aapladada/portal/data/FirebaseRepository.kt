@@ -155,11 +155,11 @@ class FirebaseRepository(
 
     // ----------------- Authentication (Separated Citizen vs Admin) -----------------
 
-    suspend fun loginCitizen(identifier: String, password: String): Result<AppUser> {
+    suspend fun loginCitizen(identifier: String, password: String, isEnglish: Boolean = false): Result<AppUser> {
         val cleanId = identifier.trim()
         val cleanPwd = password.trim()
         if (cleanId.isEmpty() || cleanPwd.isEmpty()) {
-            return Result.failure(Exception("कृपया मोबाईल नंबर/नाव आणि पासवर्ड प्रविष्ट करा."))
+            return Result.failure(Exception(AppStrings.tr("कृपया मोबाईल नंबर/नाव आणि पासवर्ड प्रविष्ट करा.", "Please enter mobile number/name and password.", isEnglish)))
         }
         return try {
             val allDocs = db.collection("users").get().await()
@@ -171,14 +171,14 @@ class FirebaseRepository(
                         u.fullName.trim().equals(cleanId, ignoreCase = true) ||
                         (u.email.isNotEmpty() && u.email.equals(cleanId, ignoreCase = true))
                     )
-            } ?: return Result.failure(Exception("हा मोबाईल नंबर किंवा नाव नागरिक खात्यात नोंदणीकृत नाही."))
+            } ?: return Result.failure(Exception(AppStrings.tr("हा मोबाईल नंबर किंवा नाव नागरिक खात्यात नोंदणीकृत नाही.", "This mobile number or name is not registered.", isEnglish)))
 
             if (matched.passwordHash != hashPassword(cleanPwd)) {
-                return Result.failure(Exception("पासवर्ड चुकीचा आहे. कृपया पुन्हा तपासा."))
+                return Result.failure(Exception(AppStrings.tr("पासवर्ड चुकीचा आहे. कृपया पुन्हा तपासा.", "Incorrect password. Please try again.", isEnglish)))
             }
             Result.success(matched)
         } catch (e: Exception) {
-            Result.failure(Exception("नेटवर्क त्रुटी: ${e.localizedMessage ?: "लॉगिन होऊ शकले नाही"}"))
+            Result.failure(Exception(AppStrings.tr("नेटवर्क त्रुटी: ${e.localizedMessage ?: "लॉगिन होऊ शकले नाही"}", "Network error: ${e.localizedMessage ?: "Login failed"}", isEnglish)))
         }
     }
 
@@ -187,7 +187,8 @@ class FirebaseRepository(
         mobile: String,
         wardVillage: String,
         password: String,
-        email: String
+        email: String,
+        isEnglish: Boolean = false
     ): Result<AppUser> {
         val cleanName = fullName.trim()
         val cleanMobile = mobile.trim()
@@ -195,14 +196,14 @@ class FirebaseRepository(
         val cleanEmail = email.trim()
         val cleanWard = wardVillage.trim()
 
-        if (cleanName.isEmpty()) return Result.failure(Exception("कृपया पूर्ण नाव प्रविष्ट करा."))
-        if (cleanMobile.length < 10) return Result.failure(Exception("कृपया वैध १० अंकी मोबाईल क्रमांक प्रविष्ट करा."))
-        if (cleanPwd.length < 6) return Result.failure(Exception("पासवर्ड किमान ६ अक्षरांचा असणे आवश्यक आहे."))
+        if (cleanName.isEmpty()) return Result.failure(Exception(AppStrings.tr("कृपया पूर्ण नाव प्रविष्ट करा.", "Please enter your full name.", isEnglish)))
+        if (cleanMobile.length < 10) return Result.failure(Exception(AppStrings.tr("कृपया वैध १० अंकी मोबाईल क्रमांक प्रविष्ट करा.", "Please enter a valid 10-digit mobile number.", isEnglish)))
+        if (cleanPwd.length < 6) return Result.failure(Exception(AppStrings.tr("पासवर्ड किमान ६ अक्षरांचा असणे आवश्यक आहे.", "Password must be at least 6 characters long.", isEnglish)))
 
         return try {
             val existing = db.collection("users").document(cleanMobile).get().await()
             if (existing.exists()) {
-                return Result.failure(Exception("हा मोबाईल क्रमांक आधीच नोंदणीकृत आहे. कृपया थेट लॉगिन करा."))
+                return Result.failure(Exception(AppStrings.tr("हा मोबाईल क्रमांक आधीच नोंदणीकृत आहे. कृपया थेट लॉगिन करा.", "This mobile number is already registered. Please log in.", isEnglish)))
             }
             val now = nowFormatted()
             val pwdHash = hashPassword(cleanPwd)
@@ -232,15 +233,15 @@ class FirebaseRepository(
                 )
             )
         } catch (e: Exception) {
-            Result.failure(Exception("नोंदणी करताना अडचण: ${e.localizedMessage ?: "पुन्हा प्रयत्न करा"}"))
+            Result.failure(Exception(AppStrings.tr("नोंदणी करताना अडचण: ${e.localizedMessage ?: "पुन्हा प्रयत्न करा"}", "Registration failed: ${e.localizedMessage ?: "Please try again"}", isEnglish)))
         }
     }
 
-    suspend fun loginAdmin(username: String, password: String): Result<AppUser> {
+    suspend fun loginAdmin(username: String, password: String, isEnglish: Boolean = false): Result<AppUser> {
         val cleanUser = username.trim()
         val cleanPwd = password.trim()
         if (cleanUser.isEmpty() || cleanPwd.isEmpty()) {
-            return Result.failure(Exception("कृपया प्रशासक युझरनेम आणि पासवर्ड प्रविष्ट करा."))
+            return Result.failure(Exception(AppStrings.tr("कृपया प्रशासक युझरनेम आणि पासवर्ड प्रविष्ट करा.", "Please enter Admin username and password.", isEnglish)))
         }
         return try {
             val docs = db.collection("users").whereEqualTo("role", "admin").get().await()
@@ -249,14 +250,14 @@ class FirebaseRepository(
                 a.username.equals(cleanUser, ignoreCase = true) ||
                     a.mobile == cleanUser ||
                     (a.email.isNotEmpty() && a.email.equals(cleanUser, ignoreCase = true))
-            } ?: return Result.failure(Exception("अवैध प्रशासक युझरनेम किंवा अधिकार नाहीत."))
+            } ?: return Result.failure(Exception(AppStrings.tr("अवैध प्रशासक युझरनेम किंवा अधिकार नाहीत.", "Invalid Admin username or insufficient permissions.", isEnglish)))
 
             if (matched.passwordHash != hashPassword(cleanPwd)) {
-                return Result.failure(Exception("अवैध प्रशासक पासवर्ड."))
+                return Result.failure(Exception(AppStrings.tr("अवैध प्रशासक पासवर्ड.", "Invalid Admin password.", isEnglish)))
             }
             Result.success(matched)
         } catch (e: Exception) {
-            Result.failure(Exception("प्रशासक लॉगिन त्रुटी: ${e.localizedMessage ?: "नेटवर्क तपासा"}"))
+            Result.failure(Exception(AppStrings.tr("प्रशासक लॉगिन त्रुटी: ${e.localizedMessage ?: "नेटवर्क तपासा"}", "Admin login error: ${e.localizedMessage ?: "Check network"}", isEnglish)))
         }
     }
 
@@ -274,7 +275,8 @@ class FirebaseRepository(
         priority: String,
         userId: String?,
         photoBase64: String,
-        config: PortalConfig
+        config: PortalConfig,
+        isEnglish: Boolean = false
     ): Result<ComplaintItem> {
         return try {
             val year = SimpleDateFormat("yyyy", Locale.getDefault()).format(Date())
@@ -387,7 +389,7 @@ class FirebaseRepository(
             )
             Result.success(created)
         } catch (e: Exception) {
-            Result.failure(Exception("तक्रार जतन करताना त्रुटी: ${e.localizedMessage ?: "नेटवर्क तपासा"}"))
+            Result.failure(Exception(AppStrings.tr("तक्रार जतन करताना त्रुटी: ${e.localizedMessage ?: "नेटवर्क तपासा"}", "Error saving grievance: ${e.localizedMessage ?: "Check network"}", isEnglish)))
         }
     }
 
@@ -395,7 +397,8 @@ class FirebaseRepository(
         complaintId: String,
         status: String,
         adminRemarks: String,
-        assignedTo: String
+        assignedTo: String,
+        isEnglish: Boolean = false
     ): Result<Unit> {
         return try {
             val now = nowFormatted()
@@ -429,7 +432,7 @@ class FirebaseRepository(
             }
             Result.success(Unit)
         } catch (e: Exception) {
-            Result.failure(Exception("अपडेट करताना त्रुटी: ${e.localizedMessage}"))
+            Result.failure(Exception(AppStrings.tr("अपडेट करताना त्रुटी: ${e.localizedMessage}", "Update failed: ${e.localizedMessage}", isEnglish)))
         }
     }
 
@@ -626,10 +629,10 @@ class FirebaseRepository(
         }
     }
 
-    suspend fun resendEmailViaBackend(backendBaseUrl: String, complaintId: String): Result<String> {
+    suspend fun resendEmailViaBackend(backendBaseUrl: String, complaintId: String, isEnglish: Boolean = false): Result<String> {
         val cleanUrl = backendBaseUrl.trim().trimEnd('/')
         if (cleanUrl.isBlank()) {
-            return Result.failure(Exception("प्रशासकीय सेटिंग्जमध्ये Backend URL कॉन्फिगर केलेली नाही."))
+            return Result.failure(Exception(AppStrings.tr("प्रशासकीय सेटिंग्जमध्ये Backend URL कॉन्फिगर केलेली नाही.", "Backend URL is not configured in Admin Settings.", isEnglish)))
         }
         return withContext(Dispatchers.IO) {
             try {
@@ -643,12 +646,12 @@ class FirebaseRepository(
                 val code = conn.responseCode
                 conn.disconnect()
                 if (code in 200..299) {
-                    Result.success("ईमेल सर्व्हरद्वारे यशस्वीरीत्या पाठवला गेला.")
+                    Result.success(AppStrings.tr("ईमेल सर्व्हरद्वारे यशस्वीरीत्या पाठवला गेला.", "Email dispatched via backend server.", isEnglish))
                 } else {
-                    Result.failure(Exception("सर्व्हर प्रतिसाद: HTTP $code"))
+                    Result.failure(Exception(AppStrings.tr("सर्व्हर प्रतिसाद: HTTP $code", "Server returned: HTTP $code", isEnglish)))
                 }
             } catch (e: Exception) {
-                Result.failure(Exception("सर्व्हर संपर्क त्रुटी: ${e.localizedMessage}"))
+                Result.failure(Exception(AppStrings.tr("सर्व्हर संपर्क त्रुटी: ${e.localizedMessage}", "Server connection error: ${e.localizedMessage}", isEnglish)))
             }
         }
     }

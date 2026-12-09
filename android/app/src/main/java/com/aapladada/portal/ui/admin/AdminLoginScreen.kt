@@ -41,6 +41,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +58,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aapladada.portal.data.AppStrings
+import com.aapladada.portal.ui.components.LanguageToggleCornerPill
 import com.aapladada.portal.ui.theme.GoldAccent
 import com.aapladada.portal.ui.theme.InkMuted
 import com.aapladada.portal.ui.theme.NavyCard
@@ -70,6 +73,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun AdminLoginScreen(viewModel: PortalViewModel) {
     val scope = rememberCoroutineScope()
+    val isEnglish by viewModel.isEnglish.collectAsState()
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -93,9 +97,10 @@ fun AdminLoginScreen(viewModel: PortalViewModel) {
                 .padding(20.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Top Back Navigation to Citizen Portal
+            // Top Back Navigation + Corner Language Switcher
             Row(
                 modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(
@@ -109,12 +114,18 @@ fun AdminLoginScreen(viewModel: PortalViewModel) {
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        "नागरिक पोर्टलवर परत जा",
+                        AppStrings.tr("नागरिक पोर्टलवर परत जा", "Back to Citizen Portal", isEnglish),
                         color = Color(0xFFCBD5E1),
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
                 }
+
+                LanguageToggleCornerPill(
+                    isEnglish = isEnglish,
+                    onToggle = { viewModel.toggleLanguage() },
+                    darkMode = true
+                )
             }
 
             // Center Dedicated Admin Card
@@ -150,7 +161,7 @@ fun AdminLoginScreen(viewModel: PortalViewModel) {
                             .padding(horizontal = 12.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = "केवळ अधिकृत कार्यालयासाठी • स्वतंत्र प्रशासकीय कक्ष",
+                            text = AppStrings.tr("केवळ अधिकृत कार्यालयासाठी • स्वतंत्र प्रशासकीय कक्ष", "Authorized Office Only • Separated Admin Portal", isEnglish),
                             color = GoldAccent,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -160,13 +171,13 @@ fun AdminLoginScreen(viewModel: PortalViewModel) {
                     Spacer(Modifier.height(10.dp))
 
                     Text(
-                        text = "प्रशासकीय नियंत्रण कक्ष लॉगिन",
+                        text = AppStrings.tr("प्रशासकीय नियंत्रण कक्ष लॉगिन", "Admin Control Portal Login", isEnglish),
                         style = MaterialTheme.typography.titleLarge,
                         color = Color.White,
                         fontWeight = FontWeight.Black
                     )
                     Text(
-                        text = "कार्ये व्यवस्थापन, तक्रार निवारण व डेटाबेस नियंत्रण",
+                        text = AppStrings.tr("कार्ये व्यवस्थापन, तक्रार निवारण व डेटाबेस नियंत्रण", "Tasks Hub, Grievance Resolution & Database Control", isEnglish),
                         fontSize = 12.5.sp,
                         color = Color(0xFF94A3B8)
                     )
@@ -192,7 +203,7 @@ fun AdminLoginScreen(viewModel: PortalViewModel) {
                     OutlinedTextField(
                         value = username,
                         onValueChange = { username = it },
-                        label = { Text("प्रशासक युझरनेम (Username)", color = Color(0xFFCBD5E1)) },
+                        label = { Text(AppStrings.tr("प्रशासक युझरनेम (Username)", "Admin Username", isEnglish), color = Color(0xFFCBD5E1)) },
                         placeholder = { Text("admin", color = InkMuted) },
                         leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null, tint = GoldAccent) },
                         singleLine = true,
@@ -212,7 +223,7 @@ fun AdminLoginScreen(viewModel: PortalViewModel) {
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("प्रशासक पासवर्ड", color = Color(0xFFCBD5E1)) },
+                        label = { Text(AppStrings.tr("प्रशासक पासवर्ड", "Admin Password", isEnglish), color = Color(0xFFCBD5E1)) },
                         leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = GoldAccent) },
                         singleLine = true,
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -247,7 +258,7 @@ fun AdminLoginScreen(viewModel: PortalViewModel) {
                                 val res = viewModel.loginAdmin(username, password)
                                 loading = false
                                 res.onFailure {
-                                    errorMsg = it.localizedMessage ?: "अवैध प्रशासक युझरनेम किंवा पासवर्ड."
+                                    errorMsg = it.localizedMessage ?: AppStrings.tr("अवैध प्रशासक युझरनेम किंवा पासवर्ड.", "Invalid Admin username or password.", isEnglish)
                                 }
                             }
                         },
@@ -264,7 +275,7 @@ fun AdminLoginScreen(viewModel: PortalViewModel) {
                         if (loading) {
                             CircularProgressIndicator(color = NavyExecutive, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                         } else {
-                            Text("प्रशासकीय कक्षात प्रवेश करा", fontWeight = FontWeight.Black, fontSize = 15.sp)
+                            Text(AppStrings.tr("प्रशासकीय कक्षात प्रवेश करा", "Sign In to Admin Portal", isEnglish), fontWeight = FontWeight.Black, fontSize = 15.sp)
                         }
                     }
                 }

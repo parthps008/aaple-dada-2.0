@@ -83,12 +83,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aapladada.portal.data.AdminTab
 import com.aapladada.portal.data.AdminTaskItem
+import com.aapladada.portal.data.AppStrings
 import com.aapladada.portal.data.ComplaintItem
 import com.aapladada.portal.ui.components.CompactBottomBar
 import com.aapladada.portal.ui.components.CompactNavTab
 import com.aapladada.portal.ui.components.DynamicBase64Image
 import com.aapladada.portal.ui.components.EmptyStateCard
 import com.aapladada.portal.ui.components.FullscreenPhotoDialog
+import com.aapladada.portal.ui.components.LanguageToggleCornerPill
 import com.aapladada.portal.ui.components.PriorityBadge
 import com.aapladada.portal.ui.components.StatusBadge
 import com.aapladada.portal.ui.components.dialPhoneNumber
@@ -121,6 +123,7 @@ import com.aapladada.portal.viewmodel.PortalViewModel
 fun AdminPortalScreen(viewModel: PortalViewModel) {
     val activeTab by viewModel.adminTab.collectAsState()
     val adminUser by viewModel.adminUser.collectAsState()
+    val isEnglish by viewModel.isEnglish.collectAsState()
 
     Scaffold(
         containerColor = WarmSurfaceBg,
@@ -135,67 +138,75 @@ fun AdminPortalScreen(viewModel: PortalViewModel) {
                     modifier = Modifier
                         .statusBarsPadding()
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                         Box(
                             modifier = Modifier
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(11.dp))
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(10.dp))
                                 .background(GoldAccent.copy(alpha = 0.16f))
-                                .border(1.dp, GoldAccent.copy(alpha = 0.5f), RoundedCornerShape(11.dp)),
+                                .border(1.dp, GoldAccent.copy(alpha = 0.5f), RoundedCornerShape(10.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.Shield, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(21.dp))
+                            Icon(Icons.Rounded.Shield, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(19.dp))
                         }
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(8.dp))
                         Column {
                             Text(
-                                text = "प्रशासकीय नियंत्रण कक्ष",
+                                text = AppStrings.tr("प्रशासकीय नियंत्रण कक्ष", "Admin Control Room", isEnglish),
                                 color = Color.White,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Black,
-                                maxLines = 1
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = adminUser?.fullName ?: "कार्यालय प्रमुख",
+                                text = AppStrings.workTextLabel(adminUser?.fullName ?: AppStrings.tr("कार्यालय प्रमुख", "Office Admin", isEnglish), isEnglish),
                                 color = GoldAccent,
-                                fontSize = 11.5.sp,
+                                fontSize = 11.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(9.dp))
                                 .background(Color.White.copy(alpha = 0.1f))
                                 .clickable { viewModel.returnToCitizenPortal() }
-                                .padding(horizontal = 10.dp, vertical = 7.dp)
+                                .padding(horizontal = 8.dp, vertical = 6.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Home, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("पोर्टल", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                Icon(Icons.Rounded.Home, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(3.dp))
+                                Text(AppStrings.tr("पोर्टल", "Home", isEnglish), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
+
+                        // Corner Language Switcher inside Admin Portal
+                        LanguageToggleCornerPill(
+                            isEnglish = isEnglish,
+                            onToggle = { viewModel.toggleLanguage() },
+                            darkMode = true
+                        )
 
                         IconButton(
                             onClick = { viewModel.logoutAdmin() },
                             modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(RedUrgent.copy(alpha = 0.2f))
+                                .size(32.dp)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(RedUrgent.copy(alpha = 0.22f))
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Rounded.Logout,
-                                contentDescription = "प्रशासक लॉगआउट",
+                                contentDescription = AppStrings.tr("प्रशासक लॉगआउट", "Admin Logout", isEnglish),
                                 tint = Color(0xFFFCA5A5),
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
@@ -205,10 +216,10 @@ fun AdminPortalScreen(viewModel: PortalViewModel) {
         bottomBar = {
             CompactBottomBar(
                 items = listOf(
-                    CompactNavTab(AdminTab.DASHBOARD_TASKS, "कार्ये & कक्ष", Icons.AutoMirrored.Rounded.Assignment),
-                    CompactNavTab(AdminTab.COMPLAINTS, "तक्रारी", Icons.Rounded.Inbox),
-                    CompactNavTab(AdminTab.WORKS_CMS, "विकासकामे", Icons.Rounded.WorkspacePremium),
-                    CompactNavTab(AdminTab.MASTER_SETTINGS, "डेटा & सेटिंग्ज", Icons.Rounded.Settings)
+                    CompactNavTab(AdminTab.DASHBOARD_TASKS, AppStrings.tr("कार्ये & कक्ष", "Tasks Hub", isEnglish), Icons.AutoMirrored.Rounded.Assignment),
+                    CompactNavTab(AdminTab.COMPLAINTS, AppStrings.tr("तक्रारी", "Grievances", isEnglish), Icons.Rounded.Inbox),
+                    CompactNavTab(AdminTab.WORKS_CMS, AppStrings.tr("विकासकामे", "Works", isEnglish), Icons.Rounded.WorkspacePremium),
+                    CompactNavTab(AdminTab.MASTER_SETTINGS, AppStrings.tr("डेटा & सेटिंग्ज", "Settings", isEnglish), Icons.Rounded.Settings)
                 ),
                 selectedKey = activeTab,
                 onSelect = { viewModel.selectAdminTab(it) },
@@ -244,6 +255,7 @@ fun AdminDashboardTasksTab(viewModel: PortalViewModel) {
     val tasks by viewModel.adminTasks.collectAsState()
     val wards by viewModel.wards.collectAsState()
     val works by viewModel.works.collectAsState()
+    val isEnglish by viewModel.isEnglish.collectAsState()
 
     var taskFilter by remember { mutableStateOf("सर्व") }
     var editingTask by remember { mutableStateOf<AdminTaskItem?>(null) }
@@ -281,11 +293,11 @@ fun AdminDashboardTasksTab(viewModel: PortalViewModel) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("प्रशासकीय कार्यप्रगती व आढावा", color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
-                                Text("Firebase Live Synchronization सक्रिय", color = EmeraldSuccess, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                Text(AppStrings.tr("प्रशासकीय कार्यप्रगती व आढावा", "Admin Operations & Progress", isEnglish), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                                Text(AppStrings.tr("Firebase Live Synchronization सक्रिय", "Firebase Live Sync Active", isEnglish), color = EmeraldSuccess, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                             }
                             Text(
-                                "${resolutionRate.toInt()}% पूर्ण",
+                                "${resolutionRate.toInt()}% ${AppStrings.tr("पूर्ण", "Done", isEnglish)}",
                                 color = GoldAccent,
                                 fontWeight = FontWeight.Black,
                                 fontSize = 18.sp
@@ -303,21 +315,21 @@ fun AdminDashboardTasksTab(viewModel: PortalViewModel) {
                         )
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AdminStatTile("एकूण तक्रारी", "$totalComplaints", Color.White, Modifier.weight(1f))
-                            AdminStatTile("प्रलंबित", "$pendingComplaints", GoldAccent, Modifier.weight(1f))
-                            AdminStatTile("सुरू", "$inProgressComplaints", Color(0xFF60A5FA), Modifier.weight(1f))
-                            AdminStatTile("निकाली", "$resolvedComplaints", Color(0xFF34D399), Modifier.weight(1f))
+                            AdminStatTile(AppStrings.tr("एकूण तक्रारी", "Total", isEnglish), "$totalComplaints", Color.White, Modifier.weight(1f))
+                            AdminStatTile(AppStrings.tr("प्रलंबित", "Pending", isEnglish), "$pendingComplaints", GoldAccent, Modifier.weight(1f))
+                            AdminStatTile(AppStrings.tr("सुरू", "Active", isEnglish), "$inProgressComplaints", Color(0xFF60A5FA), Modifier.weight(1f))
+                            AdminStatTile(AppStrings.tr("निकाली", "Resolved", isEnglish), "$resolvedComplaints", Color(0xFF34D399), Modifier.weight(1f))
                         }
 
                         // Quick Jump Shortcuts for Admin Aspects
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             QuickAdminJump(
-                                label = "तक्रारी पहा ($pendingComplaints नवीन)",
+                                label = AppStrings.tr("तक्रारी पहा ($pendingComplaints नवीन)", "View Issues ($pendingComplaints new)", isEnglish),
                                 onClick = { viewModel.selectAdminTab(AdminTab.COMPLAINTS) },
                                 modifier = Modifier.weight(1f)
                             )
                             QuickAdminJump(
-                                label = "विकासकामे (${works.size})",
+                                label = AppStrings.tr("विकासकामे (${works.size})", "Works (${works.size})", isEnglish),
                                 onClick = { viewModel.selectAdminTab(AdminTab.WORKS_CMS) },
                                 modifier = Modifier.weight(1f)
                             )
@@ -334,8 +346,8 @@ fun AdminDashboardTasksTab(viewModel: PortalViewModel) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("प्रशासकीय कार्ये व जबाबदाऱ्या (${tasks.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-                        Text("कार्यालयीन टीम व प्रभाग प्रमुखांची सर्व कामे", fontSize = 12.sp, color = InkMuted)
+                        Text(AppStrings.tr("प्रशासकीय कार्ये व जबाबदाऱ्या (${tasks.size})", "Admin Tasks & Assignments (${tasks.size})", isEnglish), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                        Text(AppStrings.tr("कार्यालयीन टीम व प्रभाग प्रमुखांची सर्व कामे", "Office team & ward coordinator duties", isEnglish), fontSize = 12.sp, color = InkMuted)
                     }
                     Button(
                         onClick = { creatingNewTask = true },
@@ -345,7 +357,7 @@ fun AdminDashboardTasksTab(viewModel: PortalViewModel) {
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("नवीन कार्य", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(AppStrings.tr("नवीन कार्य", "New Task", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -359,6 +371,7 @@ fun AdminDashboardTasksTab(viewModel: PortalViewModel) {
                 ) {
                     listOf("सर्व", "प्रलंबित", "सुरू आहे", "पूर्ण").forEach { st ->
                         val isSel = taskFilter == st
+                        val label = if (st == "सर्व") AppStrings.tr("सर्व", "All", isEnglish) else AppStrings.statusLabel(st, isEnglish)
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
@@ -368,7 +381,7 @@ fun AdminDashboardTasksTab(viewModel: PortalViewModel) {
                                 .padding(horizontal = 14.dp, vertical = 8.dp)
                         ) {
                             Text(
-                                text = st,
+                                text = label,
                                 color = if (isSel) GoldAccent else InkSecondary,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.5.sp
@@ -382,14 +395,15 @@ fun AdminDashboardTasksTab(viewModel: PortalViewModel) {
                 item {
                     EmptyStateCard(
                         icon = Icons.Rounded.AssignmentTurnedIn,
-                        title = "कोणतेही प्रलंबित कार्य नाही",
-                        subtitle = "'नवीन कार्य' बटनावर क्लिक करून काम नेमू शकता किंवा तक्रारी मधून कार्य तयार करू शकता."
+                        title = AppStrings.tr("कोणतेही प्रलंबित कार्य नाही", "No Admin Tasks Found", isEnglish),
+                        subtitle = AppStrings.tr("'नवीन कार्य' बटनावर क्लिक करून काम नेमू शकता किंवा तक्रारी मधून कार्य तयार करू शकता.", "Tap 'New Task' to create a task or assign directly from grievances.", isEnglish)
                     )
                 }
             } else {
                 items(filteredTasks, key = { it.id }) { task ->
                     AdminTaskCard(
                         task = task,
+                        isEnglish = isEnglish,
                         onEdit = { editingTask = task },
                         onToggleStatus = { nextStatus -> viewModel.updateTaskStatus(task.id, nextStatus) },
                         onDelete = { viewModel.deleteAdminTask(task.id) },
@@ -400,7 +414,7 @@ fun AdminDashboardTasksTab(viewModel: PortalViewModel) {
                 }
             }
 
-            item { Spacer(Modifier.height(74.dp)) }
+            item { Spacer(Modifier.height(64.dp)) }
         }
 
         FloatingActionButton(
@@ -411,7 +425,7 @@ fun AdminDashboardTasksTab(viewModel: PortalViewModel) {
                 .align(Alignment.BottomEnd)
                 .padding(16.dp)
         ) {
-            Icon(Icons.Rounded.AddTask, contentDescription = "नवीन कार्य जोडा")
+            Icon(Icons.Rounded.AddTask, contentDescription = AppStrings.tr("नवीन कार्य जोडा", "Add new task", isEnglish))
         }
     }
 
@@ -419,6 +433,7 @@ fun AdminDashboardTasksTab(viewModel: PortalViewModel) {
         AdminTaskFormDialog(
             initialTask = editingTask,
             wards = wards.map { it.name },
+            isEnglish = isEnglish,
             onDismiss = {
                 creatingNewTask = false
                 editingTask = null
@@ -467,6 +482,7 @@ private fun QuickAdminJump(label: String, onClick: () -> Unit, modifier: Modifie
 @Composable
 private fun AdminTaskCard(
     task: AdminTaskItem,
+    isEnglish: Boolean,
     onEdit: () -> Unit,
     onToggleStatus: (String) -> Unit,
     onDelete: () -> Unit,
@@ -506,7 +522,7 @@ private fun AdminTaskCard(
                             .background(Color(0xFFE2E8F0))
                             .padding(horizontal = 7.dp, vertical = 2.dp)
                     )
-                    PriorityBadge(task.priority)
+                    PriorityBadge(task.priority, isEnglish = isEnglish)
                 }
 
                 Box(
@@ -522,7 +538,7 @@ private fun AdminTaskCard(
                         .padding(horizontal = 10.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        text = task.status,
+                        text = AppStrings.statusLabel(task.status, isEnglish),
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = when (task.status) {
@@ -551,20 +567,20 @@ private fun AdminTaskCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Person, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(5.dp))
-                        Text("जबाबदारी: ${task.assignedWorker}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("${AppStrings.tr("जबाबदारी", "Assigned", isEnglish)}: ${AppStrings.workTextLabel(task.assignedWorker, isEnglish)}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 if (task.wardVillage.isNotBlank()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = InkMuted, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(5.dp))
-                        Text(task.wardVillage, fontSize = 12.sp, color = InkMuted)
+                        Text(AppStrings.wardLabel(task.wardVillage, isEnglish), fontSize = 12.sp, color = InkMuted)
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = InkMuted, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(5.dp))
-                    Text("अंतिम मुदत: ${task.dueDate}", fontSize = 11.5.sp, color = InkMuted)
+                    Text("${AppStrings.tr("अंतिम मुदत", "Due", isEnglish)}: ${task.dueDate}", fontSize = 11.5.sp, color = InkMuted)
                     if (task.linkedComplaintId.isNotBlank()) {
                         Spacer(Modifier.width(8.dp))
                         Text(
@@ -585,10 +601,10 @@ private fun AdminTaskCard(
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Rounded.Edit, contentDescription = "संपादित करा", tint = InkSecondary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Edit, contentDescription = AppStrings.tr("संपादित करा", "Edit", isEnglish), tint = InkSecondary, modifier = Modifier.size(18.dp))
                     }
                     IconButton(onClick = { confirmDelete = true }, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "हटवा", tint = RedUrgent, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = AppStrings.tr("हटवा", "Delete", isEnglish), tint = RedUrgent, modifier = Modifier.size(18.dp))
                     }
                 }
 
@@ -604,11 +620,7 @@ private fun AdminTaskCard(
                     Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(5.dp))
                     Text(
-                        text = when (task.status) {
-                            "प्रलंबित" -> "सुरू करा"
-                            "सुरू आहे" -> "पूर्ण करा"
-                            else -> "पुन्हा सुरू"
-                        },
+                        text = AppStrings.taskActionLabel(task.status, isEnglish),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -621,16 +633,16 @@ private fun AdminTaskCard(
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             containerColor = Color.White,
-            title = { Text("कार्य काढून टाकायचे का?") },
-            text = { Text("'${task.title}' कायमचे काढून टाकले जाईल.") },
+            title = { Text(AppStrings.tr("कार्य काढून टाकायचे का?", "Delete Admin Task?", isEnglish)) },
+            text = { Text(AppStrings.tr("'${task.title}' कायमचे काढून टाकले जाईल.", "'${task.title}' will be permanently removed.", isEnglish)) },
             confirmButton = {
                 Button(
                     onClick = { confirmDelete = false; onDelete() },
                     colors = ButtonDefaults.buttonColors(containerColor = RedUrgent)
-                ) { Text("हो, काढा") }
+                ) { Text(AppStrings.tr("हो, काढा", "Delete", isEnglish)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text("रद्द करा") }
+                TextButton(onClick = { confirmDelete = false }) { Text(AppStrings.tr("रद्द करा", "Cancel", isEnglish)) }
             }
         )
     }
@@ -640,6 +652,7 @@ private fun AdminTaskCard(
 private fun AdminTaskFormDialog(
     initialTask: AdminTaskItem?,
     wards: List<String>,
+    isEnglish: Boolean,
     onDismiss: () -> Unit,
     onSave: (AdminTaskItem) -> Unit
 ) {
@@ -657,7 +670,7 @@ private fun AdminTaskFormDialog(
         containerColor = Color.White,
         title = {
             Text(
-                if (initialTask == null) "नवीन प्रशासकीय कार्य जोडा" else "कार्य अद्ययावत करा",
+                if (initialTask == null) AppStrings.tr("नवीन प्रशासकीय कार्य जोडा", "Add Admin Task", isEnglish) else AppStrings.tr("कार्य अद्ययावत करा", "Update Task", isEnglish),
                 fontWeight = FontWeight.Black,
                 fontSize = 17.sp
             )
@@ -670,29 +683,29 @@ private fun AdminTaskFormDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("कार्याचा विषय *") },
+                    label = { Text(AppStrings.tr("कार्याचा विषय *", "Task Title *", isEnglish)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = desc,
                     onValueChange = { desc = it },
-                    label = { Text("तपशील") },
+                    label = { Text(AppStrings.tr("तपशील", "Description", isEnglish)) },
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = worker,
                     onValueChange = { worker = it },
-                    label = { Text("जबाबदार अधिकारी / कार्यकर्ता") },
+                    label = { Text(AppStrings.tr("जबाबदार अधिकारी / कार्यकर्ता", "Assigned Worker / Lead", isEnglish)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Box(modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(
-                        value = ward,
+                        value = AppStrings.wardLabel(ward, isEnglish),
                         onValueChange = { ward = it },
-                        label = { Text("प्रभाग / गाव") },
+                        label = { Text(AppStrings.tr("प्रभाग / गाव", "Ward / Village", isEnglish)) },
                         trailingIcon = {
                             IconButton(onClick = { wardExpanded = true }) {
                                 Icon(Icons.Rounded.CheckCircle, contentDescription = null)
@@ -702,14 +715,14 @@ private fun AdminTaskFormDialog(
                     )
                     DropdownMenu(expanded = wardExpanded, onDismissRequest = { wardExpanded = false }) {
                         wards.forEach { w ->
-                            DropdownMenuItem(text = { Text(w, fontSize = 12.5.sp) }, onClick = { ward = w; wardExpanded = false })
+                            DropdownMenuItem(text = { Text(AppStrings.wardLabel(w, isEnglish), fontSize = 12.5.sp) }, onClick = { ward = w; wardExpanded = false })
                         }
                     }
                 }
                 OutlinedTextField(
                     value = dueDate,
                     onValueChange = { dueDate = it },
-                    label = { Text("मुदत तारीख (YYYY-MM-DD)") },
+                    label = { Text(AppStrings.tr("मुदत तारीख (YYYY-MM-DD)", "Due Date (YYYY-MM-DD)", isEnglish)) },
                     placeholder = { Text("2026-12-15") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -725,7 +738,7 @@ private fun AdminTaskFormDialog(
                                 .padding(vertical = 8.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(st, color = if (status == st) GoldAccent else InkSecondary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            Text(AppStrings.statusLabel(st, isEnglish), color = if (status == st) GoldAccent else InkSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -753,11 +766,11 @@ private fun AdminTaskFormDialog(
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = SaffronPrimary)
             ) {
-                Text("जतन करा", fontWeight = FontWeight.Bold)
+                Text(AppStrings.tr("जतन करा", "Save", isEnglish), fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("रद्द करा") }
+            TextButton(onClick = onDismiss) { Text(AppStrings.tr("रद्द करा", "Cancel", isEnglish)) }
         }
     )
 }
@@ -771,6 +784,7 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
     val complaints by viewModel.complaints.collectAsState()
     val categories by viewModel.categories.collectAsState()
     val templates by viewModel.remarkTemplates.collectAsState()
+    val isEnglish by viewModel.isEnglish.collectAsState()
 
     var searchQuery by remember { mutableStateOf("") }
     var statusFilter by remember { mutableStateOf("सर्व") }
@@ -809,12 +823,12 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
                     .border(1.dp, SoftBorder, RoundedCornerShape(18.dp))
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("नागरी तक्रार निवारण कक्ष (${filtered.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                    Text(AppStrings.tr("नागरी तक्रार निवारण कक्ष (${filtered.size})", "Citizen Grievances Queue (${filtered.size})", isEnglish), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
 
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("तक्रार क्र., नाव, फोन किंवा विषय शोधा...") },
+                        placeholder = { Text(AppStrings.tr("तक्रार क्र., नाव, फोन किंवा विषय शोधा...", "Search token, name, mobile, or subject...", isEnglish)) },
                         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
@@ -834,6 +848,7 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
                     ) {
                         listOf("सर्व", "प्रलंबित", "तपासणी सुरू", "कार्य प्रगतीपथावर", "निकाली काढली").forEach { st ->
                             val isSel = statusFilter == st
+                            val label = if (st == "सर्व") AppStrings.tr("सर्व", "All", isEnglish) else AppStrings.statusLabel(st, isEnglish)
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
@@ -841,7 +856,7 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
                                     .clickable { statusFilter = st }
                                     .padding(horizontal = 11.dp, vertical = 7.dp)
                             ) {
-                                Text(st, color = if (isSel) Color.White else InkSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text(label, color = if (isSel) Color.White else InkSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -852,6 +867,7 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
                     ) {
                         (listOf("सर्व") + categories.map { it.name }).forEach { cat ->
                             val isSel = categoryFilter == cat
+                            val catLabel = if (cat == "सर्व") AppStrings.tr("सर्व", "All Categories", isEnglish) else AppStrings.categoryLabel(cat, isEnglish)
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
@@ -860,7 +876,7 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
                                     .clickable { categoryFilter = cat }
                                     .padding(horizontal = 10.dp, vertical = 6.dp)
                             ) {
-                                Text(cat, color = if (isSel) GoldAccent else InkMuted, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                                Text(catLabel, color = if (isSel) GoldAccent else InkMuted, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -872,14 +888,15 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
             item {
                 EmptyStateCard(
                     icon = Icons.Rounded.Inbox,
-                    title = "कोणतीही तक्रार सापडली नाही",
-                    subtitle = "निवडलेले फिल्टर तपासा."
+                    title = AppStrings.tr("कोणतीही तक्रार सापडली नाही", "No Complaints Found", isEnglish),
+                    subtitle = AppStrings.tr("निवडलेले फिल्टर तपासा.", "Check your search or status filter.", isEnglish)
                 )
             }
         } else {
             items(filtered, key = { it.id }) { comp ->
                 AdminComplaintCard(
                     complaint = comp,
+                    isEnglish = isEnglish,
                     onCall = { dialPhoneNumber(context, comp.citizenPhone) },
                     onViewPhoto = { previewPhoto = comp.photoBase64 to "#${comp.id} - ${comp.title}" },
                     onCreateTask = {
@@ -901,7 +918,7 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
             }
         }
 
-        item { Spacer(Modifier.height(14.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 
     // Status Update Bottom Sheet
@@ -936,10 +953,10 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
                     .navigationBarsPadding(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("#${comp.id} • तक्रार स्थिती अद्ययावत करा", fontWeight = FontWeight.Black, fontSize = 16.sp)
+                Text("#${comp.id} • ${AppStrings.tr("तक्रार स्थिती अद्ययावत करा", "Update Grievance Status", isEnglish)}", fontWeight = FontWeight.Black, fontSize = 16.sp)
                 Text(comp.title, color = InkSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
 
-                Text("सद्यस्थिती निवडा *", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(AppStrings.tr("सद्यस्थिती निवडा *", "Select Status *", isEnglish), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("निकाली काढली", "कार्य प्रगतीपथावर", "तपासणी सुरू", "प्रलंबित").chunked(2).forEach { pair ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -954,7 +971,7 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
                                         .padding(vertical = 10.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(st, color = if (sel) Color.White else InkPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                                    Text(AppStrings.statusLabel(st, isEnglish), color = if (sel) Color.White else InkPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -964,7 +981,7 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
                 OutlinedTextField(
                     value = assignedTo,
                     onValueChange = { assignedTo = it },
-                    label = { Text("नियुक्त अधिकारी / प्रभाग प्रमुख") },
+                    label = { Text(AppStrings.tr("नियुक्त अधिकारी / प्रभाग प्रमुख", "Assigned Officer / Ward Lead", isEnglish)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -973,14 +990,14 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
                 OutlinedTextField(
                     value = remarks,
                     onValueChange = { remarks = it },
-                    label = { Text("कार्यालयीन निवारण शेरा (नागरिकाला दिसणारा अहवाल) *") },
+                    label = { Text(AppStrings.tr("कार्यालयीन निवारण शेरा (नागरिकाला दिसणारा अहवाल) *", "Official Resolution Note (Visible to Citizen) *", isEnglish)) },
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 )
 
                 if (templates.isNotEmpty()) {
-                    Text("Firebase मधील तयार शेरे (निवडण्यासाठी टॅप करा):", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InkMuted)
+                    Text(AppStrings.tr("Firebase मधील तयार शेरे (निवडण्यासाठी टॅप करा):", "Quick Templates from Firebase (Tap to apply):", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InkMuted)
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         templates.forEach { tpl ->
                             Box(
@@ -991,7 +1008,7 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
                                     .clickable { remarks = tpl.text }
                                     .padding(10.dp)
                             ) {
-                                Text("• ${tpl.text}", fontSize = 12.sp, color = InkPrimary)
+                                Text("• ${AppStrings.workTextLabel(tpl.text, isEnglish)}", fontSize = 12.sp, color = InkPrimary)
                             }
                         }
                     }
@@ -1014,7 +1031,7 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = EmeraldSuccess)
                 ) {
-                    Text(if (saving) "जतन करत आहे..." else "स्थिती अद्ययावत करा व जतन करा", fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
+                    Text(if (saving) AppStrings.tr("जतन करत आहे...", "Saving...", isEnglish) else AppStrings.tr("स्थिती अद्ययावत करा व जतन करा", "Update & Save Status", isEnglish), fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
                 }
             }
         }
@@ -1028,6 +1045,7 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
 @Composable
 private fun AdminComplaintCard(
     complaint: ComplaintItem,
+    isEnglish: Boolean,
     onCall: () -> Unit,
     onViewPhoto: () -> Unit,
     onCreateTask: () -> Unit,
@@ -1059,9 +1077,9 @@ private fun AdminComplaintCard(
                             .background(Color(0xFFF1F5F9))
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     )
-                    PriorityBadge(complaint.priority)
+                    PriorityBadge(complaint.priority, isEnglish = isEnglish)
                 }
-                StatusBadge(complaint.status)
+                StatusBadge(complaint.status, isEnglish = isEnglish)
             }
 
             Text(complaint.title, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = InkPrimary)
@@ -1079,7 +1097,7 @@ private fun AdminComplaintCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("तक्रारदार: ${complaint.citizenName}", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                    Text("${AppStrings.tr("तक्रारदार", "Citizen", isEnglish)}: ${complaint.citizenName}", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
@@ -1093,8 +1111,8 @@ private fun AdminComplaintCard(
                         Text(complaint.citizenPhone, color = SaffronPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
                 }
-                Text("परिसर: ${complaint.wardVillage} (${complaint.address})", fontSize = 12.sp, color = InkSecondary)
-                Text("प्रवर्ग: ${complaint.category} • ${complaint.createdAt}", fontSize = 11.5.sp, color = InkMuted)
+                Text("${AppStrings.tr("परिसर", "Area", isEnglish)}: ${AppStrings.wardLabel(complaint.wardVillage, isEnglish)} (${complaint.address})", fontSize = 12.sp, color = InkSecondary)
+                Text("${AppStrings.tr("प्रवर्ग", "Category", isEnglish)}: ${AppStrings.categoryLabel(complaint.category, isEnglish)} • ${complaint.createdAt}", fontSize = 11.5.sp, color = InkMuted)
             }
 
             Text(
@@ -1106,7 +1124,8 @@ private fun AdminComplaintCard(
             if (complaint.photoBase64.isNotBlank()) {
                 DynamicBase64Image(
                     base64Data = complaint.photoBase64,
-                    contentDescription = "तक्रार फोटो",
+                    contentDescription = AppStrings.tr("तक्रार फोटो", "Issue photo", isEnglish),
+                    isEnglish = isEnglish,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(150.dp)
@@ -1124,8 +1143,8 @@ private fun AdminComplaintCard(
                         .background(EmeraldSoft)
                         .padding(10.dp)
                 ) {
-                    Text("निवारण शेरा:", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = EmeraldSuccess)
-                    Text(complaint.adminRemarks, fontSize = 12.5.sp, color = InkPrimary, fontWeight = FontWeight.SemiBold)
+                    Text(AppStrings.tr("निवारण शेरा:", "Resolution Note:", isEnglish), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = EmeraldSuccess)
+                    Text(AppStrings.workTextLabel(complaint.adminRemarks, isEnglish), fontSize = 12.5.sp, color = InkPrimary, fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -1138,7 +1157,7 @@ private fun AdminComplaintCard(
                 ) {
                     Icon(Icons.Rounded.AddTask, contentDescription = null, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("कार्य नेमा", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(AppStrings.tr("कार्य नेमा", "Assign Task", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
 
                 Button(
@@ -1148,7 +1167,7 @@ private fun AdminComplaintCard(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier.weight(1.3f)
                 ) {
-                    Text("स्थिती बदला / निकाली काढा", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(AppStrings.tr("स्थिती बदला / निकाली काढा", "Update / Resolve", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

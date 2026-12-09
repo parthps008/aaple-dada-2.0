@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.aapladada.portal.R
+import com.aapladada.portal.data.AppStrings
 import com.aapladada.portal.data.WorkItem
 import com.aapladada.portal.ui.components.DynamicBase64Image
 import com.aapladada.portal.ui.components.EmptyStateCard
@@ -78,6 +79,7 @@ fun DadaWorksScreen(viewModel: PortalViewModel) {
     val works by viewModel.works.collectAsState()
     val config by viewModel.portalConfig.collectAsState()
     val complaints by viewModel.complaints.collectAsState()
+    val isEnglish by viewModel.isEnglish.collectAsState()
 
     val activeWorks = remember(works) { works.filter { it.isActive } }
     val dynamicTags = remember(activeWorks) {
@@ -118,6 +120,7 @@ fun DadaWorksScreen(viewModel: PortalViewModel) {
                             base64Data = config.leaderLogoBase64,
                             contentDescription = config.leaderName,
                             fallbackRes = R.drawable.ic_dada_logo,
+                            isEnglish = isEnglish,
                             modifier = Modifier
                                 .size(64.dp)
                                 .clip(CircleShape)
@@ -135,7 +138,7 @@ fun DadaWorksScreen(viewModel: PortalViewModel) {
                                 Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(12.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text(
-                                    text = config.leaderTitle,
+                                    text = AppStrings.leaderTitleLabel(config.leaderTitle, isEnglish),
                                     color = Color(0xFFFED7AA),
                                     fontSize = 10.5.sp,
                                     fontWeight = FontWeight.Bold,
@@ -145,13 +148,13 @@ fun DadaWorksScreen(viewModel: PortalViewModel) {
                             }
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                text = config.leaderName,
+                                text = AppStrings.leaderNameLabel(config.leaderName, isEnglish),
                                 color = Color.White,
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Black
                             )
                             Text(
-                                text = "विकासकामे व मतदारसंघातील महत्त्वाचे टप्पे",
+                                text = AppStrings.tr("विकासकामे व मतदारसंघातील महत्त्वाचे टप्पे", "Development Works & Key Constituency Milestones", isEnglish),
                                 color = Color(0xFFCBD5E1),
                                 fontSize = 12.sp
                             )
@@ -164,18 +167,18 @@ fun DadaWorksScreen(viewModel: PortalViewModel) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         BannerMetricBox(
-                            value = config.roadKmMetric.ifBlank { "${activeWorks.size}" },
-                            label = if (config.roadKmMetric.isNotBlank()) "किमी रस्ते विकास" else "प्रमुख विकासकामे",
+                            value = if (isEnglish) AppStrings.toEnglishDigits(config.roadKmMetric.ifBlank { "${activeWorks.size}" }) else config.roadKmMetric.ifBlank { "${activeWorks.size}" },
+                            label = if (config.roadKmMetric.isNotBlank()) AppStrings.tr("किमी रस्ते विकास", "Km Roads Built", isEnglish) else AppStrings.tr("प्रमुख विकासकामे", "Major Works", isEnglish),
                             modifier = Modifier.weight(1f)
                         )
                         BannerMetricBox(
-                            value = config.villagesMetric.ifBlank { "सर्व" },
-                            label = "गावे पाणीपुरवठा",
+                            value = if (isEnglish) AppStrings.toEnglishDigits(config.villagesMetric.ifBlank { "All" }) else config.villagesMetric.ifBlank { "सर्व" },
+                            label = AppStrings.tr("गावे पाणीपुरवठा", "Water Coverage", isEnglish),
                             modifier = Modifier.weight(1f)
                         )
                         BannerMetricBox(
                             value = "$resolvedTotal+",
-                            label = "तक्रारी निकाली",
+                            label = AppStrings.tr("तक्रारी निकाली", "Resolved Issues", isEnglish),
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -207,7 +210,7 @@ fun DadaWorksScreen(viewModel: PortalViewModel) {
                                 .padding(horizontal = 14.dp, vertical = 9.dp)
                         ) {
                             Text(
-                                text = if (tag == "सर्व") "सर्व विकासकामे (${activeWorks.size})" else tag,
+                                text = if (tag == "सर्व") AppStrings.tr("सर्व विकासकामे (${activeWorks.size})", "All Works (${activeWorks.size})", isEnglish) else AppStrings.filterTagLabel(tag, isEnglish),
                                 color = if (isSelected) Color.White else InkSecondary,
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Bold
@@ -222,14 +225,15 @@ fun DadaWorksScreen(viewModel: PortalViewModel) {
             item {
                 EmptyStateCard(
                     icon = Icons.Rounded.WorkspacePremium,
-                    title = "विकासकामे लोड होत आहेत",
-                    subtitle = "Firebase मधून अद्ययावत माहिती मिळवली जात आहे."
+                    title = AppStrings.tr("विकासकामे लोड होत आहेत", "Loading Development Works", isEnglish),
+                    subtitle = AppStrings.tr("Firebase मधून अद्ययावत माहिती मिळवली जात आहे.", "Fetching live updates from Firebase.", isEnglish)
                 )
             }
         } else {
             items(filteredWorks, key = { it.id }) { work ->
                 WorkCard(
                     work = work,
+                    isEnglish = isEnglish,
                     onClick = { selectedWork = work }
                 )
             }
@@ -239,6 +243,7 @@ fun DadaWorksScreen(viewModel: PortalViewModel) {
     selectedWork?.let { work ->
         WorkDetailDialog(
             work = work,
+            isEnglish = isEnglish,
             onDismiss = { selectedWork = null }
         )
     }
@@ -272,6 +277,7 @@ private fun BannerMetricBox(
 @Composable
 private fun WorkCard(
     work: WorkItem,
+    isEnglish: Boolean,
     onClick: () -> Unit
 ) {
     Surface(
@@ -294,6 +300,7 @@ private fun WorkCard(
                 DynamicBase64Image(
                     base64Data = work.imageBase64,
                     contentDescription = work.title,
+                    isEnglish = isEnglish,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
@@ -318,7 +325,7 @@ private fun WorkCard(
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = work.category,
+                        text = AppStrings.categoryLabel(work.category, isEnglish),
                         color = Color.White,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
@@ -334,12 +341,12 @@ private fun WorkCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = SaffronBorder, modifier = Modifier.size(13.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text(text = work.date, color = SaffronBorder, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                        Text(text = AppStrings.workTextLabel(work.date, isEnglish), color = SaffronBorder, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.width(8.dp))
                         Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = SaffronBorder, modifier = Modifier.size(13.dp))
                         Spacer(Modifier.width(3.dp))
                         Text(
-                            text = work.location,
+                            text = AppStrings.workTextLabel(work.location, isEnglish),
                             color = SaffronBorder,
                             fontSize = 11.5.sp,
                             maxLines = 1,
@@ -348,7 +355,7 @@ private fun WorkCard(
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = work.title,
+                        text = AppStrings.workTextLabel(work.title, isEnglish),
                         color = Color.White,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -364,13 +371,13 @@ private fun WorkCard(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "मराठीतील विशेष निरीक्षण:",
+                    text = AppStrings.tr("मराठीतील विशेष निरीक्षण:", "Key Field Observation:", isEnglish),
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Bold,
                     color = SaffronDark
                 )
                 Text(
-                    text = work.observation,
+                    text = AppStrings.workTextLabel(work.observation, isEnglish),
                     style = MaterialTheme.typography.bodyMedium,
                     color = InkSecondary,
                     maxLines = 4,
@@ -389,7 +396,7 @@ private fun WorkCard(
                                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = EmeraldSuccess, modifier = Modifier.size(15.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = hl,
+                                    text = AppStrings.workTextLabel(hl, isEnglish),
                                     fontSize = 12.sp,
                                     color = InkSecondary,
                                     maxLines = 1,
@@ -406,7 +413,7 @@ private fun WorkCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = work.impact,
+                        text = AppStrings.workTextLabel(work.impact, isEnglish),
                         fontSize = 11.5.sp,
                         color = InkMuted,
                         maxLines = 1,
@@ -415,7 +422,7 @@ private fun WorkCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("सविस्तर पहा", color = SaffronPrimary, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                        Text(AppStrings.tr("सविस्तर पहा", "View Details", isEnglish), color = SaffronPrimary, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
                         Spacer(Modifier.width(3.dp))
                         Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(15.dp))
                     }
@@ -428,6 +435,7 @@ private fun WorkCard(
 @Composable
 private fun WorkDetailDialog(
     work: WorkItem,
+    isEnglish: Boolean,
     onDismiss: () -> Unit
 ) {
     Dialog(
@@ -452,6 +460,7 @@ private fun WorkDetailDialog(
                     DynamicBase64Image(
                         base64Data = work.imageBase64,
                         contentDescription = work.title,
+                        isEnglish = isEnglish,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit
                     )
@@ -463,7 +472,7 @@ private fun WorkDetailDialog(
                             .clip(CircleShape)
                             .background(Color.Black.copy(alpha = 0.65f))
                     ) {
-                        Icon(Icons.Rounded.Close, contentDescription = "बंद करा", tint = Color.White)
+                        Icon(Icons.Rounded.Close, contentDescription = AppStrings.tr("बंद करा", "Close", isEnglish), tint = Color.White)
                     }
                     Box(
                         modifier = Modifier
@@ -473,7 +482,7 @@ private fun WorkDetailDialog(
                             .background(SaffronPrimary)
                             .padding(horizontal = 12.dp, vertical = 4.dp)
                     ) {
-                        Text(work.category, color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                        Text(AppStrings.categoryLabel(work.category, isEnglish), color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 
@@ -484,15 +493,15 @@ private fun WorkDetailDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = InkMuted, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text(work.date, fontSize = 12.sp, color = InkMuted, fontWeight = FontWeight.Bold)
+                        Text(AppStrings.workTextLabel(work.date, isEnglish), fontSize = 12.sp, color = InkMuted, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.width(10.dp))
                         Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = InkMuted, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text(work.location, fontSize = 12.sp, color = InkMuted)
+                        Text(AppStrings.workTextLabel(work.location, isEnglish), fontSize = 12.sp, color = InkMuted)
                     }
 
                     Text(
-                        text = work.title,
+                        text = AppStrings.workTextLabel(work.title, isEnglish),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Black,
                         color = InkPrimary
@@ -506,13 +515,13 @@ private fun WorkDetailDialog(
                             .border(1.dp, SaffronBorder, RoundedCornerShape(14.dp))
                             .padding(14.dp)
                     ) {
-                        Text("मा. दादांचे योगदान व प्रत्यक्ष निरीक्षण:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SaffronDark)
+                        Text(AppStrings.tr("मा. दादांचे योगदान व प्रत्यक्ष निरीक्षण:", "Hon. Dada's Contribution & Observation:", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SaffronDark)
                         Spacer(Modifier.height(4.dp))
-                        Text(work.observation, style = MaterialTheme.typography.bodyMedium, color = InkPrimary)
+                        Text(AppStrings.workTextLabel(work.observation, isEnglish), style = MaterialTheme.typography.bodyMedium, color = InkPrimary)
                     }
 
                     if (work.highlights.isNotEmpty()) {
-                        Text("महत्त्वाचे पैलू:", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InkPrimary)
+                        Text(AppStrings.tr("महत्त्वाचे पैलू:", "Key Highlights:", isEnglish), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InkPrimary)
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             work.highlights.forEach { hl ->
                                 Row(
@@ -525,7 +534,7 @@ private fun WorkDetailDialog(
                                 ) {
                                     Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = EmeraldSuccess, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text(hl, fontSize = 13.sp, color = InkSecondary)
+                                    Text(AppStrings.workTextLabel(hl, isEnglish), fontSize = 13.sp, color = InkSecondary)
                                 }
                             }
                         }
@@ -539,7 +548,7 @@ private fun WorkDetailDialog(
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = NavyExecutive)
                     ) {
-                        Text("बंद करा", fontWeight = FontWeight.Bold)
+                        Text(AppStrings.tr("बंद करा", "Close", isEnglish), fontWeight = FontWeight.Bold)
                     }
                 }
             }

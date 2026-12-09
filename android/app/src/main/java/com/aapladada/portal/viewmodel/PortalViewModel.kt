@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.aapladada.portal.data.AdminTab
 import com.aapladada.portal.data.AdminTaskItem
 import com.aapladada.portal.data.AppDestination
+import com.aapladada.portal.data.AppStrings
 import com.aapladada.portal.data.AppUser
 import com.aapladada.portal.data.CategoryItem
 import com.aapladada.portal.data.CitizenTab
@@ -29,6 +30,25 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
     private val repo = FirebaseRepository()
     private val citizenPrefs = application.getSharedPreferences("aapla_dada_citizen", Context.MODE_PRIVATE)
     private val adminPrefs = application.getSharedPreferences("aapla_dada_admin", Context.MODE_PRIVATE)
+    private val metaPrefs = application.getSharedPreferences("aapla_dada_app_meta", Context.MODE_PRIVATE)
+
+    // Bilingual App Language State (false = Marathi default, true = English)
+    private val _isEnglish = MutableStateFlow(metaPrefs.getBoolean("app_lang_en", false))
+    val isEnglish: StateFlow<Boolean> = _isEnglish.asStateFlow()
+
+    fun toggleLanguage() {
+        setLanguage(!_isEnglish.value)
+    }
+
+    fun setLanguage(english: Boolean) {
+        _isEnglish.value = english
+        metaPrefs.edit().putBoolean("app_lang_en", english).apply()
+        _toastMessage.value = if (english) {
+            "Language switched to English"
+        } else {
+            "अ‍ॅप मराठी भाषेत बदलले आहे"
+        }
+    }
 
     // Strict Navigation Separation: Citizen Portal vs Admin Login vs Admin Portal
     private val _destination = MutableStateFlow(AppDestination.CITIZEN_PORTAL)
@@ -146,11 +166,12 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
     // ----------------- Auth Actions -----------------
 
     suspend fun loginCitizen(identifier: String, password: String): Result<AppUser> {
-        val res = repo.loginCitizen(identifier, password)
+        val en = _isEnglish.value
+        val res = repo.loginCitizen(identifier, password, en)
         res.onSuccess { user ->
             _citizenUser.value = user
             saveUser(citizenPrefs, user)
-            _toastMessage.value = "स्वागत आहे, ${user.fullName}!"
+            _toastMessage.value = AppStrings.tr("स्वागत आहे, ${user.fullName}!", "Welcome back, ${user.fullName}!", en)
         }
         return res
     }
@@ -162,11 +183,12 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
         password: String,
         email: String
     ): Result<AppUser> {
-        val res = repo.registerCitizen(fullName, mobile, wardVillage, password, email)
+        val en = _isEnglish.value
+        val res = repo.registerCitizen(fullName, mobile, wardVillage, password, email, en)
         res.onSuccess { user ->
             _citizenUser.value = user
             saveUser(citizenPrefs, user)
-            _toastMessage.value = "नोंदणी यशस्वी झाली! आपले स्वागत आहे."
+            _toastMessage.value = AppStrings.tr("नोंदणी यशस्वी झाली! आपले स्वागत आहे.", "Registration successful! Welcome.", en)
         }
         return res
     }
@@ -174,17 +196,18 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
     fun logoutCitizen() {
         _citizenUser.value = null
         citizenPrefs.edit().clear().apply()
-        _toastMessage.value = "आपण नागरिक खात्यातून बाहेर पडला आहात."
+        _toastMessage.value = AppStrings.tr("आपण नागरिक खात्यातून बाहेर पडला आहात.", "Signed out from citizen account.", _isEnglish.value)
     }
 
     suspend fun loginAdmin(username: String, password: String): Result<AppUser> {
-        val res = repo.loginAdmin(username, password)
+        val en = _isEnglish.value
+        val res = repo.loginAdmin(username, password, en)
         res.onSuccess { admin ->
             _adminUser.value = admin
             saveUser(adminPrefs, admin)
             _adminTab.value = AdminTab.DASHBOARD_TASKS
             _destination.value = AppDestination.ADMIN_PORTAL
-            _toastMessage.value = "प्रशासकीय नियंत्रण कक्षात स्वागत आहे."
+            _toastMessage.value = AppStrings.tr("प्रशासकीय नियंत्रण कक्षात स्वागत आहे.", "Welcome to the Admin Control Portal.", en)
         }
         return res
     }
@@ -193,7 +216,7 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
         _adminUser.value = null
         adminPrefs.edit().clear().apply()
         _destination.value = AppDestination.CITIZEN_PORTAL
-        _toastMessage.value = "प्रशासकीय कक्षातून सुरक्षित बाहेर पडला आहात."
+        _toastMessage.value = AppStrings.tr("प्रशासकीय कक्षातून सुरक्षित बाहेर पडला आहात.", "Signed out from Admin Control Portal.", _isEnglish.value)
     }
 
     fun clearLocalAppData(context: Context, onRestart: () -> Unit = {}) {
@@ -206,7 +229,7 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
         adminPrefs.edit().clear().commit()
         runCatching { context.cacheDir.deleteRecursively() }
         com.aapladada.portal.AaplaDadaApplication.markForCacheClear(context)
-        _toastMessage.value = "अ‍ॅप कॅश आणि लॉगिन सत्रे पूर्णपणे साफ केली आहेत!"
+        _toastMessage.value = AppStrings.tr("अ‍ॅप कॅश आणि लॉगिन सत्रे पूर्णपणे साफ केली आहेत!", "App cache and local sessions cleared!", _isEnglish.value)
         onRestart()
     }
 
@@ -224,6 +247,7 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
         priority: String,
         photoBase64: String
     ): Result<ComplaintItem> {
+        val en = _isEnglish.value
         val res = repo.submitComplaint(
             citizenName = citizenName,
             citizenPhone = citizenPhone,
@@ -236,10 +260,15 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
             priority = priority,
             userId = _citizenUser.value?.id,
             photoBase64 = photoBase64,
-            config = portalConfig.value
+            config = portalConfig.value,
+            isEnglish = en
         )
         res.onSuccess {
-            _toastMessage.value = "तक्रार #${it.id} यशस्वीरित्या Firebase वर नोंदवली!"
+            _toastMessage.value = AppStrings.tr(
+                "तक्रार #${it.id} यशस्वीरित्या Firebase वर नोंदवली!",
+                "Grievance #${it.id} submitted to Firebase successfully!",
+                en
+            )
         }
         return res
     }
@@ -252,24 +281,30 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
         onComplete: (Boolean, String) -> Unit
     ) {
         viewModelScope.launch {
-            val res = repo.updateComplaintStatus(complaintId, status, adminRemarks, assignedTo)
+            val en = _isEnglish.value
+            val res = repo.updateComplaintStatus(complaintId, status, adminRemarks, assignedTo, en)
             res.onSuccess {
-                _toastMessage.value = "तक्रार #$complaintId '$status' अशी अद्ययावत झाली!"
-                onComplete(true, "यशस्वी")
+                _toastMessage.value = AppStrings.tr(
+                    "तक्रार #$complaintId '$status' अशी अद्ययावत झाली!",
+                    "Grievance #$complaintId updated to '${AppStrings.statusLabel(status, true)}'!",
+                    en
+                )
+                onComplete(true, AppStrings.tr("यशस्वी", "Success", en))
             }.onFailure { err ->
-                onComplete(false, err.localizedMessage ?: "त्रुटी आली")
+                onComplete(false, err.localizedMessage ?: AppStrings.tr("त्रुटी आली", "Error occurred", en))
             }
         }
     }
 
     fun saveAdminTask(task: AdminTaskItem, onDone: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
+            val en = _isEnglish.value
             val res = repo.saveAdminTask(task)
             res.onSuccess {
-                _toastMessage.value = "प्रशासकीय कार्य जतन केले गेले!"
+                _toastMessage.value = AppStrings.tr("प्रशासकीय कार्य जतन केले गेले!", "Admin task saved!", en)
                 onDone(true)
             }.onFailure {
-                _toastMessage.value = "कार्य जतन करताना त्रुटी आली."
+                _toastMessage.value = AppStrings.tr("कार्य जतन करताना त्रुटी आली.", "Failed to save admin task.", en)
                 onDone(false)
             }
         }
@@ -277,8 +312,13 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
 
     fun updateTaskStatus(taskId: String, status: String) {
         viewModelScope.launch {
+            val en = _isEnglish.value
             repo.updateTaskStatus(taskId, status).onSuccess {
-                _toastMessage.value = "कार्याची स्थिती '$status' केली."
+                _toastMessage.value = AppStrings.tr(
+                    "कार्याची स्थिती '$status' केली.",
+                    "Task status changed to '${AppStrings.statusLabel(status, true)}'.",
+                    en
+                )
             }
         }
     }
@@ -286,18 +326,19 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
     fun deleteAdminTask(taskId: String) {
         viewModelScope.launch {
             repo.deleteAdminTask(taskId).onSuccess {
-                _toastMessage.value = "कार्य काढून टाकले."
+                _toastMessage.value = AppStrings.tr("कार्य काढून टाकले.", "Task deleted.", _isEnglish.value)
             }
         }
     }
 
     fun saveWork(work: WorkItem, onDone: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
+            val en = _isEnglish.value
             repo.saveWork(work).onSuccess {
-                _toastMessage.value = "विकासकाम अद्ययावत केले!"
+                _toastMessage.value = AppStrings.tr("विकासकाम अद्ययावत केले!", "Development work saved!", en)
                 onDone(true)
             }.onFailure {
-                _toastMessage.value = "विकासकाम जतन करताना त्रुटी."
+                _toastMessage.value = AppStrings.tr("विकासकाम जतन करताना त्रुटी.", "Error saving work.", en)
                 onDone(false)
             }
         }
@@ -306,7 +347,7 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
     fun deleteWork(workId: String) {
         viewModelScope.launch {
             repo.deleteWork(workId).onSuccess {
-                _toastMessage.value = "विकासकाम काढून टाकले."
+                _toastMessage.value = AppStrings.tr("विकासकाम काढून टाकले.", "Development work deleted.", _isEnglish.value)
             }
         }
     }
@@ -314,7 +355,7 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
     fun saveCategory(cat: CategoryItem, onDone: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
             repo.saveCategory(cat).onSuccess {
-                _toastMessage.value = "प्रवर्ग जतन केला."
+                _toastMessage.value = AppStrings.tr("प्रवर्ग जतन केला.", "Category saved.", _isEnglish.value)
                 onDone(true)
             }.onFailure { onDone(false) }
         }
@@ -323,7 +364,7 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
     fun deleteCategory(id: String) {
         viewModelScope.launch {
             repo.deleteCategory(id).onSuccess {
-                _toastMessage.value = "प्रवर्ग काढला."
+                _toastMessage.value = AppStrings.tr("प्रवर्ग काढला.", "Category deleted.", _isEnglish.value)
             }
         }
     }
@@ -331,7 +372,7 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
     fun saveWard(ward: WardItem, onDone: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
             repo.saveWard(ward).onSuccess {
-                _toastMessage.value = "प्रभाग/गाव जतन केले."
+                _toastMessage.value = AppStrings.tr("प्रभाग/गाव जतन केले.", "Ward / Village saved.", _isEnglish.value)
                 onDone(true)
             }.onFailure { onDone(false) }
         }
@@ -340,7 +381,7 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
     fun deleteWard(id: String) {
         viewModelScope.launch {
             repo.deleteWard(id).onSuccess {
-                _toastMessage.value = "प्रभाग काढला."
+                _toastMessage.value = AppStrings.tr("प्रभाग काढला.", "Ward removed.", _isEnglish.value)
             }
         }
     }
@@ -348,7 +389,7 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
     fun saveRemarkTemplate(tpl: RemarkTemplate, onDone: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
             repo.saveRemarkTemplate(tpl).onSuccess {
-                _toastMessage.value = "तयार शेरा जतन केला."
+                _toastMessage.value = AppStrings.tr("तयार शेरा जतन केला.", "Remark template saved.", _isEnglish.value)
                 onDone(true)
             }.onFailure { onDone(false) }
         }
@@ -357,18 +398,19 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
     fun deleteRemarkTemplate(id: String) {
         viewModelScope.launch {
             repo.deleteRemarkTemplate(id).onSuccess {
-                _toastMessage.value = "तयार शेरा काढला."
+                _toastMessage.value = AppStrings.tr("तयार शेरा काढला.", "Remark template deleted.", _isEnglish.value)
             }
         }
     }
 
     fun savePortalConfig(cfg: PortalConfig, onDone: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
+            val en = _isEnglish.value
             repo.savePortalConfig(cfg).onSuccess {
-                _toastMessage.value = "पोर्टल सेटिंग्ज जतन केल्या!"
+                _toastMessage.value = AppStrings.tr("पोर्टल सेटिंग्ज जतन केल्या!", "Portal settings saved!", en)
                 onDone(true)
             }.onFailure {
-                _toastMessage.value = "सेटिंग्ज जतन करताना त्रुटी."
+                _toastMessage.value = AppStrings.tr("सेटिंग्ज जतन करताना त्रुटी.", "Failed to save settings.", en)
                 onDone(false)
             }
         }
@@ -376,9 +418,10 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
 
     fun resendEmail(complaintId: String) {
         viewModelScope.launch {
-            val res = repo.resendEmailViaBackend(portalConfig.value.backendApiUrl, complaintId)
+            val en = _isEnglish.value
+            val res = repo.resendEmailViaBackend(portalConfig.value.backendApiUrl, complaintId, en)
             res.onSuccess { msg -> _toastMessage.value = msg }
-                .onFailure { err -> _toastMessage.value = err.localizedMessage ?: "ईमेल पाठवण्यात अडचण" }
+                .onFailure { err -> _toastMessage.value = err.localizedMessage ?: AppStrings.tr("ईमेल पाठवण्यात अडचण", "Failed to send email", en) }
         }
     }
 
