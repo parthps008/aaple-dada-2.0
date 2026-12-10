@@ -216,10 +216,15 @@ fun ComplaintFormScreen(
                         }
                     }
                     Spacer(Modifier.height(12.dp))
+                    val issuesAreaLabel = if (citizenUser != null) {
+                        AppStrings.tr("माझ्या तक्रारी", "My Issues", isEnglish)
+                    } else {
+                        AppStrings.tr("सर्व तक्रारी", "All Issues", isEnglish)
+                    }
                     Text(
                         text = AppStrings.tr(
-                            "आपली तक्रार थेट Firebase क्लाऊड डेटाबेसवर नोंदवली गेली असून कार्यालयाच्या प्रशासकीय कक्षात पाठवली आहे. काम पूर्ण झाल्यावर 'निकाली काढली (Done)' शेरा येथे दिसेल.",
-                            "Your grievance is saved directly to Firebase Cloud and routed to the Admin team. Once resolved, 'Resolved (Done)' will appear under My Issues.",
+                            "आपली तक्रार थेट Firebase क्लाऊड डेटाबेसवर नोंदवली गेली असून कार्यालयाच्या प्रशासकीय कक्षात पाठवली आहे. काम पूर्ण झाल्यावर 'निकाली काढली (Done)' शेरा '$issuesAreaLabel' मध्ये दिसेल.",
+                            "Your grievance is saved directly to Firebase Cloud and routed to the Admin team. Once resolved, 'Resolved (Done)' will appear under $issuesAreaLabel.",
                             isEnglish
                         ),
                         style = MaterialTheme.typography.bodyMedium,
@@ -237,7 +242,14 @@ fun ComplaintFormScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = SaffronPrimary),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(AppStrings.tr("माझ्या तक्रारी पहा", "Track My Issues", isEnglish), fontWeight = FontWeight.Bold)
+                    Text(
+                        text = if (citizenUser != null) {
+                            AppStrings.tr("माझ्या तक्रारी पहा", "Track My Issues", isEnglish)
+                        } else {
+                            AppStrings.tr("सर्व तक्रारी पहा", "View All Issues", isEnglish)
+                        },
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(Modifier.width(4.dp))
                     Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
                 }

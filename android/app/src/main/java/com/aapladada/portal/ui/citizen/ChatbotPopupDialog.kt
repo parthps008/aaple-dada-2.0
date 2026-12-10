@@ -1,5 +1,11 @@
 package com.aapladada.portal.ui.citizen
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.speech.RecognizerIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,10 +32,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -50,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -88,9 +99,54 @@ fun ChatbotPopupDialog(
     val isLoading by viewModel.chatLoading.collectAsState()
     val isEnglish by viewModel.isEnglish.collectAsState()
     val config by viewModel.portalConfig.collectAsState()
+    val citizenUser by viewModel.citizenUser.collectAsState()
+    val context = LocalContext.current
 
     var inputText by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
+
+    val voiceLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val spoken = result.data
+                ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                ?.firstOrNull()
+                ?.trim()
+                .orEmpty()
+            if (spoken.isNotBlank()) {
+                inputText = ""
+                viewModel.sendChatMessage(spoken)
+            }
+        }
+    }
+
+    fun launchVoiceCommand() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (isEnglish) "en-IN" else "mr-IN")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, if (isEnglish) "en-IN" else "mr-IN")
+            putExtra(
+                RecognizerIntent.EXTRA_PROMPT,
+                AppStrings.tr(
+                    "बोलून थेट तक्रार नोंदवा किंवा प्रश्न विचारा...",
+                    "Speak to file a complaint or ask a question...",
+                    isEnglish
+                )
+            )
+        }
+        try {
+            voiceLauncher.launch(intent)
+        } catch (_: ActivityNotFoundException) {
+            viewModel.showToast(
+                AppStrings.tr(
+                    "या डिव्हाइसवर Voice Typing सेवा उपलब्ध नाही; कृपया संदेश टाइप करा.",
+                    "Voice recognition unavailable on this device; please type.",
+                    isEnglish
+                )
+            )
+        }
+    }
 
     LaunchedEffect(messages.size, isLoading) {
         if (messages.isNotEmpty()) {
@@ -100,15 +156,15 @@ fun ChatbotPopupDialog(
 
     val quickPrompts = if (isEnglish) {
         listOf(
-            "How to file a complaint?",
+            "How do I file a complaint by voice?",
             "About BJP & welfare schemes",
             "Hon. Vaibhav Dada works",
-            "Check my ticket status",
+            "Check issue status",
             "Covered wards & categories"
         )
     } else {
         listOf(
-            "तक्रार कशी नोंदवायची?",
+            "बोलून थेट तक्रार कशी नोंदवायची?",
             "भाजपा (BJP) व योजना माहिती",
             "मा. वैभव दादांची विकासकामे",
             "तक्रारीची स्थिती पहा",
@@ -182,7 +238,7 @@ fun ChatbotPopupDialog(
                                         Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(EmeraldSuccess))
                                         Spacer(Modifier.width(5.dp))
                                         Text(
-                                            text = AppStrings.tr("Firebase DB • पोर्टल मदत • BJP माहिती", "Firebase DB • Portal Guide • BJP Info", isEnglish),
+                                            text = AppStrings.tr("व्हॉइस एजंट • थेट तक्रार • BJP माहिती", "Voice Agent • Auto-File • BJP Info", isEnglish),
                                             color = Color(0xFFCBD5E1),
                                             fontSize = 10.5.sp,
                                             maxLines = 1,
@@ -212,7 +268,7 @@ fun ChatbotPopupDialog(
                         }
                     }
 
-                    // Quick Prompt Suggestions Strip
+                    // Quick Prompt Suggestions Strip (with Voice-File Launcher first)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -221,6 +277,24 @@ fun ChatbotPopupDialog(
                             .padding(horizontal = 10.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(NavyExecutive)
+                                .border(1.dp, GoldAccent, RoundedCornerShape(50))
+                                .clickable(enabled = !isLoading) { launchVoiceCommand() }
+                                .padding(horizontal = 11.dp, vertical = 6.dp)
+                        ) {
+                            Icon(Icons.Rounded.Mic, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(14.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                AppStrings.tr("बोलून तक्रार नोंदवा", "Voice-File Issue", isEnglish),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
                         quickPrompts.forEach { prompt ->
                             Box(
                                 modifier = Modifier
@@ -248,7 +322,15 @@ fun ChatbotPopupDialog(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(messages, key = { it.id }) { msg ->
-                            ChatBubble(msg = msg)
+                            ChatBubble(
+                                msg = msg,
+                                isEnglish = isEnglish,
+                                citizenSignedIn = citizenUser != null,
+                                onTrackComplaint = { cid ->
+                                    viewModel.navigateToTrackComplaint(cid)
+                                    onDismiss()
+                                }
+                            )
                         }
 
                         if (isLoading) {
@@ -280,22 +362,39 @@ fun ChatbotPopupDialog(
 
                     HorizontalDivider(thickness = 1.dp, color = SoftBorder)
 
-                    // Input Composer Row
+                    // Input Composer Row (Voice Mic + Text Field + Send)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(Color.White)
                             .padding(horizontal = 10.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(if (!isLoading) NavyExecutive else Color(0xFFCBD5E1))
+                                .border(1.5.dp, if (!isLoading) GoldAccent else Color.Transparent, CircleShape)
+                                .clickable(enabled = !isLoading) { launchVoiceCommand() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Rounded.Mic,
+                                contentDescription = AppStrings.tr("व्हॉइस संदेश", "Voice Input", isEnglish),
+                                tint = GoldAccent,
+                                modifier = Modifier.size(21.dp)
+                            )
+                        }
+
                         OutlinedTextField(
                             value = inputText,
                             onValueChange = { inputText = it },
                             placeholder = {
                                 Text(
-                                    AppStrings.tr("पोर्टल, तक्रार किंवा BJP बाबत विचारा...", "Ask about portal, ticket or BJP...", isEnglish),
-                                    fontSize = 12.5.sp
+                                    AppStrings.tr("बोलून किंवा टाइप करून तक्रार/प्रश्न सांगा...", "Speak or type grievance/question...", isEnglish),
+                                    fontSize = 12.sp
                                 )
                             },
                             maxLines = 3,
@@ -309,7 +408,7 @@ fun ChatbotPopupDialog(
 
                         Box(
                             modifier = Modifier
-                                .size(46.dp)
+                                .size(44.dp)
                                 .clip(CircleShape)
                                 .background(
                                     if (inputText.isNotBlank() && !isLoading) SaffronPrimary else Color(0xFFCBD5E1)
@@ -325,7 +424,7 @@ fun ChatbotPopupDialog(
                                 Icons.AutoMirrored.Rounded.Send,
                                 contentDescription = AppStrings.tr("पाठवा", "Send", isEnglish),
                                 tint = Color.White,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(19.dp)
                             )
                         }
                     }
@@ -336,7 +435,12 @@ fun ChatbotPopupDialog(
 }
 
 @Composable
-private fun ChatBubble(msg: ChatMessage) {
+private fun ChatBubble(
+    msg: ChatMessage,
+    isEnglish: Boolean,
+    citizenSignedIn: Boolean,
+    onTrackComplaint: (String) -> Unit
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (msg.isUser) Arrangement.End else Arrangement.Start
@@ -367,6 +471,34 @@ private fun ChatBubble(msg: ChatMessage) {
                     fontSize = 13.sp,
                     lineHeight = 19.sp
                 )
+                if (!msg.isUser && msg.actionComplaintId.isNotBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = { onTrackComplaint(msg.actionComplaintId) },
+                        colors = ButtonDefaults.buttonColors(containerColor = NavyExecutive),
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 7.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = if (citizenSignedIn) {
+                                AppStrings.tr("'माझ्या तक्रारी' पहा व फोटो जोडा", "Open My Issues & Add Photo", isEnglish)
+                            } else {
+                                AppStrings.tr("'सर्व तक्रारी' पहा (लॉगिन करून फोटो जोडा)", "Open All Issues (Sign in to add photo)", isEnglish)
+                            },
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = GoldAccent
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Icon(
+                            Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = null,
+                            tint = GoldAccent,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                }
                 if (msg.timestamp.isNotBlank()) {
                     Spacer(Modifier.height(3.dp))
                     Text(

@@ -136,8 +136,8 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
         id = "welcome",
         isUser = false,
         text = AppStrings.tr(
-            "नमस्कार! मी **आपला दादा AI सहाय्यक** आहे.\nमी तुम्हाला पोर्टल कसे वापरायचे, तक्रारीची थेट स्थिती (Firebase मधून), मा. वैभव दादांची विकासकामे, तसेच **भारतीय जनता पार्टी (BJP)** व शासकीय योजनांविषयी अचूक माहिती देऊ शकतो.",
-            "Namaste! I am the **Aapla Dada AI Assistant**.\nAsk me how to use the portal, check live grievance status from Firebase, explore Hon. Vaibhav Dada's works, or learn about **BJP** & citizen welfare schemes.",
+            "नमस्कार! मी **आपला दादा AI एजंट** आहे.\nतुम्ही माईकवर बोलून किंवा टाइप करून **थेट तक्रार नोंदवू शकता**, पोर्टल मार्गदर्शन, तक्रारीची थेट स्थिती, मा. वैभव दादांची विकासकामे व **भाजपा (BJP)** योजनांविषयी माहिती घेऊ शकता.\n*(टीप: एजंटद्वारे नोंदवलेल्या तक्रारीचा फोटो नंतर खात्यातील 'माझ्या तक्रारी' मधून अपलोड करता येतो.)*",
+            "Namaste! I am the **Aapla Dada AI Agent**.\nYou can **file a grievance directly by voice or text**, check live status from Firebase, explore Hon. Vaibhav Dada's works, or learn about **BJP** & welfare schemes.\n*(Note: Photos for AI-filed issues can be uploaded later inside 'My Issues' in your account.)*",
             en
         ),
         timestamp = AppStrings.tr("सक्रिय", "Online", en)
@@ -174,21 +174,259 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
                 citizenUser = _citizenUser.value,
                 isEnglish = en
             )
-            _chatLoading.value = false
             val replyTime = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault()).format(java.util.Date())
-            val replyText = res.getOrElse { err ->
-                AppStrings.tr(
-                    "सध्या सर्व्हरशी संपर्क साधताना अडचण आली: ${err.localizedMessage ?: "पुन्हा प्रयत्न करा."}",
-                    "Could not reach AI service: ${err.localizedMessage ?: "Please try again."}",
-                    en
+            val assistantBubble = if (res.isSuccess) {
+                processAgentReply(res.getOrThrow(), replyTime, en)
+            } else {
+                val err = res.exceptionOrNull()
+                ChatMessage(
+                    id = "a_${System.currentTimeMillis()}",
+                    isUser = false,
+                    text = AppStrings.tr(
+                        "सध्या सर्व्हरशी संपर्क साधताना अडचण आली: ${err?.localizedMessage ?: "पुन्हा प्रयत्न करा."}",
+                        "Could not reach AI service: ${err?.localizedMessage ?: "Please try again."}",
+                        en
+                    ),
+                    timestamp = replyTime
                 )
             }
-            _chatMessages.value = _chatMessages.value + ChatMessage(
+            _chatLoading.value = false
+            _chatMessages.value = _chatMessages.value + assistantBubble
+        }
+    }
+
+    private suspend fun processAgentReply(rawReply: String, timestamp: String, en: Boolean): ChatMessage {
+        val tagRegex = Regex("""<SUBMIT_COMPLAINT>\s*([\s\S]*?)\s*</SUBMIT_COMPLAINT>""", RegexOption.IGNORE_CASE)
+        val match = tagRegex.find(rawReply)
+            ?: return ChatMessage(
                 id = "a_${System.currentTimeMillis()}",
                 isUser = false,
-                text = replyText,
-                timestamp = replyTime
+                text = rawReply,
+                timestamp = timestamp
             )
+
+        val visiblePrefix = rawReply.replace(tagRegex, "").trim()
+        val rawInner = match.groupValues[1]
+            .replace(Regex("""```(?:json)?|```""", RegexOption.IGNORE_CASE), "")
+            .trim()
+        val jsonStart = rawInner.indexOf('{')
+        val jsonEnd = rawInner.lastIndexOf('}')
+        if (jsonStart == -1 || jsonEnd <= jsonStart) {
+            return ChatMessage(
+                id = "a_${System.currentTimeMillis()}",
+                isUser = false,
+                text = visiblePrefix.ifBlank {
+                    AppStrings.tr(
+                        "तक्रार नोंदवण्यासाठी कृपया तुमचे पूर्ण नाव, १० अंकी मोबाईल नंबर, प्रभाग/गाव आणि ठिकाण सांगा.",
+                        "To submit your grievance, please provide your Full Name, 10-digit Mobile Number, Ward/Village, and Landmark.",
+                        en
+                    )
+                },
+                timestamp = timestamp
+            )
+        }
+
+        val parsed = runCatching { JSONObject(rawInner.substring(jsonStart, jsonEnd + 1)) }.getOrNull()
+            ?: return ChatMessage(
+                id = "a_${System.currentTimeMillis()}",
+                isUser = false,
+                text = visiblePrefix.ifBlank {
+                    AppStrings.tr("तक्रारीचा तपशील स्पष्टपणे पुन्हा सांगा.", "Please repeat your grievance details clearly.", en)
+                },
+                timestamp = timestamp
+            )
+
+        val signedIn = _citizenUser.value
+        val name = parsed.optString("citizen_name", "").trim().ifBlank { signedIn?.fullName.orEmpty() }
+        val rawPhone = parsed.optString("citizen_phone", "").trim().ifBlank { signedIn?.mobile.orEmpty() }
+        val cleanPhone = AppStrings.toEnglishDigits(rawPhone).filter { it.isDigit() }.let {
+            if (it.length > 10) it.takeLast(10) else it
+        }
+        val email = parsed.optString("citizen_email", "").trim().ifBlank { signedIn?.email.orEmpty() }
+        val rawWard = parsed.optString("ward_village", "").trim().ifBlank { signedIn?.wardVillage.orEmpty() }
+        val resolvedWard = resolveBestWard(rawWard)
+        val resolvedCategory = resolveBestCategory(parsed.optString("category", "").trim())
+        val priority = normalizePriority(parsed.optString("priority", "").trim())
+        val landmark = parsed.optString("address", "").trim()
+            .ifBlank { parsed.optString("landmark", "").trim() }
+            .ifBlank { resolvedWard }
+        val title = parsed.optString("title", "").trim()
+        val desc = parsed.optString("description", "").trim().ifBlank { title }
+
+        val missingFields = mutableListOf<String>()
+        if (name.length < 2) missingFields += AppStrings.tr("पूर्ण नाव", "Full Name", en)
+        if (cleanPhone.length != 10) missingFields += AppStrings.tr("१० अंकी मोबाईल नंबर", "10-digit Mobile Number", en)
+        if (resolvedWard.isBlank()) missingFields += AppStrings.tr("गाव / प्रभाग", "Ward / Village", en)
+        if (title.length < 3 || desc.length < 4) missingFields += AppStrings.tr("तक्रारीचा विषय व तपशील", "Issue Title & Description", en)
+
+        if (missingFields.isNotEmpty()) {
+            val askMsg = AppStrings.tr(
+                "थेट तक्रार नोंदवण्यासाठी कृपया खालील माहिती द्या:\n• ${missingFields.joinToString("\n• ")}\n*(फोटो तुम्ही नंतर 'माझ्या तक्रारी' मधून जोडू शकता.)*",
+                "To submit this grievance directly, please share:\n• ${missingFields.joinToString("\n• ")}\n*(You can upload the photo later in 'My Issues'.)*",
+                en
+            )
+            return ChatMessage(
+                id = "a_${System.currentTimeMillis()}",
+                isUser = false,
+                text = if (visiblePrefix.isNotBlank()) "$visiblePrefix\n\n$askMsg" else askMsg,
+                timestamp = timestamp
+            )
+        }
+
+        val submitRes = repo.submitComplaint(
+            citizenName = name,
+            citizenPhone = cleanPhone,
+            citizenEmail = email,
+            category = resolvedCategory,
+            wardVillage = resolvedWard,
+            address = landmark,
+            title = title,
+            description = desc,
+            priority = priority,
+            userId = signedIn?.id,
+            photoBase64 = "",
+            config = portalConfig.value,
+            isEnglish = en
+        )
+
+        return submitRes.fold(
+            onSuccess = { created ->
+                _toastMessage.value = AppStrings.tr(
+                    "AI एजंटद्वारे तक्रार #${created.id} नोंदवली!",
+                    "AI Agent submitted grievance #${created.id}!",
+                    en
+                )
+                val photoHint = if (signedIn != null) {
+                    AppStrings.tr(
+                        "📸 **फोटो अपलोड सूचना:** ही तक्रार व्हॉइस/AI एजंटद्वारे फोटोशिवाय नोंदवली आहे. या तक्रारीचा **फोटो तुम्ही नंतर 'माझ्या तक्रारी' विभागातून उघडून अपलोड करू शकता.**",
+                        "📸 **Upload Photo Later:** Submitted without a photo via AI Agent. You can upload/attach the **photo later under 'My Issues'** in your signed-in account.",
+                        en
+                    )
+                } else {
+                    AppStrings.tr(
+                        "📸 **फोटो अपलोड सूचना:** ही तक्रार फोटोशिवाय नोंदवली आहे. संबंधित खात्यात ($cleanPhone) लॉगिन केल्यावर **'माझ्या तक्रारी' मधून तुम्ही नंतर फोटो अपलोड करू शकता.**",
+                        "📸 **Upload Photo Later:** Submitted without a photo. Sign in with this account ($cleanPhone) to **upload/attach the photo later under 'My Issues'**.",
+                        en
+                    )
+                }
+                val confirmText = AppStrings.tr(
+                    "✅ **तक्रार यशस्वीरित्या थेट Firebase वर नोंदवली!**\n" +
+                        "• **टोकन क्र.:** #${created.id}\n" +
+                        "• **प्रवर्ग:** ${created.category}\n" +
+                        "• **गाव / प्रभाग:** ${created.wardVillage}\n" +
+                        "• **ठिकाण:** ${created.address}\n" +
+                        "• **प्राधान्य:** ${created.priority}\n" +
+                        "• **स्थिती:** प्रलंबित\n\n$photoHint",
+                    "✅ **Grievance Submitted Directly to Firebase!**\n" +
+                        "• **Token ID:** #${created.id}\n" +
+                        "• **Category:** ${AppStrings.categoryLabel(created.category, true)}\n" +
+                        "• **Ward / Village:** ${AppStrings.wardLabel(created.wardVillage, true)}\n" +
+                        "• **Location:** ${created.address}\n" +
+                        "• **Priority:** ${AppStrings.priorityLabel(created.priority, true)}\n" +
+                        "• **Status:** Pending\n\n$photoHint",
+                    en
+                )
+                ChatMessage(
+                    id = "a_${System.currentTimeMillis()}",
+                    isUser = false,
+                    text = confirmText,
+                    timestamp = timestamp,
+                    actionComplaintId = created.id
+                )
+            },
+            onFailure = { err ->
+                ChatMessage(
+                    id = "a_${System.currentTimeMillis()}",
+                    isUser = false,
+                    text = AppStrings.tr(
+                        "तक्रार सेव्ह करताना त्रुटी आली: ${err.localizedMessage ?: "पुन्हा प्रयत्न करा."}",
+                        "Could not submit complaint: ${err.localizedMessage ?: "Please try again."}",
+                        en
+                    ),
+                    timestamp = timestamp
+                )
+            }
+        )
+    }
+
+    private fun resolveBestCategory(raw: String): String {
+        val active = categories.value.filter { it.isActive }
+        if (active.isEmpty()) return raw.ifBlank { "इतर नागरी तक्रार" }
+        val q = raw.trim().lowercase()
+        if (q.isNotBlank()) {
+            active.firstOrNull {
+                it.name.lowercase() == q || AppStrings.categoryLabel(it.name, true).lowercase() == q
+            }?.let { return it.name }
+
+            active.firstOrNull {
+                it.name.lowercase().contains(q) ||
+                    q.contains(it.name.lowercase()) ||
+                    AppStrings.categoryLabel(it.name, true).lowercase().contains(q) ||
+                    q.contains(AppStrings.categoryLabel(it.name, true).lowercase())
+            }?.let { return it.name }
+
+            val keywordGroups = listOf(
+                listOf("रस्ते", "रस्ता", "खड्डे", "खड्डा", "डांबरी", "road", "pothole", "highway", "street") to listOf("रस्ते", "road"),
+                listOf("पाणी", "जल", "गळती", "नळ", "टाकी", "water", "pipeline", "leak", "tap") to listOf("पाणी", "water"),
+                listOf("वीज", "पथदिवे", "दिवा", "खांब", "लईट", "लाईट", "ट्रान्सफॉर्मर", "electric", "light", "pole", "power") to listOf("वीज", "electric"),
+                listOf("स्वच्छ", "कचरा", "गटार", "सांडपाणी", "नाला", "clean", "drain", "sanit", "garbage", "gutter") to listOf("स्वच्छ", "clean"),
+                listOf("आरोग्य", "दवाखाना", "रुग्णालय", "शाळा", "शिक्षण", "health", "hospital", "school", "edu") to listOf("आरोग्य", "health"),
+                listOf("योजना", "लाडकी", "किसान", "घरकुल", "अनुदान", "scheme", "yojana", "pension") to listOf("योजना", "scheme")
+            )
+            for ((triggers, targetHints) in keywordGroups) {
+                if (triggers.any { q.contains(it) }) {
+                    active.firstOrNull { cat ->
+                        val cLow = cat.name.lowercase() + " " + AppStrings.categoryLabel(cat.name, true).lowercase()
+                        targetHints.any { cLow.contains(it) }
+                    }?.let { return it.name }
+                }
+            }
+        }
+        return active.lastOrNull()?.name ?: "इतर नागरी तक्रार"
+    }
+
+    private fun resolveBestWard(raw: String): String {
+        val active = wards.value.filter { it.isActive }
+        if (active.isEmpty()) return raw.trim()
+        val q = AppStrings.toEnglishDigits(raw).trim().lowercase()
+        if (q.isNotBlank()) {
+            active.firstOrNull {
+                AppStrings.toEnglishDigits(it.name).lowercase() == q ||
+                    AppStrings.wardLabel(it.name, true).lowercase() == q
+            }?.let { return it.name }
+
+            // Match explicit ward number e.g. "Ward 4" or "प्रभाग ४"
+            val wardNum = Regex("""(?:ward|प्रभाग)[^\d]*(\d+)""").find(q)?.groupValues?.get(1)
+            if (!wardNum.isNullOrBlank()) {
+                active.firstOrNull { w ->
+                    val wEn = AppStrings.toEnglishDigits(w.name).lowercase()
+                    Regex("""ward\s*$wardNum\b|क्र\.\s*$wardNum\b""").containsMatchIn(wEn)
+                }?.let { return it.name }
+            }
+
+            active.firstOrNull { w ->
+                val mr = AppStrings.toEnglishDigits(w.name).lowercase()
+                val enName = AppStrings.wardLabel(w.name, true).lowercase()
+                mr.contains(q) || q.contains(mr) || enName.contains(q) || q.contains(enName)
+            }?.let { return it.name }
+
+            val tokens = q.split(Regex("""[\s,\-()]+""")).filter { it.length >= 3 && it !in listOf("vita", "city", "ward", "village", "विटा", "शहर", "गाव", "प्रभाग") }
+            if (tokens.isNotEmpty()) {
+                active.firstOrNull { w ->
+                    val combo = AppStrings.toEnglishDigits(w.name).lowercase() + " " + AppStrings.wardLabel(w.name, true).lowercase()
+                    tokens.any { combo.contains(it) }
+                }?.let { return it.name }
+            }
+        }
+        return raw.trim()
+    }
+
+    private fun normalizePriority(raw: String): String {
+        val q = raw.trim().lowercase()
+        return when {
+            q.contains("अति") || q.contains("critical") || q.contains("emergency") || q.contains("extreme") -> "अतितातडीची"
+            q.contains("तातडी") || q.contains("urgent") || q.contains("high") || q.contains("immediate") -> "तातडीची"
+            else -> "सर्वसाधारण"
         }
     }
 
@@ -344,6 +582,33 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
             )
         }
         return res
+    }
+
+    fun uploadComplaintPhoto(
+        complaintId: String,
+        photoBase64: String,
+        onComplete: (Boolean, String) -> Unit = { _, _ -> }
+    ) {
+        viewModelScope.launch {
+            val en = _isEnglish.value
+            val res = repo.updateComplaintPhoto(complaintId, photoBase64, en)
+            res.fold(
+                onSuccess = {
+                    val okMsg = AppStrings.tr(
+                        "तक्रार #$complaintId साठी फोटो यशस्वीरित्या अपलोड झाला!",
+                        "Photo uploaded for issue #$complaintId!",
+                        en
+                    )
+                    _toastMessage.value = okMsg
+                    onComplete(true, okMsg)
+                },
+                onFailure = { err ->
+                    val errMsg = err.localizedMessage ?: AppStrings.tr("फोटो अपलोड अयशस्वी.", "Photo upload failed.", en)
+                    _toastMessage.value = errMsg
+                    onComplete(false, errMsg)
+                }
+            )
+        }
     }
 
     fun updateComplaintStatus(

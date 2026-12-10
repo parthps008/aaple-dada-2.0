@@ -1,5 +1,7 @@
 package com.aapladada.portal.ui.citizen
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DoneAll
@@ -35,9 +38,11 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,12 +52,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -62,12 +69,14 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.aapladada.portal.data.AppStrings
+import com.aapladada.portal.data.AppUser
 import com.aapladada.portal.data.ComplaintItem
 import com.aapladada.portal.ui.components.DynamicBase64Image
 import com.aapladada.portal.ui.components.EmptyStateCard
 import com.aapladada.portal.ui.components.FullscreenPhotoDialog
 import com.aapladada.portal.ui.components.PriorityBadge
 import com.aapladada.portal.ui.components.StatusBadge
+import com.aapladada.portal.ui.components.compressUriToBase64
 import com.aapladada.portal.ui.theme.AmberSoft
 import com.aapladada.portal.ui.theme.AmberWarning
 import com.aapladada.portal.ui.theme.BlueInfo
@@ -79,10 +88,13 @@ import com.aapladada.portal.ui.theme.InkMuted
 import com.aapladada.portal.ui.theme.InkPrimary
 import com.aapladada.portal.ui.theme.InkSecondary
 import com.aapladada.portal.ui.theme.NavyExecutive
+import com.aapladada.portal.ui.theme.SaffronBorder
+import com.aapladada.portal.ui.theme.SaffronDark
 import com.aapladada.portal.ui.theme.SaffronPrimary
 import com.aapladada.portal.ui.theme.SaffronSoft
 import com.aapladada.portal.ui.theme.SoftBorder
 import com.aapladada.portal.viewmodel.PortalViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun MyComplaintsScreen(
@@ -97,18 +109,21 @@ fun MyComplaintsScreen(
     var searchQuery by remember { mutableStateOf(highlightedId) }
     var onlyMine by remember { mutableStateOf(citizenUser != null) }
     var statusFilter by remember { mutableStateOf("सर्व") }
-    var selectedComplaint by remember { mutableStateOf<ComplaintItem?>(null) }
+    var selectedComplaintId by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(citizenUser) {
-        if (citizenUser != null) {
-            onlyMine = true
-        }
+        onlyMine = (citizenUser != null)
     }
 
-    LaunchedEffect(highlightedId) {
+    LaunchedEffect(highlightedId, citizenUser) {
         if (highlightedId.isNotBlank()) {
             searchQuery = highlightedId
-            onlyMine = false
+            val target = complaints.firstOrNull { it.id == highlightedId }
+            onlyMine = if (citizenUser != null) {
+                target == null || target.citizenPhone == citizenUser!!.mobile || target.userId == citizenUser!!.id
+            } else {
+                false
+            }
             viewModel.clearHighlightSearch()
         }
     }
@@ -166,9 +181,30 @@ fun MyComplaintsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val showingMyAccountIssues = citizenUser != null && onlyMine
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(AppStrings.tr("माझ्या तक्रारी व सद्यस्थिती", "My Issues & Live Status", isEnglish), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-                            Text(AppStrings.tr("Firebase मधून थेट लाईव्ह अपडेट्स", "Live updates synced from Firebase", isEnglish), fontSize = 11.5.sp, color = InkMuted)
+                            Text(
+                                text = if (showingMyAccountIssues) {
+                                    AppStrings.tr("माझ्या तक्रारी व सद्यस्थिती", "My Issues & Live Status", isEnglish)
+                                } else {
+                                    AppStrings.tr("सर्व तक्रारी व सद्यस्थिती", "All Issues & Live Status", isEnglish)
+                                },
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Black
+                            )
+                            Text(
+                                text = if (citizenUser == null) {
+                                    AppStrings.tr(
+                                        "सर्व तक्रारी दिसत आहेत • फोटो व 'माझ्या तक्रारी' साठी लॉगिन करा",
+                                        "Viewing All Issues • Sign in for My Issues & photo upload",
+                                        isEnglish
+                                    )
+                                } else {
+                                    AppStrings.tr("Firebase मधून थेट लाईव्ह अपडेट्स", "Live updates synced from Firebase", isEnglish)
+                                },
+                                fontSize = 11.sp,
+                                color = InkMuted
+                            )
                         }
                         if (citizenUser != null) {
                             Box(
@@ -276,20 +312,33 @@ fun MyComplaintsScreen(
             }
         } else {
             items(filteredList, key = { it.id }) { comp ->
+                val isOwner = citizenUser != null && (comp.citizenPhone == citizenUser!!.mobile || comp.userId == citizenUser!!.id)
                 CitizenComplaintCard(
                     complaint = comp,
                     isEnglish = isEnglish,
-                    onClick = { selectedComplaint = comp }
+                    isOwnerWithoutPhoto = isOwner && comp.photoBase64.isBlank(),
+                    onClick = { selectedComplaintId = comp.id }
                 )
             }
         }
     }
 
-    selectedComplaint?.let { comp ->
+    val activeDetail = selectedComplaintId?.let { id -> complaints.firstOrNull { it.id == id } }
+    activeDetail?.let { comp ->
         ComplaintDetailDialog(
             complaint = comp,
+            citizenUser = citizenUser,
             isEnglish = isEnglish,
-            onDismiss = { selectedComplaint = null }
+            onUploadPhoto = { b64, onDone ->
+                viewModel.uploadComplaintPhoto(comp.id, b64) { ok, _ ->
+                    onDone(ok)
+                }
+            },
+            onOpenLogin = {
+                selectedComplaintId = null
+                onOpenLogin()
+            },
+            onDismiss = { selectedComplaintId = null }
         )
     }
 }
@@ -319,6 +368,7 @@ private fun MiniKpiBox(
 private fun CitizenComplaintCard(
     complaint: ComplaintItem,
     isEnglish: Boolean,
+    isOwnerWithoutPhoto: Boolean,
     onClick: () -> Unit
 ) {
     val isResolved = complaint.status == "निकाली काढली"
@@ -458,9 +508,23 @@ private fun CitizenComplaintCard(
                         .background(SaffronSoft)
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
-                    Text(AppStrings.tr("तपशील पहा", "View Details", isEnglish), color = SaffronPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = if (isOwnerWithoutPhoto) {
+                            AppStrings.tr("फोटो जोडा / पहा", "Add Photo / View", isEnglish)
+                        } else {
+                            AppStrings.tr("तपशील पहा", "View Details", isEnglish)
+                        },
+                        color = SaffronPrimary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(Modifier.width(4.dp))
-                    Icon(Icons.Rounded.Visibility, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(15.dp))
+                    Icon(
+                        if (isOwnerWithoutPhoto) Icons.Rounded.AddPhotoAlternate else Icons.Rounded.Visibility,
+                        contentDescription = null,
+                        tint = SaffronPrimary,
+                        modifier = Modifier.size(15.dp)
+                    )
                 }
             }
         }
@@ -470,10 +534,35 @@ private fun CitizenComplaintCard(
 @Composable
 private fun ComplaintDetailDialog(
     complaint: ComplaintItem,
+    citizenUser: AppUser?,
     isEnglish: Boolean,
+    onUploadPhoto: (String, (Boolean) -> Unit) -> Unit,
+    onOpenLogin: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var showFullPhoto by remember { mutableStateOf(false) }
+    var uploadingPhoto by remember { mutableStateOf(false) }
+    val isOwner = citizenUser != null && (complaint.citizenPhone == citizenUser.mobile || complaint.userId == citizenUser.id)
+
+    val photoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            uploadingPhoto = true
+            scope.launch {
+                val b64 = compressUriToBase64(context, uri)
+                if (b64.isNotBlank()) {
+                    onUploadPhoto(b64) {
+                        uploadingPhoto = false
+                    }
+                } else {
+                    uploadingPhoto = false
+                }
+            }
+        }
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -573,6 +662,102 @@ private fun ComplaintDetailDialog(
                                 .clip(RoundedCornerShape(14.dp))
                                 .clickable { showFullPhoto = true },
                             contentScale = ContentScale.Crop
+                        )
+                        if (isOwner) {
+                            Spacer(Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = { photoPicker.launch("image/*") },
+                                enabled = !uploadingPhoto,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                if (uploadingPhoto) {
+                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = SaffronPrimary)
+                                } else {
+                                    Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(18.dp))
+                                }
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = if (uploadingPhoto) AppStrings.tr("अपलोड होत आहे...", "Uploading photo...", isEnglish)
+                                    else AppStrings.tr("फोटो बदला / नवीन फोटो जोडा", "Replace / Update Photo", isEnglish),
+                                    color = SaffronPrimary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                } else if (isOwner) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(SaffronSoft)
+                            .border(1.dp, SaffronBorder, RoundedCornerShape(14.dp))
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            AppStrings.tr(
+                                "📸 या तक्रारीचा फोटो अजून जोडलेला नाही",
+                                "📸 No photo uploaded for this grievance yet",
+                                isEnglish
+                            ),
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = SaffronDark
+                        )
+                        Button(
+                            onClick = { photoPicker.launch("image/*") },
+                            enabled = !uploadingPhoto,
+                            colors = ButtonDefaults.buttonColors(containerColor = SaffronPrimary),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            if (uploadingPhoto) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color.White)
+                            } else {
+                                Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = if (uploadingPhoto) AppStrings.tr("फोटो अपलोड होत आहे...", "Uploading photo...", isEnglish)
+                                else AppStrings.tr("'माझ्या तक्रारी' मध्ये फोटो अपलोड करा", "Upload Photo to My Issue", isEnglish),
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                } else if (citizenUser == null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFFF8FAFC))
+                            .border(1.dp, SoftBorder, RoundedCornerShape(12.dp))
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = AppStrings.tr(
+                                "तुमच्या तक्रारीत फोटो जोडण्यासाठी कृपया लॉगिन करा.",
+                                "Sign in with your account to upload a photo here.",
+                                isEnglish
+                            ),
+                            fontSize = 11.5.sp,
+                            color = InkSecondary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = AppStrings.tr("लॉगिन", "Sign in", isEnglish),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = SaffronPrimary,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(SaffronSoft)
+                                .clickable { onOpenLogin() }
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
                         )
                     }
                 }

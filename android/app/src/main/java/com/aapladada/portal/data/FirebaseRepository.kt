@@ -436,6 +436,33 @@ class FirebaseRepository(
         }
     }
 
+    suspend fun updateComplaintPhoto(
+        complaintId: String,
+        photoBase64: String,
+        isEnglish: Boolean = false
+    ): Result<Unit> {
+        return try {
+            val now = nowFormatted()
+            db.collection("complaints").document(complaintId).update(
+                mapOf(
+                    "photo_base64" to photoBase64,
+                    "updated_at" to now
+                )
+            ).await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(
+                Exception(
+                    AppStrings.tr(
+                        "फोटो अपलोड करताना त्रुटी: ${e.localizedMessage}",
+                        "Photo upload failed: ${e.localizedMessage}",
+                        isEnglish
+                    )
+                )
+            )
+        }
+    }
+
     // ----------------- Admin Tasks CRUD -----------------
 
     suspend fun saveAdminTask(task: AdminTaskItem): Result<Unit> {

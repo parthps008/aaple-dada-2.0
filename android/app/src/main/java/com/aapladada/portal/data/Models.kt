@@ -148,5 +148,6 @@ data class ChatMessage(
     val id: String,
     val isUser: Boolean,
     val text: String,
-    val timestamp: String = ""
+    val timestamp: String = "",
+    val actionComplaintId: String = ""
 )

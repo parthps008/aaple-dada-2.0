@@ -65,6 +65,7 @@ import com.aapladada.portal.viewmodel.PortalViewModel
 fun CitizenPortalScreen(viewModel: PortalViewModel) {
     val activeTab by viewModel.citizenTab.collectAsState()
     val config by viewModel.portalConfig.collectAsState()
+    val citizenUser by viewModel.citizenUser.collectAsState()
     val isEnglish by viewModel.isEnglish.collectAsState()
     var showCitizenAuth by remember { mutableStateOf(false) }
     var showChatbot by remember { mutableStateOf(false) }
@@ -163,11 +164,16 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
             }
         },
         bottomBar = {
+            val issuesTabLabel = if (citizenUser != null) {
+                AppStrings.tr("माझ्या तक्रारी", "My Issues", isEnglish)
+            } else {
+                AppStrings.tr("सर्व तक्रारी", "All Issues", isEnglish)
+            }
             CompactBottomBar(
                 items = listOf(
                     CompactNavTab(CitizenTab.COMPLAINT_FORM, AppStrings.tr("तक्रार नोंदवा", "Report Issue", isEnglish), Icons.Rounded.Description),
                     CompactNavTab(CitizenTab.DADA_WORKS, AppStrings.tr("विकासकामे", "Works", isEnglish), Icons.Rounded.WorkspacePremium),
-                    CompactNavTab(CitizenTab.MY_COMPLAINTS, AppStrings.tr("माझ्या तक्रारी", "My Issues", isEnglish), Icons.Rounded.History)
+                    CompactNavTab(CitizenTab.MY_COMPLAINTS, issuesTabLabel, Icons.Rounded.History)
                 ),
                 selectedKey = activeTab,
                 onSelect = { viewModel.selectCitizenTab(it) },
