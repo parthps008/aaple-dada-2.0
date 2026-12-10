@@ -23,8 +23,8 @@ android {
         applicationId = "com.aapladada.portal"
         minSdk = 24
         targetSdk = 35
-        versionCode = 7
-        versionName = "2.4.0"
+        versionCode = 8
+        versionName = "2.5.0"
         buildConfigField("String", "GROQ_API_KEY", "\"$groqApiKeyProp\"")
 
         vectorDrawables {

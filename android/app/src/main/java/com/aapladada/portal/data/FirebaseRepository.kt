@@ -463,6 +463,110 @@ class FirebaseRepository(
         }
     }
 
+    suspend fun updateCitizenComplaint(
+        complaintId: String,
+        currentStatus: String,
+        title: String,
+        category: String,
+        priority: String,
+        wardVillage: String,
+        address: String,
+        description: String,
+        photoBase64: String? = null,
+        isEnglish: Boolean = false
+    ): Result<Unit> {
+        return try {
+            val now = nowFormatted()
+            val cleanTitle = title.trim()
+            val cleanWard = wardVillage.trim()
+            val cleanAddress = address.trim().ifEmpty { cleanWard }
+            val cleanDesc = description.trim()
+            val safeStatus = currentStatus.ifBlank { "प्रलंबित" }
+
+            val updates = hashMapOf<String, Any?>(
+                "title" to cleanTitle,
+                "category" to category.trim(),
+                "priority" to priority,
+                "ward_village" to cleanWard,
+                "address" to cleanAddress,
+                "description" to cleanDesc,
+                "status" to safeStatus,
+                "updated_at" to now
+            )
+            if (photoBase64 != null) {
+                updates["photo_base64"] = photoBase64
+            }
+            db.collection("complaints").document(complaintId).update(updates).await()
+
+            // Keep linked admin task synchronized if one exists
+            val linkedTaskRef = db.collection("admin_tasks").document("TASK-$complaintId")
+            val linkedSnap = runCatching { linkedTaskRef.get().await() }.getOrNull()
+            if (linkedSnap != null && linkedSnap.exists()) {
+                runCatching {
+                    linkedTaskRef.update(
+                        mapOf(
+                            "title" to "तक्रार निवारण: $cleanTitle",
+                            "description" to "$cleanWard ($cleanAddress) — $cleanDesc",
+                            "ward_village" to cleanWard,
+                            "priority" to priority,
+                            "updated_at" to now
+                        )
+                    ).await()
+                }
+            }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(
+                Exception(
+                    AppStrings.tr(
+                        "तक्रार अद्ययावत करताना त्रुटी: ${e.localizedMessage}",
+                        "Failed to update complaint: ${e.localizedMessage}",
+                        isEnglish
+                    )
+                )
+            )
+        }
+    }
+
+    suspend fun deleteComplaint(
+        complaintId: String,
+        isEnglish: Boolean = false
+    ): Result<Unit> {
+        return try {
+            db.collection("complaints").document(complaintId).delete().await()
+
+            // Clean up linked admin task(s) & smtp logs for this complaint safely
+            runCatching { db.collection("admin_tasks").document("TASK-$complaintId").delete().await() }
+            runCatching {
+                val linkedTasks = db.collection("admin_tasks")
+                    .whereEqualTo("linked_complaint_id", complaintId)
+                    .get().await()
+                for (doc in linkedTasks.documents) {
+                    doc.reference.delete().await()
+                }
+            }
+            runCatching {
+                val linkedLogs = db.collection("smtp_logs")
+                    .whereEqualTo("complaint_id", complaintId)
+                    .get().await()
+                for (doc in linkedLogs.documents) {
+                    doc.reference.delete().await()
+                }
+            }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(
+                Exception(
+                    AppStrings.tr(
+                        "तक्रार हटवताना त्रुटी: ${e.localizedMessage}",
+                        "Delete failed: ${e.localizedMessage}",
+                        isEnglish
+                    )
+                )
+            )
+        }
+    }
+
     // ----------------- Admin Tasks CRUD -----------------
 
     suspend fun saveAdminTask(task: AdminTaskItem): Result<Unit> {

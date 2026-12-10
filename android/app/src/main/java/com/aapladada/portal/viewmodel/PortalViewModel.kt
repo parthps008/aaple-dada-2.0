@@ -611,6 +611,77 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun updateCitizenComplaint(
+        complaintId: String,
+        currentStatus: String,
+        title: String,
+        category: String,
+        priority: String,
+        wardVillage: String,
+        address: String,
+        description: String,
+        photoBase64: String? = null,
+        onComplete: (Boolean, String) -> Unit = { _, _ -> }
+    ) {
+        viewModelScope.launch {
+            val en = _isEnglish.value
+            val res = repo.updateCitizenComplaint(
+                complaintId = complaintId,
+                currentStatus = currentStatus,
+                title = title,
+                category = category,
+                priority = priority,
+                wardVillage = wardVillage,
+                address = address,
+                description = description,
+                photoBase64 = photoBase64,
+                isEnglish = en
+            )
+            res.fold(
+                onSuccess = {
+                    val okMsg = AppStrings.tr(
+                        "तक्रार #$complaintId यशस्वीरित्या अद्ययावत केली!",
+                        "Complaint #$complaintId updated successfully!",
+                        en
+                    )
+                    _toastMessage.value = okMsg
+                    onComplete(true, okMsg)
+                },
+                onFailure = { err ->
+                    val errMsg = err.localizedMessage ?: AppStrings.tr("तक्रार अद्ययावत अयशस्वी.", "Update failed.", en)
+                    _toastMessage.value = errMsg
+                    onComplete(false, errMsg)
+                }
+            )
+        }
+    }
+
+    fun deleteComplaint(
+        complaintId: String,
+        onComplete: (Boolean, String) -> Unit = { _, _ -> }
+    ) {
+        viewModelScope.launch {
+            val en = _isEnglish.value
+            val res = repo.deleteComplaint(complaintId, en)
+            res.fold(
+                onSuccess = {
+                    val okMsg = AppStrings.tr(
+                        "तक्रार #$complaintId Firebase मधून कायमची हटवली!",
+                        "Complaint #$complaintId permanently deleted!",
+                        en
+                    )
+                    _toastMessage.value = okMsg
+                    onComplete(true, okMsg)
+                },
+                onFailure = { err ->
+                    val errMsg = err.localizedMessage ?: AppStrings.tr("तक्रार हटवण्यात त्रुटी.", "Delete failed.", en)
+                    _toastMessage.value = errMsg
+                    onComplete(false, errMsg)
+                }
+            )
+        }
+    }
+
     fun updateComplaintStatus(
         complaintId: String,
         status: String,

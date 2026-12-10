@@ -196,9 +196,9 @@ class GroqChatService {
         }
 
         val thirdTabTruth = if (citizenUser == null) {
-            "  3. **सर्व तक्रारी (All Issues):** Since the user is currently SIGNED OUT, the 3rd tab displays **सर्व तक्रारी / All Issues** (all civic complaints). Only after signing in does it switch to **माझ्या तक्रारी / My Issues** for that citizen's account, where they can upload complaint photos later."
+            "  3. **सर्व तक्रारी (All Issues):** Since the user is currently SIGNED OUT, the 3rd tab displays **सर्व तक्रारी / All Issues** (all civic complaints). Only after signing in does it switch to **माझ्या तक्रारी / My Issues** for that citizen's account, where they can update complaint title/details and upload complaint photos later."
         } else {
-            "  3. **माझ्या तक्रारी (My Issues):** Because **${citizenUser.fullName}** is signed in, the 3rd tab displays **माझ्या तक्रारी / My Issues** for their account (`प्रलंबित` Pending, `तपासणी सुरू` Under Review, `कार्य प्रगतीपथावर` In Progress, `निकाली काढली` Resolved/Done) and allows attaching or updating photos on their complaints."
+            "  3. **माझ्या तक्रारी (My Issues):** Because **${citizenUser.fullName}** is signed in, the 3rd tab displays **माझ्या तक्रारी / My Issues** for their account (`प्रलंबित` Pending, `तपासणी सुरू` Under Review, `कार्य प्रगतीपथावर` In Progress, `निकाली काढली` Resolved/Done) and allows updating complaint title/ward/details or uploading photos on their issues."
         }
 
         val citizenProfileTruth = citizenUser?.let {

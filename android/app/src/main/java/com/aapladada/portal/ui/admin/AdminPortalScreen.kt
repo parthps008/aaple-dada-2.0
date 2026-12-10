@@ -38,13 +38,16 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.TableView
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -69,6 +72,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,6 +89,8 @@ import com.aapladada.portal.data.AdminTab
 import com.aapladada.portal.data.AdminTaskItem
 import com.aapladada.portal.data.AppStrings
 import com.aapladada.portal.data.ComplaintItem
+import com.aapladada.portal.data.ExcelExportResult
+import com.aapladada.portal.data.ExcelExporter
 import com.aapladada.portal.ui.components.CompactBottomBar
 import com.aapladada.portal.ui.components.CompactNavTab
 import com.aapladada.portal.ui.components.DynamicBase64Image
@@ -114,6 +120,7 @@ import com.aapladada.portal.ui.theme.SaffronSoft
 import com.aapladada.portal.ui.theme.SoftBorder
 import com.aapladada.portal.ui.theme.WarmSurfaceBg
 import com.aapladada.portal.viewmodel.PortalViewModel
+import kotlinx.coroutines.launch
 
 /**
  * COMPLETELY SEPARATED Admin Portal Workspace.
@@ -781,6 +788,7 @@ private fun AdminTaskFormDialog(
 @Composable
 fun AdminComplaintsTab(viewModel: PortalViewModel) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val complaints by viewModel.complaints.collectAsState()
     val categories by viewModel.categories.collectAsState()
     val templates by viewModel.remarkTemplates.collectAsState()
@@ -790,7 +798,15 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
     var statusFilter by remember { mutableStateOf("सर्व") }
     var categoryFilter by remember { mutableStateOf("सर्व") }
     var editingComplaint by remember { mutableStateOf<ComplaintItem?>(null) }
+    var deletingComplaint by remember { mutableStateOf<ComplaintItem?>(null) }
     var previewPhoto by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var showExportDialog by remember { mutableStateOf(false) }
+    var exportingExcel by remember { mutableStateOf(false) }
+    var readyExport by remember { mutableStateOf<ExcelExportResult?>(null) }
+
+    val completedComplaints = remember(complaints) {
+        complaints.filter { it.status == "निकाली काढली" }
+    }
 
     val filtered = remember(complaints, searchQuery, statusFilter, categoryFilter) {
         val q = searchQuery.trim().lowercase()
@@ -823,7 +839,35 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
                     .border(1.dp, SoftBorder, RoundedCornerShape(18.dp))
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(AppStrings.tr("नागरी तक्रार निवारण कक्ष (${filtered.size})", "Citizen Grievances Queue (${filtered.size})", isEnglish), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = AppStrings.tr("नागरी तक्रार निवारण कक्ष (${filtered.size})", "Citizen Grievances Queue (${filtered.size})", isEnglish),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Black,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(EmeraldSuccess)
+                                .clickable { showExportDialog = true }
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Icon(Icons.Rounded.TableView, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text(
+                                text = AppStrings.tr("Excel निर्यात", "Export Excel", isEnglish),
+                                color = Color.White,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
 
                     OutlinedTextField(
                         value = searchQuery,
@@ -913,12 +957,306 @@ fun AdminComplaintsTab(viewModel: PortalViewModel) {
                             )
                         )
                     },
-                    onUpdateStatus = { editingComplaint = comp }
+                    onUpdateStatus = { editingComplaint = comp },
+                    onDelete = { deletingComplaint = comp }
                 )
             }
         }
 
         item { Spacer(Modifier.height(10.dp)) }
+    }
+
+    // Export to Excel Options Dialog
+    if (showExportDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!exportingExcel) showExportDialog = false },
+            containerColor = Color.White,
+            icon = {
+                Icon(Icons.Rounded.TableView, contentDescription = null, tint = EmeraldSuccess, modifier = Modifier.size(30.dp))
+            },
+            title = {
+                Text(
+                    AppStrings.tr("Excel (.xlsx) अहवाल निर्यात", "Export to Excel (.xlsx)", isEnglish),
+                    fontWeight = FontWeight.Black,
+                    fontSize = 17.sp
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        AppStrings.tr(
+                            "नागरिकांची तक्रार माहिती थेट Microsoft Excel (.xlsx) फॉरमॅटमध्ये डाउनलोड व शेअर करण्यासाठी निवडा:",
+                            "Choose which citizen records to export directly into Microsoft Excel (.xlsx):",
+                            isEnglish
+                        ),
+                        fontSize = 12.5.sp,
+                        color = InkSecondary
+                    )
+                    Button(
+                        onClick = {
+                            exportingExcel = true
+                            scope.launch {
+                                val res = ExcelExporter.exportComplaintsToXlsx(
+                                    context = context,
+                                    complaints = completedComplaints,
+                                    sheetTitle = "Completed_Users",
+                                    filePrefix = "AaplaDada_Completed",
+                                    isEnglish = isEnglish
+                                )
+                                exportingExcel = false
+                                showExportDialog = false
+                                res.onSuccess { readyExport = it }
+                                    .onFailure { err ->
+                                        viewModel.showToast(err.localizedMessage ?: "Export failed")
+                                    }
+                            }
+                        },
+                        enabled = !exportingExcel && completedComplaints.isNotEmpty(),
+                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldSuccess),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Rounded.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            AppStrings.tr(
+                                "निकाली / पूर्ण झालेले (${completedComplaints.size})",
+                                "Export Completed Users (${completedComplaints.size})",
+                                isEnglish
+                            ),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.5.sp
+                        )
+                    }
+
+                    Button(
+                        onClick = {
+                            exportingExcel = true
+                            scope.launch {
+                                val res = ExcelExporter.exportComplaintsToXlsx(
+                                    context = context,
+                                    complaints = filtered,
+                                    sheetTitle = "Filtered_Grievances",
+                                    filePrefix = "AaplaDada_Filtered",
+                                    isEnglish = isEnglish
+                                )
+                                exportingExcel = false
+                                showExportDialog = false
+                                res.onSuccess { readyExport = it }
+                                    .onFailure { err ->
+                                        viewModel.showToast(err.localizedMessage ?: "Export failed")
+                                    }
+                            }
+                        },
+                        enabled = !exportingExcel && filtered.isNotEmpty(),
+                        colors = ButtonDefaults.buttonColors(containerColor = NavyExecutive),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Rounded.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp), tint = GoldAccent)
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            AppStrings.tr(
+                                "सध्याची फिल्टर यादी (${filtered.size})",
+                                "Export Current List (${filtered.size})",
+                                isEnglish
+                            ),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.5.sp,
+                            color = GoldAccent
+                        )
+                    }
+
+                    if (filtered.size != complaints.size) {
+                        OutlinedButton(
+                            onClick = {
+                                exportingExcel = true
+                                scope.launch {
+                                    val res = ExcelExporter.exportComplaintsToXlsx(
+                                        context = context,
+                                        complaints = complaints,
+                                        sheetTitle = "All_Grievances",
+                                        filePrefix = "AaplaDada_All",
+                                        isEnglish = isEnglish
+                                    )
+                                    exportingExcel = false
+                                    showExportDialog = false
+                                    res.onSuccess { readyExport = it }
+                                        .onFailure { err ->
+                                            viewModel.showToast(err.localizedMessage ?: "Export failed")
+                                        }
+                                }
+                            },
+                            enabled = !exportingExcel && complaints.isNotEmpty(),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                AppStrings.tr(
+                                    "सर्व एकूण तक्रारी (${complaints.size})",
+                                    "Export All Grievances (${complaints.size})",
+                                    isEnglish
+                                ),
+                                fontWeight = FontWeight.Bold,
+                                color = InkPrimary,
+                                fontSize = 12.5.sp
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { if (!exportingExcel) showExportDialog = false },
+                    enabled = !exportingExcel
+                ) {
+                    Text(AppStrings.tr("बंद करा", "Close", isEnglish))
+                }
+            }
+        )
+    }
+
+    // Ready Excel Result Dialog (Open or Share)
+    readyExport?.let { exportRes ->
+        AlertDialog(
+            onDismissRequest = { readyExport = null },
+            containerColor = Color.White,
+            icon = {
+                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = EmeraldSuccess, modifier = Modifier.size(32.dp))
+            },
+            title = {
+                Text(
+                    AppStrings.tr("Excel फाईल तयार आहे!", "Excel File Ready!", isEnglish),
+                    fontWeight = FontWeight.Black,
+                    fontSize = 17.sp
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        exportRes.fileName,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        color = NavyExecutive
+                    )
+                    Text(
+                        AppStrings.tr(
+                            "एकूण ${exportRes.rowCount} नोंदी Microsoft Excel (.xlsx) मध्ये निर्यात केल्या आहेत.",
+                            "Exported ${exportRes.rowCount} citizen record(s) to Microsoft Excel (.xlsx).",
+                            isEnglish
+                        ),
+                        fontSize = 13.sp,
+                        color = InkSecondary
+                    )
+                    if (exportRes.savedToDownloads) {
+                        Text(
+                            AppStrings.tr(
+                                "📁 Downloads/AaplaDada/ मध्ये जतन केले आहे.",
+                                "📁 Saved in Downloads/AaplaDada/ on this device.",
+                                isEnglish
+                            ),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = EmeraldSuccess
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        ExcelExporter.openShareSheet(context, exportRes, isEnglish)
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldSuccess),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text(AppStrings.tr("शेअर / सेव्ह करा", "Share / Save", isEnglish), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(
+                        onClick = {
+                            ExcelExporter.openInSpreadsheetApp(context, exportRes) {
+                                viewModel.showToast(
+                                    AppStrings.tr(
+                                        "Excel/Sheets अ‍ॅप सापडले नाही; कृपया 'शेअर / सेव्ह करा' वापरा.",
+                                        "No Excel/Sheets app found; please use Share / Save.",
+                                        isEnglish
+                                    )
+                                )
+                            }
+                        }
+                    ) {
+                        Text(AppStrings.tr("Excel उघडा", "Open App", isEnglish), color = SaffronPrimary, fontWeight = FontWeight.Bold)
+                    }
+                    TextButton(onClick = { readyExport = null }) {
+                        Text(AppStrings.tr("बंद", "Done", isEnglish))
+                    }
+                }
+            }
+        )
+    }
+
+    // Delete Grievance Confirmation Dialog
+    deletingComplaint?.let { comp ->
+        var deleting by remember(comp.id) { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { if (!deleting) deletingComplaint = null },
+            containerColor = Color.White,
+            icon = {
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = RedUrgent, modifier = Modifier.size(30.dp))
+            },
+            title = {
+                Text(
+                    AppStrings.tr("तक्रार #${comp.id} हटवायची का?", "Delete Grievance #${comp.id}?", isEnglish),
+                    fontWeight = FontWeight.Black,
+                    fontSize = 17.sp
+                )
+            },
+            text = {
+                Text(
+                    AppStrings.tr(
+                        "'${comp.title}' (${comp.citizenName}) ही तक्रार आणि संबंधित प्रशासकीय कार्य Firebase मधून कायमचे हटवले जाईल.",
+                        "'${comp.title}' (${comp.citizenName}) and any linked admin task will be permanently deleted from Firebase.",
+                        isEnglish
+                    ),
+                    fontSize = 13.sp,
+                    color = InkSecondary
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        deleting = true
+                        viewModel.deleteComplaint(comp.id) { _, _ ->
+                            deleting = false
+                            deletingComplaint = null
+                        }
+                    },
+                    enabled = !deleting,
+                    colors = ButtonDefaults.buttonColors(containerColor = RedUrgent),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text(
+                        if (deleting) AppStrings.tr("हटवत आहे...", "Deleting...", isEnglish)
+                        else AppStrings.tr("हो, कायमचे हटवा", "Yes, Delete", isEnglish),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { deletingComplaint = null },
+                    enabled = !deleting
+                ) {
+                    Text(AppStrings.tr("रद्द करा", "Cancel", isEnglish))
+                }
+            }
+        )
     }
 
     // Status Update Bottom Sheet
@@ -1049,7 +1387,8 @@ private fun AdminComplaintCard(
     onCall: () -> Unit,
     onViewPhoto: () -> Unit,
     onCreateTask: () -> Unit,
-    onUpdateStatus: () -> Unit
+    onUpdateStatus: () -> Unit,
+    onDelete: () -> Unit
 ) {
     val isResolved = complaint.status == "निकाली काढली"
     Surface(
@@ -1148,7 +1487,28 @@ private fun AdminComplaintCard(
                 }
             }
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(RedSoft)
+                        .border(1.dp, RedUrgent.copy(alpha = 0.25f), RoundedCornerShape(10.dp))
+                        .clickable { onDelete() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Rounded.DeleteOutline,
+                        contentDescription = AppStrings.tr("हटवा", "Delete", isEnglish),
+                        tint = RedUrgent,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
+
                 OutlinedButton(
                     onClick = onCreateTask,
                     shape = RoundedCornerShape(10.dp),
@@ -1157,17 +1517,17 @@ private fun AdminComplaintCard(
                 ) {
                     Icon(Icons.Rounded.AddTask, contentDescription = null, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(AppStrings.tr("कार्य नेमा", "Assign Task", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(AppStrings.tr("कार्य नेमा", "Assign Task", isEnglish), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
 
                 Button(
                     onClick = onUpdateStatus,
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = SaffronPrimary),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    modifier = Modifier.weight(1.3f)
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1.25f)
                 ) {
-                    Text(AppStrings.tr("स्थिती बदला / निकाली काढा", "Update / Resolve", isEnglish), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(AppStrings.tr("स्थिती बदला", "Update / Resolve", isEnglish), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
         }
