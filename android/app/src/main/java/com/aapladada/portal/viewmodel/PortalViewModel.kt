@@ -10,9 +10,11 @@ import com.aapladada.portal.data.AppDestination
 import com.aapladada.portal.data.AppStrings
 import com.aapladada.portal.data.AppUser
 import com.aapladada.portal.data.CategoryItem
+import com.aapladada.portal.data.ChatMessage
 import com.aapladada.portal.data.CitizenTab
 import com.aapladada.portal.data.ComplaintItem
 import com.aapladada.portal.data.FirebaseRepository
+import com.aapladada.portal.data.GroqChatService
 import com.aapladada.portal.data.PortalConfig
 import com.aapladada.portal.data.RemarkTemplate
 import com.aapladada.portal.data.SmtpLogItem
@@ -28,6 +30,7 @@ import org.json.JSONObject
 
 class PortalViewModel(application: Application) : AndroidViewModel(application) {
     private val repo = FirebaseRepository()
+    private val groqChat = GroqChatService()
     private val citizenPrefs = application.getSharedPreferences("aapla_dada_citizen", Context.MODE_PRIVATE)
     private val adminPrefs = application.getSharedPreferences("aapla_dada_admin", Context.MODE_PRIVATE)
     private val metaPrefs = application.getSharedPreferences("aapla_dada_app_meta", Context.MODE_PRIVATE)
@@ -43,6 +46,9 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
     fun setLanguage(english: Boolean) {
         _isEnglish.value = english
         metaPrefs.edit().putBoolean("app_lang_en", english).apply()
+        if (_chatMessages.value.size == 1 && _chatMessages.value.firstOrNull()?.id == "welcome") {
+            _chatMessages.value = listOf(buildWelcomeMessage(english))
+        }
         _toastMessage.value = if (english) {
             "Language switched to English"
         } else {
@@ -118,6 +124,73 @@ class PortalViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _toastMessage = MutableStateFlow<String?>(null)
     val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
+
+    // Chatbot states
+    private val _chatMessages = MutableStateFlow(listOf(buildWelcomeMessage(_isEnglish.value)))
+    val chatMessages: StateFlow<List<ChatMessage>> = _chatMessages.asStateFlow()
+
+    private val _chatLoading = MutableStateFlow(false)
+    val chatLoading: StateFlow<Boolean> = _chatLoading.asStateFlow()
+
+    private fun buildWelcomeMessage(en: Boolean): ChatMessage = ChatMessage(
+        id = "welcome",
+        isUser = false,
+        text = AppStrings.tr(
+            "नमस्कार! मी **आपला दादा AI सहाय्यक** आहे.\nमी तुम्हाला पोर्टल कसे वापरायचे, तक्रारीची थेट स्थिती (Firebase मधून), मा. वैभव दादांची विकासकामे, तसेच **भारतीय जनता पार्टी (BJP)** व शासकीय योजनांविषयी अचूक माहिती देऊ शकतो.",
+            "Namaste! I am the **Aapla Dada AI Assistant**.\nAsk me how to use the portal, check live grievance status from Firebase, explore Hon. Vaibhav Dada's works, or learn about **BJP** & citizen welfare schemes.",
+            en
+        ),
+        timestamp = AppStrings.tr("सक्रिय", "Online", en)
+    )
+
+    fun resetChat(en: Boolean = _isEnglish.value) {
+        _chatMessages.value = listOf(buildWelcomeMessage(en))
+    }
+
+    fun sendChatMessage(rawInput: String) {
+        val clean = rawInput.trim()
+        if (clean.isEmpty() || _chatLoading.value) return
+        val en = _isEnglish.value
+        val nowTime = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault()).format(java.util.Date())
+        val userMsg = ChatMessage(
+            id = "u_${System.currentTimeMillis()}",
+            isUser = true,
+            text = clean,
+            timestamp = nowTime
+        )
+        val currentHistory = _chatMessages.value
+        _chatMessages.value = currentHistory + userMsg
+        _chatLoading.value = true
+
+        viewModelScope.launch {
+            val res = groqChat.askAssistant(
+                userQuestion = clean,
+                history = currentHistory,
+                config = portalConfig.value,
+                categories = categories.value,
+                wards = wards.value,
+                works = works.value,
+                complaints = complaints.value,
+                citizenUser = _citizenUser.value,
+                isEnglish = en
+            )
+            _chatLoading.value = false
+            val replyTime = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault()).format(java.util.Date())
+            val replyText = res.getOrElse { err ->
+                AppStrings.tr(
+                    "सध्या सर्व्हरशी संपर्क साधताना अडचण आली: ${err.localizedMessage ?: "पुन्हा प्रयत्न करा."}",
+                    "Could not reach AI service: ${err.localizedMessage ?: "Please try again."}",
+                    en
+                )
+            }
+            _chatMessages.value = _chatMessages.value + ChatMessage(
+                id = "a_${System.currentTimeMillis()}",
+                isUser = false,
+                text = replyText,
+                timestamp = replyTime
+            )
+        }
+    }
 
     fun clearToast() {
         _toastMessage.value = null

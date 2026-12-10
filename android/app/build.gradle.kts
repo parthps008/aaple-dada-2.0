@@ -1,9 +1,19 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.gms.google-services")
 }
+
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) {
+        file.inputStream().use { load(it) }
+    }
+}
+val groqApiKeyProp: String = (localProps.getProperty("GROQ_API_KEY") ?: System.getenv("GROQ_API_KEY") ?: "").replace("\"", "")
 
 android {
     namespace = "com.aapladada.portal"
@@ -13,8 +23,9 @@ android {
         applicationId = "com.aapladada.portal"
         minSdk = 24
         targetSdk = 35
-        versionCode = 5
-        versionName = "2.2.0"
+        versionCode = 6
+        versionName = "2.3.0"
+        buildConfigField("String", "GROQ_API_KEY", "\"$groqApiKeyProp\"")
 
         vectorDrawables {
             useSupportLibrary = true

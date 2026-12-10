@@ -18,15 +18,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -67,9 +65,9 @@ import com.aapladada.portal.viewmodel.PortalViewModel
 fun CitizenPortalScreen(viewModel: PortalViewModel) {
     val activeTab by viewModel.citizenTab.collectAsState()
     val config by viewModel.portalConfig.collectAsState()
-    val citizenUser by viewModel.citizenUser.collectAsState()
     val isEnglish by viewModel.isEnglish.collectAsState()
     var showCitizenAuth by remember { mutableStateOf(false) }
+    var showChatbot by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = WarmSurfaceBg,
@@ -84,7 +82,7 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -101,11 +99,11 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                                 contentScale = ContentScale.Crop,
                                 isEnglish = isEnglish,
                                 modifier = Modifier
-                                    .size(36.dp)
+                                    .size(38.dp)
                                     .clip(CircleShape)
                                     .border(1.5.dp, SaffronPrimary, CircleShape)
                             )
-                            Spacer(Modifier.width(7.dp))
+                            Spacer(Modifier.width(9.dp))
                             Column {
                                 Text(
                                     text = AppStrings.portalTitle(config.appName, isEnglish),
@@ -116,8 +114,8 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = AppStrings.portalSubtitle(config.appSubtitle, isEnglish),
-                                    fontSize = 10.sp,
+                                    text = AppStrings.tr("विटा-खानापूर • भारतीय जनता पार्टी", "Vita-Khanapur • BJP Office", isEnglish),
+                                    fontSize = 10.5.sp,
                                     color = InkMuted,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -127,69 +125,16 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
 
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            if (citizenUser != null) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(50))
-                                        .background(SaffronSoft)
-                                        .border(1.dp, SaffronPrimary.copy(alpha = 0.25f), RoundedCornerShape(50))
-                                        .padding(start = 8.dp, end = 2.dp, top = 3.dp, bottom = 3.dp)
-                                ) {
-                                    Text(
-                                        text = citizenUser!!.fullName.substringBefore(" "),
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = SaffronPrimary,
-                                        maxLines = 1
-                                    )
-                                    IconButton(
-                                        onClick = { viewModel.logoutCitizen() },
-                                        modifier = Modifier.size(22.dp)
-                                    ) {
-                                        Icon(
-                                            Icons.AutoMirrored.Rounded.Logout,
-                                            contentDescription = AppStrings.tr("लॉगआउट", "Logout", isEnglish),
-                                            tint = InkMuted,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                    }
-                                }
-                            } else {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(SaffronPrimary)
-                                        .clickable { showCitizenAuth = true }
-                                        .padding(horizontal = 7.dp, vertical = 5.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.AccountCircle,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Spacer(Modifier.width(3.dp))
-                                    Text(
-                                        text = AppStrings.tr("प्रवेश", "Login", isEnglish),
-                                        color = Color.White,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-
-                            // Discrete Admin Portal Entry (Strictly separated destination)
+                            // Separated Admin Entry
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(NavyExecutive)
                                     .clickable { viewModel.openAdminPortalFlow() }
-                                    .padding(horizontal = 7.dp, vertical = 5.dp)
+                                    .padding(horizontal = 9.dp, vertical = 6.dp)
                             ) {
                                 Icon(
                                     Icons.Rounded.AdminPanelSettings,
@@ -197,11 +142,11 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                                     tint = GoldAccent,
                                     modifier = Modifier.size(14.dp)
                                 )
-                                Spacer(Modifier.width(3.dp))
+                                Spacer(Modifier.width(4.dp))
                                 Text(
                                     text = AppStrings.tr("प्रशासक", "Admin", isEnglish),
                                     color = Color.White,
-                                    fontSize = 11.sp,
+                                    fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -251,6 +196,37 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
                     onOpenLogin = { showCitizenAuth = true }
                 )
             }
+
+            // Floating AI Chatbot Popup Trigger
+            Surface(
+                color = NavyExecutive,
+                shape = RoundedCornerShape(50),
+                shadowElevation = 6.dp,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 14.dp, bottom = 12.dp)
+                    .border(1.5.dp, GoldAccent, RoundedCornerShape(50))
+                    .clickable { showChatbot = true }
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoAwesome,
+                        contentDescription = "AI Chatbot",
+                        tint = GoldAccent,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = AppStrings.tr("AI मदत", "AI Chat", isEnglish),
+                        color = Color.White,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Black
+                    )
+                }
+            }
         }
     }
 
@@ -258,6 +234,13 @@ fun CitizenPortalScreen(viewModel: PortalViewModel) {
         CitizenAuthSheet(
             viewModel = viewModel,
             onDismiss = { showCitizenAuth = false }
+        )
+    }
+
+    if (showChatbot) {
+        ChatbotPopupDialog(
+            viewModel = viewModel,
+            onDismiss = { showChatbot = false }
         )
     }
 }

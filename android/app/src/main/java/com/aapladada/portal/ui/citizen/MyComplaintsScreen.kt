@@ -94,92 +94,109 @@ fun MyComplaintsScreen(
     val highlightedId by viewModel.highlightedComplaintId.collectAsState()
     val isEnglish by viewModel.isEnglish.collectAsState()
 
-    var searchPhone by remember { mutableStateOf(citizenUser?.mobile ?: "") }
     var searchQuery by remember { mutableStateOf(highlightedId) }
+    var onlyMine by remember { mutableStateOf(citizenUser != null) }
     var statusFilter by remember { mutableStateOf("सर्व") }
     var selectedComplaint by remember { mutableStateOf<ComplaintItem?>(null) }
 
     LaunchedEffect(citizenUser) {
-        if (citizenUser != null && searchPhone.isBlank()) {
-            searchPhone = citizenUser!!.mobile
+        if (citizenUser != null) {
+            onlyMine = true
         }
     }
 
     LaunchedEffect(highlightedId) {
         if (highlightedId.isNotBlank()) {
             searchQuery = highlightedId
+            onlyMine = false
             viewModel.clearHighlightSearch()
         }
     }
 
-    // Dynamic Firebase filtering (live reactive updates whenever Admin changes anything!)
-    val phoneFiltered = remember(complaints, searchPhone, searchQuery) {
-        val cleanPhone = searchPhone.trim()
+    // Unified live Firebase search across Token ID, Mobile No., Title, Category & Ward
+    val scopeFiltered = remember(complaints, citizenUser, onlyMine, searchQuery) {
         val cleanSearch = searchQuery.trim().lowercase()
         complaints.filter { c ->
-            val phoneMatch = if (cleanPhone.isNotEmpty()) {
-                c.citizenPhone.contains(cleanPhone) || c.userId == cleanPhone
+            val ownerOk = if (onlyMine && citizenUser != null) {
+                c.citizenPhone == citizenUser!!.mobile || c.userId == citizenUser!!.id
             } else {
                 true
             }
             val queryMatch = if (cleanSearch.isNotEmpty()) {
                 c.id.lowercase().contains(cleanSearch) ||
+                    c.citizenPhone.contains(cleanSearch) ||
                     c.title.lowercase().contains(cleanSearch) ||
                     c.category.lowercase().contains(cleanSearch) ||
                     c.wardVillage.lowercase().contains(cleanSearch)
             } else {
                 true
             }
-            phoneMatch && queryMatch
+            ownerOk && queryMatch
         }
     }
 
-    val filteredList = remember(phoneFiltered, statusFilter) {
-        if (statusFilter == "सर्व") phoneFiltered
-        else phoneFiltered.filter { it.status == statusFilter }
+    val filteredList = remember(scopeFiltered, statusFilter) {
+        if (statusFilter == "सर्व") scopeFiltered
+        else scopeFiltered.filter { it.status == statusFilter }
     }
 
-    val totalCount = phoneFiltered.size
-    val pendingCount = phoneFiltered.count { it.status == "प्रलंबित" }
-    val inProgressCount = phoneFiltered.count { it.status == "तपासणी सुरू" || it.status == "कार्य प्रगतीपथावर" }
-    val resolvedCount = phoneFiltered.count { it.status == "निकाली काढली" }
+    val totalCount = scopeFiltered.size
+    val pendingCount = scopeFiltered.count { it.status == "प्रलंबित" }
+    val inProgressCount = scopeFiltered.count { it.status == "तपासणी सुरू" || it.status == "कार्य प्रगतीपथावर" }
+    val resolvedCount = scopeFiltered.count { it.status == "निकाली काढली" }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 72.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
             // Header Card + Live Sync Pill
             Surface(
                 color = Color.White,
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(18.dp),
                 shadowElevation = 1.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(1.dp, SoftBorder, RoundedCornerShape(20.dp))
+                    .border(1.dp, SoftBorder, RoundedCornerShape(18.dp))
             ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(AppStrings.tr("माझ्या तक्रारी व सद्यस्थिती", "My Issues & Live Status", isEnglish), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
-                            Text(AppStrings.tr("Firebase मधून थेट लाईव्ह अपडेट्स", "Live sync powered by Firebase", isEnglish), fontSize = 12.sp, color = InkMuted)
+                            Text(AppStrings.tr("माझ्या तक्रारी व सद्यस्थिती", "My Issues & Live Status", isEnglish), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                            Text(AppStrings.tr("Firebase मधून थेट लाईव्ह अपडेट्स", "Live updates synced from Firebase", isEnglish), fontSize = 11.5.sp, color = InkMuted)
                         }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(EmeraldSoft)
-                                .border(1.dp, EmeraldBorder, RoundedCornerShape(50))
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
-                            Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(EmeraldSuccess))
-                            Spacer(Modifier.width(5.dp))
-                            Text(AppStrings.tr("थेट लाईव्ह", "Live", isEnglish), color = EmeraldSuccess, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        if (citizenUser != null) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (onlyMine) SaffronSoft else Color(0xFFF1F5F9))
+                                    .border(1.dp, if (onlyMine) SaffronPrimary else SoftBorder, RoundedCornerShape(50))
+                                    .clickable { onlyMine = !onlyMine }
+                                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                            ) {
+                                Text(
+                                    text = if (onlyMine) AppStrings.tr("केवळ माझ्या", "Only Mine", isEnglish) else AppStrings.tr("सर्व तक्रारी", "All Issues", isEnglish),
+                                    color = if (onlyMine) SaffronPrimary else InkSecondary,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(SaffronSoft)
+                                    .border(1.dp, SaffronPrimary.copy(alpha = 0.4f), RoundedCornerShape(50))
+                                    .clickable { onOpenLogin() }
+                                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                            ) {
+                                Text(AppStrings.tr("नागरिक लॉगिन", "Citizen Login", isEnglish), color = SaffronPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
 
@@ -194,30 +211,11 @@ fun MyComplaintsScreen(
                         MiniKpiBox(AppStrings.tr("निकाली", "Done", isEnglish), "$resolvedCount", EmeraldSoft, EmeraldSuccess, Modifier.weight(1f))
                     }
 
-                    // Search Inputs
-                    OutlinedTextField(
-                        value = searchPhone,
-                        onValueChange = { searchPhone = it.filter { ch -> ch.isDigit() }.take(10) },
-                        label = { Text(AppStrings.tr("मोबाईल क्रमांकाने शोधा", "Search by Mobile No.", isEnglish)) },
-                        placeholder = { Text(AppStrings.tr("१० अंकी मोबाईल क्र. (किंवा सर्व पाहण्यासाठी रिकामे ठेवा)", "10-digit mobile no. (leave empty to show all)", isEnglish)) },
-                        leadingIcon = { Icon(Icons.Rounded.Phone, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                        trailingIcon = {
-                            if (searchPhone.isNotEmpty()) {
-                                IconButton(onClick = { searchPhone = "" }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = AppStrings.tr("साफ करा", "Clear", isEnglish), modifier = Modifier.size(18.dp))
-                                }
-                            }
-                        },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp)
-                    )
-
+                    // Single Unified Smart Search Input
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        label = { Text(AppStrings.tr("तक्रार टोकन (AD-2026...) किंवा विषय", "Token ID (AD-2026...) or Subject", isEnglish)) },
+                        label = { Text(AppStrings.tr("टोकन क्र., मोबाईल क्र. किंवा विषय शोधा", "Search Token, Mobile No., or Subject", isEnglish)) },
                         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
@@ -230,20 +228,6 @@ fun MyComplaintsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp)
                     )
-
-                    if (citizenUser == null && searchPhone.isBlank()) {
-                        Text(
-                            text = AppStrings.tr(
-                                "टीप: आपल्या वैयक्तिक तक्रारी पाहण्यासाठी मोबाईल नंबर टाका किंवा नागरिक लॉगिन करा.",
-                                "Tip: Enter your mobile number or sign in to filter your complaints.",
-                                isEnglish
-                            ),
-                            fontSize = 11.5.sp,
-                            color = SaffronPrimary,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.clickable { onOpenLogin() }
-                        )
-                    }
                 }
             }
         }

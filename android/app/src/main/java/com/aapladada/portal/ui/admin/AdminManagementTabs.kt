@@ -652,6 +652,7 @@ private fun PortalConfigAndRemarksSection(viewModel: PortalViewModel) {
                     OutlinedTextField(value = cfgState.leaderQuote, onValueChange = { cfgState = cfgState.copy(leaderQuote = it) }, label = { Text(AppStrings.tr("जनसंपर्क संदेश", "Public Quote", isEnglish)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = cfgState.helpline2, onValueChange = { cfgState = cfgState.copy(helpline2 = it) }, label = { Text(AppStrings.tr("हेल्पलाईन मोबाईल नंबर", "Helpline Mobile", isEnglish)) }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = cfgState.officeEmail, onValueChange = { cfgState = cfgState.copy(officeEmail = it) }, label = { Text(AppStrings.tr("कार्यालयीन ईमेल (सूचना)", "Office Alert Email", isEnglish)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = cfgState.groqApiKey, onValueChange = { cfgState = cfgState.copy(groqApiKey = it) }, label = { Text(AppStrings.tr("AI चॅटबॉट Key (Groq)", "AI Chatbot Key (Groq)", isEnglish)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = cfgState.backendApiUrl, onValueChange = { cfgState = cfgState.copy(backendApiUrl = it) }, label = { Text(AppStrings.tr("ईमेल सर्व्हर URL (ऐच्छिक Render URL)", "Email Backend URL (Optional Render URL)", isEnglish)) }, placeholder = { Text("https://your-app.onrender.com") }, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(value = cfgState.roadKmMetric, onValueChange = { cfgState = cfgState.copy(roadKmMetric = it) }, label = { Text(AppStrings.tr("रस्ते आकडा", "Road Metric", isEnglish)) }, modifier = Modifier.weight(1f))
@@ -716,35 +717,6 @@ private fun PortalConfigAndRemarksSection(viewModel: PortalViewModel) {
                                 Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = RedUrgent, modifier = Modifier.size(16.dp))
                             }
                         }
-                    }
-                }
-            }
-        }
-        item {
-            Surface(
-                color = Color.White,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth().border(1.dp, SoftBorder, RoundedCornerShape(18.dp))
-            ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(AppStrings.tr("अ‍ॅप कॅश व स्थानिक डेटा व्यवस्थापन", "App Cache & Local Session Control", isEnglish), fontWeight = FontWeight.Black, fontSize = 14.5.sp)
-                    Text(
-                        AppStrings.tr(
-                            "अ‍ॅपमधील जुना ऑफलाईन कॅश, तात्पुरत्या प्रतिमा व लॉगिन सत्रे साफ करण्यासाठी खालील बटण वापरा (Firebase डेटा सुरक्षित राहील).",
-                            "Clear local offline cache, temporary image files, and saved login sessions (Firebase data stays safe).",
-                            isEnglish
-                        ),
-                        fontSize = 12.sp,
-                        color = InkMuted
-                    )
-                    OutlinedButton(
-                        onClick = { viewModel.clearLocalAppData(context) },
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp), tint = RedUrgent)
-                        Spacer(Modifier.width(6.dp))
-                        Text(AppStrings.tr("अ‍ॅप कॅश व सत्रे साफ करा (Clear App)", "Clear App Cache & Sessions", isEnglish), color = RedUrgent, fontWeight = FontWeight.Bold)
                     }
                 }
             }

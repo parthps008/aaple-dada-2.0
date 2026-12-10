@@ -25,7 +25,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Call
@@ -253,136 +255,143 @@ fun ComplaintFormScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .imePadding()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 72.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // 1. Compact Executive Leader & Contact Header Card
+        // 1. Sleek Executive Leader Card
         Surface(
             color = Color.White,
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(16.dp),
             shadowElevation = 1.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.dp, SoftBorder, RoundedCornerShape(18.dp))
+                .border(1.dp, SoftBorder, RoundedCornerShape(16.dp))
         ) {
-            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    DynamicBase64Image(
-                        base64Data = config.leaderLogoBase64,
-                        contentDescription = config.leaderName,
-                        fallbackRes = R.drawable.ic_dada_logo,
-                        isEnglish = isEnglish,
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .border(1.5.dp, SaffronPrimary, CircleShape)
+            Row(
+                modifier = Modifier.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DynamicBase64Image(
+                    base64Data = config.leaderLogoBase64,
+                    contentDescription = config.leaderName,
+                    fallbackRes = R.drawable.ic_dada_logo,
+                    isEnglish = isEnglish,
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .border(1.5.dp, SaffronPrimary, CircleShape)
+                )
+                Spacer(Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = AppStrings.leaderNameLabel(config.leaderName, isEnglish),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Black,
+                        color = InkPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(Modifier.width(10.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = AppStrings.leaderNameLabel(config.leaderName, isEnglish),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Black,
-                            color = InkPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = AppStrings.leaderTitleLabel(config.leaderTitle.ifBlank { "लोकनेते • विटा-खानापूर" }, isEnglish),
-                            fontSize = 11.5.sp,
-                            color = SaffronDark,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = AppStrings.leaderOfficeLabel(config.leaderOffice, isEnglish),
-                            fontSize = 11.sp,
-                            color = InkMuted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    if (config.helpline2.isNotBlank() || config.helpline1.isNotBlank()) {
-                        Spacer(Modifier.width(6.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(SaffronSoft)
-                                .border(1.dp, SaffronBorder, RoundedCornerShape(10.dp))
-                                .clickable {
-                                    dialPhoneNumber(context, config.helpline2.ifBlank { config.helpline1 })
-                                }
-                                .padding(horizontal = 9.dp, vertical = 6.dp)
-                        ) {
-                            Icon(Icons.Rounded.Call, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(14.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(AppStrings.tr("संपर्क", "Call", isEnglish), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = SaffronDark)
-                        }
+                    Text(
+                        text = AppStrings.leaderOfficeLabel(config.leaderOffice, isEnglish),
+                        fontSize = 11.sp,
+                        color = InkMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = AppStrings.tr("२४ तास तत्पर निवारण • विटा-खानापूर", "24 Hr Resolution • Vita-Khanapur BJP", isEnglish),
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = EmeraldSuccess
+                    )
+                }
+                if (config.helpline2.isNotBlank() || config.helpline1.isNotBlank()) {
+                    Spacer(Modifier.width(6.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(SaffronSoft)
+                            .border(1.dp, SaffronBorder, RoundedCornerShape(10.dp))
+                            .clickable {
+                                dialPhoneNumber(context, config.helpline2.ifBlank { config.helpline1 })
+                            }
+                            .padding(horizontal = 9.dp, vertical = 7.dp)
+                    ) {
+                        Icon(Icons.Rounded.Call, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(14.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(AppStrings.tr("कॉल", "Call", isEnglish), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = SaffronDark)
                     }
                 }
+            }
+        }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(EmeraldSoft)
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                ) {
-                    Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = EmeraldSuccess, modifier = Modifier.size(15.dp))
+        // Single Clean Account Strip (Profile or Login)
+        if (citizenUser != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(EmeraldSoft)
+                    .border(1.dp, EmeraldSuccess.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = EmeraldSuccess, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = AppStrings.tr(
-                            "${config.responseSlaLabel} तत्परता • ${config.transparencyLabel} पारदर्शक थेट निवारण",
-                            "${AppStrings.slaLabel(config.responseSlaLabel, true)} Response SLA • ${AppStrings.toEnglishDigits(config.transparencyLabel)} Transparent Resolution",
-                            isEnglish
-                        ),
-                        fontSize = 11.sp,
+                        text = "${citizenUser!!.fullName} (${citizenUser!!.mobile})",
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = EmeraldSuccess,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { viewModel.logoutCitizen() }
+                        .padding(horizontal = 6.dp, vertical = 3.dp)
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, tint = InkSecondary, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(3.dp))
+                    Text(AppStrings.tr("बाहेर पडा", "Logout", isEnglish), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = InkSecondary)
+                }
             }
-        }
-
-        // Quick Sign-in Tip if guest (Sleek 1-line bar)
-        if (citizenUser == null) {
+        } else {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(NavyExecutive)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(SaffronSoft)
+                    .border(1.dp, SaffronBorder, RoundedCornerShape(12.dp))
                     .clickable { onRequireLogin() }
                     .padding(horizontal = 12.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    AppStrings.tr(
-                        "लॉगिन केल्यास तपशील आपोआप भरतो व ट्रॅकिंग सोपे होते",
-                        "Sign in for auto-filled details & quick grievance tracking",
-                        isEnglish
-                    ),
-                    color = Color(0xFFE2E8F0),
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 11.5.sp,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.width(8.dp))
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(SaffronPrimary)
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Text(AppStrings.tr("प्रवेश करा", "Login", isEnglish), color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Rounded.AccountCircle, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(7.dp))
+                    Text(
+                        AppStrings.tr("नागरिक लॉगिन / नोंदणी (पर्यायी)", "Citizen Sign In / Register (Optional)", isEnglish),
+                        color = SaffronDark,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
+                Text(
+                    AppStrings.tr("प्रवेश करा →", "Sign In →", isEnglish),
+                    color = SaffronPrimary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Black
+                )
             }
         }
 
@@ -399,24 +408,9 @@ fun ComplaintFormScreen(
                 modifier = Modifier.padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(AppStrings.tr("समस्या व तक्रार नोंदणी अर्ज", "Civic Grievance Filing Form", isEnglish), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-                        Text(AppStrings.tr("खालील ४ टप्प्यांत तक्रार थेट नोंदवा", "Submit your issue directly in 4 steps", isEnglish), fontSize = 11.5.sp, color = InkMuted)
-                    }
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(SaffronSoft)
-                            .padding(horizontal = 9.dp, vertical = 4.dp)
-                    ) {
-                        Text(AppStrings.tr("मराठी पोर्टल", "English Mode", isEnglish), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = SaffronDark)
-                    }
+                Column {
+                    Text(AppStrings.tr("तक्रार नोंदणी अर्ज", "File a Civic Grievance", isEnglish), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                    Text(AppStrings.tr("कृपया खालील तपशील भरून थेट सादर करा", "Fill details below to route directly to office team", isEnglish), fontSize = 11.5.sp, color = InkMuted)
                 }
 
                 if (errorMsg.isNotEmpty()) {
@@ -468,12 +462,12 @@ fun ComplaintFormScreen(
                                                 shape = RoundedCornerShape(14.dp)
                                             )
                                             .clickable { selectedCategory = cat.name }
-                                            .padding(10.dp)
+                                            .padding(horizontal = 10.dp, vertical = 9.dp)
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Box(
                                                 modifier = Modifier
-                                                    .size(30.dp)
+                                                    .size(28.dp)
                                                     .clip(RoundedCornerShape(8.dp))
                                                     .background(catColor.copy(alpha = 0.12f)),
                                                 contentAlignment = Alignment.Center
@@ -482,7 +476,7 @@ fun ComplaintFormScreen(
                                                     imageVector = categoryIconFor(cat.iconKey),
                                                     contentDescription = null,
                                                     tint = catColor,
-                                                    modifier = Modifier.size(18.dp)
+                                                    modifier = Modifier.size(17.dp)
                                                 )
                                             }
                                             Spacer(Modifier.width(7.dp))
@@ -494,16 +488,6 @@ fun ComplaintFormScreen(
                                                 maxLines = 2,
                                                 overflow = TextOverflow.Ellipsis,
                                                 modifier = Modifier.weight(1f)
-                                            )
-                                        }
-                                        if (cat.description.isNotBlank()) {
-                                            Spacer(Modifier.height(5.dp))
-                                            Text(
-                                                text = AppStrings.categoryDescLabel(cat.description, isEnglish),
-                                                fontSize = 10.sp,
-                                                color = InkMuted,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
                                             )
                                         }
                                     }
@@ -710,19 +694,24 @@ fun ComplaintFormScreen(
                                 }
                             }
                         } else {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(44.dp)
+                                        .size(36.dp)
                                         .clip(CircleShape)
                                         .background(SaffronSoft),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(22.dp))
+                                    Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(19.dp))
                                 }
-                                Spacer(Modifier.height(6.dp))
-                                Text(AppStrings.tr("येथे टॅप करून गॅलरीतून फोटो जोडा", "Tap to attach a photo from gallery", isEnglish), color = SaffronPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                Text(AppStrings.tr("PNG किंवा JPG फोटो थेट संलग्न होईल", "PNG or JPG image attaches directly", isEnglish), color = InkMuted, fontSize = 11.5.sp)
+                                Spacer(Modifier.width(10.dp))
+                                Column {
+                                    Text(AppStrings.tr("गॅलरीतून फोटो निवडा (ऐच्छिक)", "Attach Issue Photo (Optional)", isEnglish), color = SaffronPrimary, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                                    Text(AppStrings.tr("PNG किंवा JPG फोटो संलग्न करा", "Tap to attach PNG or JPG image", isEnglish), color = InkMuted, fontSize = 11.sp)
+                                }
                             }
                         }
                     }

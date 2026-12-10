@@ -100,7 +100,7 @@ fun DadaWorksScreen(viewModel: PortalViewModel) {
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 72.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -365,47 +365,18 @@ private fun WorkCard(
                 }
             }
 
-            // Content Body
+            // Content Body (Clean scannable summary; tap card for full highlights)
             Column(
-                modifier = Modifier.padding(15.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    text = AppStrings.tr("मराठीतील विशेष निरीक्षण:", "Key Field Observation:", isEnglish),
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SaffronDark
-                )
                 Text(
                     text = AppStrings.workTextLabel(work.observation, isEnglish),
                     style = MaterialTheme.typography.bodyMedium,
                     color = InkSecondary,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFFF8FAFC))
-                        .padding(11.dp)
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
                 )
-
-                if (work.highlights.isNotEmpty()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        work.highlights.take(3).forEach { hl ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = EmeraldSuccess, modifier = Modifier.size(15.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = AppStrings.workTextLabel(hl, isEnglish),
-                                    fontSize = 12.sp,
-                                    color = InkSecondary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -415,16 +386,23 @@ private fun WorkCard(
                     Text(
                         text = AppStrings.workTextLabel(work.impact, isEnglish),
                         fontSize = 11.5.sp,
-                        color = InkMuted,
+                        fontWeight = FontWeight.SemiBold,
+                        color = SaffronDark,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(Modifier.width(8.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(AppStrings.tr("सविस्तर पहा", "View Details", isEnglish), color = SaffronPrimary, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(SaffronSoft)
+                            .padding(horizontal = 9.dp, vertical = 4.dp)
+                    ) {
+                        Text(AppStrings.tr("सविस्तर पहा", "Details", isEnglish), color = SaffronPrimary, fontWeight = FontWeight.Bold, fontSize = 11.5.sp)
                         Spacer(Modifier.width(3.dp))
-                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(15.dp))
+                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = SaffronPrimary, modifier = Modifier.size(14.dp))
                     }
                 }
             }

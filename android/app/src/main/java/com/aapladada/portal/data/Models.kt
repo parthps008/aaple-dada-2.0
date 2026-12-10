@@ -33,6 +33,7 @@ data class PortalConfig(
     val helplineDisplay: String = "",
     val officeEmail: String = "",
     val backendApiUrl: String = "",
+    val groqApiKey: String = "",
     val responseSlaLabel: String = "२४ तास",
     val transparencyLabel: String = "१००%",
     val roadKmMetric: String = "",
@@ -141,4 +142,11 @@ data class SmtpLogItem(
     val bodyHtml: String = "",
     val status: String = "",
     val createdAt: String = ""
+)
+
+data class ChatMessage(
+    val id: String,
+    val isUser: Boolean,
+    val text: String,
+    val timestamp: String = ""
 )
